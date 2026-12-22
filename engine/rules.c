@@ -519,6 +519,8 @@ typedef struct {
   int32_t at[MAXP][MAXP][MAXP]; /* class of the angle at i between j and k */
   int32_t order[NCLS];
   double size[NCLS];
+  int32_t mark, seen[NCLS], walk[NCLS], next[NCLS]; /* for the shortest path to a class */
+  struct { int32_t t; int8_t in, out; int16_t depth; } hop[NCLS];
 } sinegraph;
 
 static _Thread_local sinegraph *W; /* one per thread, freed when the thread ends */
@@ -618,8 +620,8 @@ static int root(const sinegraph *w, int c) {
   return c;
 }
 
-/* The path of corners from class a to class b. Returns its length, or -1 if it is too long. */
-static int path(const sinegraph *w, int a, int b, visit *out, int max) {
+/* The path from class a to class b along the tree. Returns its length, or -1 if it is too long. */
+static int tree_path(const sinegraph *w, int a, int b, visit *out, int max) {
   visit x[32], y[32];
   int m = climb(w, a, x, 32), n = climb(w, b, y, 32);
   if (m < 0 || n < 0) return -1;
@@ -648,6 +650,52 @@ static int path(const sinegraph *w, int a, int b, visit *out, int max) {
   }
   for (int i = n - 1; i >= 0; i--) out[k++] = (visit){y[i].t, y[i].out, y[i].in};
   return k;
+}
+
+static int agrees(const sinegraph *w, int t, int e) {
+  return fe_add(w->tpot[t], w->cpot[w->cls[t][e]]) == w->opp[t][e];
+}
+
+static void hop_to(sinegraph *w, int c, int x, int t, int in, int out, int *tail) {
+  if (w->seen[c] == w->mark) return;
+  w->seen[c] = w->mark;
+  w->next[c] = x;
+  w->hop[c].t = t;
+  w->hop[c].in = (int8_t)in;
+  w->hop[c].out = (int8_t)out;
+  w->hop[c].depth = (int16_t)(w->hop[x].depth + 1);
+  w->walk[(*tail)++] = c;
+}
+
+/* The shortest path from class a to class b along edges that agree with the potentials. */
+static int short_path(sinegraph *w, int a, int b, visit *out, int max) {
+  int head = 0, tail = 0, n = 0;
+  w->seen[b] = ++w->mark;
+  w->hop[b].depth = 0;
+  w->walk[tail++] = b;
+  while (head < tail && w->seen[a] != w->mark) { /* backwards from b, to read it forwards */
+    const int x = w->walk[head++];
+    if (w->hop[x].depth == max) return -1;
+    for (int c = 0; c < NSPECIAL && x < NSPECIAL; c++) hop_to(w, c, x, -1, special[c], special[x], &tail);
+    for (int i = w->start[x]; i < w->start[x + 1]; i++) {
+      const int t = w->edge[i] / 3, e = w->edge[i] % 3;
+      if (w->tcomp[t] != w->ccomp[x] || !agrees(w, t, e)) continue;
+      for (int g = 0; g < 3; g++)
+        if (g != e && w->ccomp[w->cls[t][g]] == w->ccomp[x] && agrees(w, t, g))
+          hop_to(w, w->cls[t][g], x, t, g, e, &tail);
+    }
+  }
+  if (w->seen[a] != w->mark) return -1;
+  for (int c = a; c != b; c = w->next[c]) out[n++] = (visit){w->hop[c].t, w->hop[c].in, w->hop[c].out};
+  return n;
+}
+
+/* A path of corners from class a to class b; the shortest one if it is going to be written down.
+ * Whether there is one of `max` corners must not depend on the tree, which changes when points are
+ * added: a larger figure has to prove at least as much. */
+static int path(const figure *f, sinegraph *w, int a, int b, visit *out, int max) {
+  const int n = f->recording ? -1 : tree_path(w, a, b, out, max);
+  return n > 0 ? n : short_path(w, a, b, out, max);
 }
 
 /* sum of log sin(in) - log sin(out) along the path, doubled if it needs halves */
@@ -718,16 +766,16 @@ static int put_links(const figure *f, const sinegraph *w, const visit *p, int n,
   return k;
 }
 
-enum { MAXPATH = 12 };
+enum { MAXPATH = 12 }; /* a relation has at most MAXT = 2 * MAXPATH + NCONST terms */
 
 /* The edge from class c to corner e of triangle t closes a cycle with a nonzero sum. */
 static void add_cycle(figure *f, sinegraph *w, int c, int t, int e) {
   visit p[MAXPATH + 1];
   p[0] = (visit){t, e, w->tup[t]};
-  const int n = path(w, w->cls[t][w->tup[t]], c, p + 1, MAXPATH);
+  const int n = path(f, w, w->cls[t][w->tup[t]], c, p + 1, MAXPATH);
   if (n < 1) return;
   rel r = rel_new(LOG), prem[MAXPATH + 1];
-  uint8_t pt[42];
+  uint8_t pt[MAXPT];
   put_path(w, &r, p, n + 1, 1, has_special(p, n + 1) ? 2 : 1);
   if (!f->recording) {
     figure_add(f, &r, R_SINES, NULL, 0, NULL, 0);
@@ -740,7 +788,7 @@ static void add_cycle(figure *f, sinegraph *w, int c, int t, int e) {
 /* Classes a and b have the same sine. */
 static void add_arcsine(figure *f, sinegraph *w, int a, int b) {
   visit p[MAXPATH];
-  const int n = path(w, a, b, p, MAXPATH);
+  const int n = path(f, w, a, b, p, MAXPATH);
   if (n < 1) return;
   rel r;
   if (!same_angle(f, w, p[0].t, p[0].in, p[n - 1].t, p[n - 1].out, 0, &r)) return;
@@ -749,7 +797,7 @@ static void add_arcsine(figure *f, sinegraph *w, int a, int b) {
     return;
   }
   rel prem[MAXPATH + 1];
-  uint8_t pt[42];
+  uint8_t pt[MAXPT];
   int nl = put_links(f, w, p, n, 0, prem);
   prem[nl] = rel_new(LOG);
   put_path(w, &prem[nl++], p, n, 1, has_special(p, n) ? 2 : 1);
@@ -760,7 +808,8 @@ static void rule_sines(figure *f) {
   if (!W) {
     W = malloc(sizeof *W);
     memset(W->hash, 0xff, sizeof W->hash);
-    W->nused = 0;
+    memset(W->seen, 0, sizeof W->seen);
+    W->mark = W->nused = 0;
     pthread_once(&graph_once, graph_init);
     pthread_setspecific(graph_key, W);
   }
@@ -867,14 +916,18 @@ static int cut_alike(figure *f, sinegraph *w, int p, int a, int x, int b, int q,
   visit path_[2][MAXPATH];
   int n[2];
   for (int i = 0; i < 2; i++) {
-    n[i] = path(w, k[from[i]], k[to[i]], path_[i], 6);
+    n[i] = path(f, w, k[from[i]], k[to[i]], path_[i], MAXPATH - 1);
     if (n[i] < 1) return 0;
+  }
+  if (n[0] + n[1] > MAXPATH) { /* the tree may take the long way round */
+    for (int i = 0; i < 2; i++) n[i] = short_path(w, k[from[i]], k[to[i]], path_[i], MAXPATH - 1);
+    if (n[0] + n[1] > MAXPATH) return 0;
   }
   if (!f->recording) return figure_add(f, &r, R_CEVA, NULL, 0, NULL, 0);
 
   const angle part[4] = {{(uint8_t)p, (uint8_t)a, (uint8_t)x}, {(uint8_t)p, (uint8_t)x, (uint8_t)b},
                          {(uint8_t)q, (uint8_t)c, (uint8_t)y}, {(uint8_t)q, (uint8_t)y, (uint8_t)d}};
-  uint8_t pt[48] = {(uint8_t)p, (uint8_t)a, (uint8_t)x, (uint8_t)b, (uint8_t)q, (uint8_t)c, (uint8_t)y, (uint8_t)d, (uint8_t)n[0]};
+  uint8_t pt[MAXPT] = {(uint8_t)p, (uint8_t)a, (uint8_t)x, (uint8_t)b, (uint8_t)q, (uint8_t)c, (uint8_t)y, (uint8_t)d, (uint8_t)n[0]};
   rel prem[2 * MAXPATH + 8], length = rel_new(LOG);
   int nprem = 0, npt = 9;
   if (whole_.n) prem[nprem++] = whole_;

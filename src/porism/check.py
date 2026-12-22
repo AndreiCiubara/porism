@@ -15,8 +15,8 @@ lengths, lengths or squared lengths, and it is accepted only if:
 Points 3 and 5 are randomised tests, not formal proofs, but a wrong step has to survive them by
 accident. As in AlphaGeometry, a proof is about one configuration, because "equal or
 supplementary" is decided by the picture. So the points move by a few percent of the figure, less
-if the figure is close to a different configuration, and never by less than a ten-thousandth: a
-false claim would then be off by about that much, not by 10^-40.
+if the figure is close to a different configuration, and never by less than a millionth of it: a
+false claim would then be off by about that much, or by its square, and not by 10^-40.
 """
 
 from __future__ import annotations
@@ -31,13 +31,13 @@ from itertools import combinations
 
 import mpmath as mp
 
-from porism.language import Fact, parse
+from porism.language import Fact, Problem, parse
 
 DIGITS = 60
 TOLERANCE = mp.mpf(10) ** -40
 SLOW = mp.mpf(10) ** -18  # where the premises have a double root and Newton converges linearly
-DEPENDENT = mp.mpf(10) ** -25  # a gradient this close to the span of the others adds nothing
-MOVES = (0.05, 0.02, 0.01, 0.004, 0.001, 0.0002)
+DEPENDENT = (mp.mpf(10) ** -25, mp.mpf(10) ** -3)  # gradients this close to a span add nothing
+MOVES = (0.05, 0.02, 0.01, 0.004, 0.001, 0.0002, 0.00002, 0.000002)
 PRIMES = (2, 3, 5, 7)
 
 Pair = tuple[str, str]
@@ -164,7 +164,7 @@ def statements(fact: Fact) -> list[list[Relation]]:
             return [[_lengths((1, p[0], p[1]), (-1, p[2], p[3]), ratio=fact.numbers)]]
         case "aconst":
             return [[_directions((1, p[1], p[2]), (-1, p[1], p[0]), degrees=fact.numbers[0])]]
-        case "simtri" | "contri" | "simtrir" | "contrir":
+        case "simtri" | "contri":
             a, b, c, d, e, f = p
             out = []
             for (x, y, z), (u, v, w) in (((a, b, c), (d, e, f)), ((b, c, a), (e, f, d))):
@@ -176,7 +176,7 @@ def statements(fact: Fact) -> list[list[Relation]]:
                     ]
                 )
             out.append([_lengths((1, a, b), (-1, b, c), (-1, d, e), (1, e, f))])
-            if fact.predicate.startswith("contri"):
+            if fact.predicate == "contri":
                 out.append([_lengths((1, a, b), (-1, d, e))])
             return out
     raise ProofError(f"unknown predicate: {fact.predicate}")
@@ -226,26 +226,30 @@ def measure(
 def correct(
     at: Diagram, relations: list[Relation], movable: Iterable[str] | None = None
 ) -> tuple[Diagram, mp.mpf] | None:
-    """Move some points as little as possible until the relations hold (Gauss-Newton).
+    """Move some points as little as possible until all the relations hold (Gauss-Newton).
 
-    Returns the diagram and the precision that can be expected of its consequences.
+    Returns the diagram and the precision that can be expected of its consequences. A relation that
+    follows from the others has a dependent gradient, and dividing by what rounding leaves of it
+    throws the points far away. If that happens, the search starts again and passes over gradients
+    that are nearly dependent; at the end all the relations must hold in either case.
     """
-    at = dict(at)
     movable = set(at if movable is None else movable)
-    for round_ in range(90):
-        measured = [measure(r, at, movable) for r in relations]
-        size = max((abs(v) for v, _ in measured), default=mp.mpf(0))
-        if size < TOLERANCE / 1000:
-            return at, TOLERANCE if round_ < 15 else SLOW
-        if size > 3 or (round_ == 14 and size > mp.mpf(10) ** -6):
-            return None
-        for name, (dx, dy) in _least_step(measured).items():
-            x, y = at[name]
-            at[name] = (x - dx, y - dy)
+    for dependent in DEPENDENT:
+        now = dict(at)
+        for round_ in range(90):
+            measured = [measure(r, now, movable) for r in relations]
+            size = max((abs(v) for v, _ in measured), default=mp.mpf(0))
+            if size < TOLERANCE / 1000:
+                return now, TOLERANCE if round_ < 15 else SLOW
+            if size > 3 or (round_ == 14 and size > mp.mpf(10) ** -6):
+                break
+            for name, (dx, dy) in _least_step(measured, dependent).items():
+                x, y = now[name]
+                now[name] = (x - dx, y - dy)
     return None
 
 
-def _least_step(measured: list) -> dict[str, tuple[mp.mpf, mp.mpf]]:
+def _least_step(measured: list, dependent: mp.mpf) -> dict[str, tuple[mp.mpf, mp.mpf]]:
     """Solve J J^T w = v by elimination, skipping dependent rows, and return J^T w."""
     rows: list[tuple[dict[tuple[str, int], mp.mpf], mp.mpf]] = []
     for value, gradient in measured:
@@ -260,7 +264,7 @@ def _least_step(measured: list) -> dict[str, tuple[mp.mpf, mp.mpf]]:
                     row[k] = row.get(k, mp.mpf(0)) - dot * g
                 value -= dot * target
         length = mp.sqrt(sum(g * g for g in row.values()))
-        if length > size * DEPENDENT:
+        if length > size * dependent:
             rows.append(({k: g / length for k, g in row.items()}, value / length))
     step: dict[str, list[mp.mpf]] = {}
     for row, target in rows:
@@ -294,12 +298,27 @@ class Report:
     rules: dict[str, int] = field(default_factory=dict)
 
 
-def check(proof: dict | str, seed: int = 0, diagrams: int = 2) -> Report:
-    """Verify a proof. Returns a report, or raises :class:`ProofError`."""
+def check(
+    proof: dict | str, statement: str | None = None, *, seed: int = 0, diagrams: int = 2
+) -> Report:
+    """Verify a proof. Returns a report, or raises :class:`ProofError`.
+
+    A proof carries the problem it solves. Pass the original ``statement`` to make sure that it is
+    the same problem, with nothing added but auxiliary points.
+    """
     if isinstance(proof, str):
         proof = json.loads(proof)
+    if statement is not None:
+        _same_problem(parse(str(statement)), parse(proof["problem"]))
     with mp.workdps(DIGITS):
         return _check(proof, random.Random(seed), diagrams)
+
+
+def _same_problem(asked: Problem, solved: Problem) -> None:
+    if solved.clauses[: len(asked.clauses)] != asked.clauses:
+        raise ProofError("the proof is about another figure")
+    if solved.goal != asked.goal:
+        raise ProofError(f"the proof is about {solved.goal}, not {asked.goal}")
 
 
 def _check(proof: dict, rng: random.Random, diagrams: int) -> Report:

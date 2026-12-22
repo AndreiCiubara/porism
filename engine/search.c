@@ -264,7 +264,7 @@ static int phantom(problem *p, vec *pts, uint64_t *rng) {
   return 1;
 }
 
-static int closes(const problem *p, const vec *pts, int use) {
+int drawing_closes(const problem *p, const vec *pts, int use) {
   figure *f = figure_new(p->npt, use, 1);
   figure_load(f, p, pts);
   const int ok = figure_close(f, &p->goal, 200) && !f->bad;
@@ -273,7 +273,7 @@ static int closes(const problem *p, const vec *pts, int use) {
 }
 
 /* Remove point k, which belongs to the last clauses, if nothing else uses it. */
-static int remove_point(problem *p, vec *pts, int k) {
+int drawing_remove(problem *p, vec *pts, int k) {
   const int cl = p->owner[k];
   for (int i = cl + 1; i < p->nclause; i++)
     for (int j = 0; j < p->cl[i].ncall; j++)
@@ -303,24 +303,19 @@ static int remove_point(problem *p, vec *pts, int k) {
  * proof contains the auxiliary points of every by-product it relies on.
  */
 
-typedef struct {
-  int n[NSYS];
-  int16_t *v[NSYS]; /* sys_frame of each system of the base figure */
-} frames;
-
-static void frames_set(frames *w, const figure *base) {
+void frames_set(frames *w, const figure *base) {
   for (int s = 0; s < NSYS; s++) {
     w->v[s] = realloc(w->v[s], (size_t)base->sys[s].nv * sizeof(int16_t));
     w->n[s] = sys_frame(&base->sys[s], w->v[s]);
   }
 }
 
-static void frames_free(frames *w) {
+void frames_free(frames *w) {
   for (int s = 0; s < NSYS; s++) free(w->v[s]);
 }
 
 /* independent facts about the points of `base` that `f` knows and `base` does not */
-static int gain(figure *base, const frames *w, const figure *f, int learn) {
+int figure_gain(figure *base, const frames *w, const figure *f, int learn) {
   int g = 0;
   for (int s = 0; s < NSYS; s++) {
     if (s == SQR && !(base->use & USE_SQUARES)) continue;
@@ -336,11 +331,6 @@ enum {
 };
 
 typedef struct {
-  problem p;
-  vec pts[MAXP];
-} drawing;
-
-typedef struct {
   const search_options *o;
   drawing from;             /* the figure that attempts extend */
   figure *base;             /* what is known about it */
@@ -353,9 +343,29 @@ typedef struct {
   int nkept;
 } job;
 
-static uint64_t stream(uint64_t seed, uint64_t kind, uint64_t i) {
+uint64_t stream(uint64_t seed, uint64_t kind, uint64_t i) {
   uint64_t s = seed * 0x2545F4914F6CDD1Dull + kind;
-  return mix64(&s) + i * 0x9E3779B97F4A7C15ull;
+  s = mix64(&s) + i * 0xD6E8FEB86659FD93ull; /* mix64 adds a constant to its state: hash i, or */
+  return mix64(&s);                          /* neighbouring attempts would share their numbers */
+}
+
+/* Add the points somebody else thought of; stop at the first that cannot be read or drawn. */
+static void take_idea(drawing *d, const char *text, uint64_t *rng) {
+  char one[512], err[64];
+  for (size_t len; *text; text += len, text += strspn(text, "; ")) {
+    len = strcspn(text, ";");
+    if (len >= sizeof one) return;
+    memcpy(one, text, len);
+    one[len] = 0;
+    const int n = d->p.npt, k = d->p.nclause;
+    if (!clause_append(&d->p, one, err, sizeof err)) return;
+    int drawn = 0;
+    for (int tries = 0; tries < 4 && !drawn; tries++) drawn = sketch_clause(&d->p, k, d->pts, rng);
+    if (drawn) continue;
+    d->p.npt = n;
+    d->p.nclause = k;
+    return;
+  }
 }
 
 /* The figure of one attempt: the base and its auxiliary points. */
@@ -364,6 +374,10 @@ static void setup(const job *j, long attempt, drawing *d) {
   const int n = j->from.p.npt;
   d->p = j->from.p;
   memcpy(d->pts, j->from.pts, (size_t)n * sizeof(vec));
+  if (attempt < j->o->nideas) {
+    take_idea(d, j->o->ideas[attempt], &rng);
+    return;
+  }
   /* one attempt in eight rebuilds a point of the goal, first or last */
   const int ghost = attempt % 8 != 7 || j->o->forget ? -1 : mix64(&rng) & 1 ? 0 : j->o->points - 1;
   for (int i = 0; i < j->o->points; i++)
@@ -372,7 +386,7 @@ static void setup(const job *j, long attempt, drawing *d) {
 }
 
 /* Add the points and clauses of d beyond the first n points to a copy of f. */
-static figure *extend(const figure *f, const drawing *d) {
+figure *figure_extend(const figure *f, const drawing *d) {
   const int n = f->n;
   figure *g = figure_copy(f, d->p.npt);
   if (d->p.npt == n) return g;
@@ -394,11 +408,11 @@ static void *work(void *arg) {
     if (j->o->seconds > 0 && now() - j->start > j->o->seconds) break;
     setup(j, i, d);
     if (d->p.npt == j->from.p.npt) continue;
-    figure *f = extend(j->base, d);
+    figure *f = figure_extend(j->base, d);
     if (figure_close(f, &d->p.goal, 200) && !f->bad) {
       long old = atomic_load(&j->found);
       while (i < old && !atomic_compare_exchange_weak(&j->found, &old, i)) {}
-    } else if (!j->o->forget && !f->bad && gain(j->base, &j->frame, f, 0)) {
+    } else if (!j->o->forget && !f->bad && figure_gain(j->base, &j->frame, f, 0)) {
       j->useful[i - j->first] = f;
       continue;
     }
@@ -436,10 +450,10 @@ static void trim(const job *j, drawing *d, int worth) {
   drawing *e = malloc(sizeof *e);
   for (int k = d->p.npt - 1; k >= j->from.p.npt; k--) {
     *e = *d;
-    if (!remove_point(&e->p, e->pts, k)) continue;
-    figure *f = extend(j->base, e);
+    if (!drawing_remove(&e->p, e->pts, k)) continue;
+    figure *f = figure_extend(j->base, e);
     figure_close(f, NULL, 200);
-    if (!f->bad && gain(j->base, &j->frame, f, 0) >= worth) *d = *e;
+    if (!f->bad && figure_gain(j->base, &j->frame, f, 0) >= worth) *d = *e;
     figure_free(f);
   }
   free(e);
@@ -452,12 +466,12 @@ static int learn(job *j) {
     figure *f = j->useful[i];
     j->useful[i] = NULL;
     if (!f) continue;
-    const int worth = gain(j->base, &j->frame, f, 0);
+    const int worth = figure_gain(j->base, &j->frame, f, 0);
     if (worth) {
       drawing *d = keep(j);
       setup(j, j->first + i, d);
       trim(j, d, worth);
-      gain(j->base, &j->frame, f, 1);
+      figure_gain(j->base, &j->frame, f, 1);
       frames_set(&j->frame, j->base);
       learned++;
     }
@@ -470,18 +484,48 @@ static int learn(job *j) {
   return learned;
 }
 
+/* Arguments that can be exchanged: `on_line x a b` is `on_line x b a`. First and last position. */
+static const struct {
+  const char *name;
+  int8_t first, last;
+} symmetric[] = {
+    {"on_line", 1, 2},  {"on_circum", 1, 3}, {"on_bline", 1, 2}, {"on_pline", 2, 3},
+    {"on_tline", 2, 3}, {"midpoint", 1, 2},  {"foot", 2, 3},     {"circle", 1, 3},
+    {"reflect", 2, 3},  {"incenter", 1, 3},
+};
+
+/* The call with point `i` called `j`, and exchangeable arguments in increasing order. */
+static call normal_call(const call *q, int i, int j) {
+  call r = *q;
+  for (int a = 0; a < r.narg; a++)
+    if (r.arg[a] == i) r.arg[a] = (uint8_t)j;
+  for (size_t k = 0; k < sizeof symmetric / sizeof symmetric[0]; k++) {
+    if (strcmp(definitions[r.def].name, symmetric[k].name)) continue;
+    for (int a = symmetric[k].first; a <= symmetric[k].last; a++)
+      for (int c = a; c > symmetric[k].first && r.arg[c] < r.arg[c - 1]; c--) {
+        const uint8_t t = r.arg[c];
+        r.arg[c] = r.arg[c - 1];
+        r.arg[c - 1] = t;
+      }
+  }
+  return r;
+}
+
+/* Whether clause c for point i and clause d for point j say the same, in any order. */
 static int same_construction(const clause *c, const clause *d, int i, int j) {
   if (c->ncall != d->ncall) return 0;
   for (int k = 0; k < c->ncall; k++) {
-    const call *q = &c->calls[k], *r = &d->calls[k];
-    if (q->def != r->def || q->narg != r->narg || q->num != r->num) return 0;
-    for (int a = 0; a < q->narg; a++)
-      if (q->arg[a] != r->arg[a] && !(q->arg[a] == i && r->arg[a] == j)) return 0;
+    const call q = normal_call(&c->calls[k], i, j);
+    int found = 0;
+    for (int m = 0; m < d->ncall && !found; m++) {
+      const call r = normal_call(&d->calls[m], j, j);
+      found = q.def == r.def && q.narg == r.narg && q.num == r.num && !memcmp(q.arg, r.arg, q.narg);
+    }
+    if (!found) return 0;
   }
   return 1;
 }
 
-/* Append the points of q beyond the first n to r. Points that r already has are not repeated. */
 static int append_points(drawing *r, const drawing *q, int n) {
   uint8_t to[MAXP];
   for (int i = 0; i < n; i++) to[i] = (uint8_t)i;
@@ -515,18 +559,96 @@ static int append_points(drawing *r, const drawing *q, int n) {
 /* The smallest union of the drawings (dropping whole drawings, then points) that still works:
  * proves the goal, or, with `j`, teaches the base as much as `worth`. */
 static int works(const drawing *d, int use, const job *j, int worth) {
-  if (!j) return closes(&d->p, d->pts, use);
-  figure *f = extend(j->base, d);
+  if (!j) return drawing_closes(&d->p, d->pts, use);
+  figure *f = figure_extend(j->base, d);
   figure_close(f, NULL, 200);
-  const int ok = !f->bad && gain(j->base, &j->frame, f, 0) >= worth;
+  const int ok = !f->bad && figure_gain(j->base, &j->frame, f, 0) >= worth;
   figure_free(f);
   return ok;
 }
 
-static int distil(const drawing *from, drawing **kept, int nkept, int use, const job *j, int worth, drawing *out) {
-  const int n = from->p.npt;
-  uint8_t *on = malloc((size_t)nkept + 1);
-  memset(on, 1, (size_t)nkept + 1);
+/* What the drawings have to achieve together: prove the goal, or teach j's base `worth` facts. */
+typedef struct {
+  const drawing *from; /* the figure */
+  const figure *start; /* what is known about it */
+  const fact *goal;
+  const job *j;
+  int worth;
+} task;
+
+/* Learn from the drawings that are on, one after the other, as the search did. The points of
+ * drawing `own`, if any, stay in the figure: the others may teach something about them. */
+static int replay(const task *t, drawing **kept, const uint8_t *on, int nkept, int own) {
+  const int n = t->from->p.npt;
+  drawing *b = malloc(sizeof *b), *d = malloc(sizeof *d);
+  *b = *t->from;
+  if (own >= 0 && on[own]) append_points(b, kept[own], n);
+  figure *base = figure_extend(t->start, b);
+  int ok = figure_close(base, t->goal, 200) && t->goal && !base->bad;
+  frames w;
+  memset(&w, 0, sizeof w);
+  frames_set(&w, base);
+  for (int k = 0; k < nkept && !ok; k++) {
+    if (!on[k] || k == own) continue;
+    *d = *b;
+    if (!append_points(d, kept[k], n) || d->p.npt == b->p.npt) continue;
+    figure *f = figure_extend(base, d);
+    const int done = figure_close(f, t->goal, 200);
+    if (!f->bad) {
+      if (t->goal && done) {
+        ok = 1;
+      } else if (figure_gain(base, &w, f, 1)) {
+        ok = figure_close(base, t->goal, 200) && t->goal && !base->bad;
+        frames_set(&w, base);
+      }
+    }
+    figure_free(f);
+  }
+  if (!t->goal) ok = !base->bad && figure_gain(t->j->base, &t->j->frame, base, 0) >= t->worth;
+  frames_free(&w);
+  figure_free(base);
+  free(b);
+  free(d);
+  return ok;
+}
+
+/* Switch off the drawings that are not needed, then drop the points that are not needed. */
+static int sift(const task *t, drawing **kept, uint8_t *on, int nkept, int own) {
+  memset(on, 1, (size_t)nkept);
+  if (!replay(t, kept, on, nkept, own)) return 0;
+  uint8_t *was = malloc((size_t)nkept);
+  for (int size = (nkept + 1) / 2; size; size /= 2)
+    for (int hi = nkept; hi > 0; hi -= size) {
+      const int lo = hi > size ? hi - size : 0;
+      if (!memchr(on + lo, 1, (size_t)(hi - lo))) continue;
+      memcpy(was, on, (size_t)nkept);
+      memset(on + lo, 0, (size_t)(hi - lo));
+      if (!replay(t, kept, on, nkept, own)) memcpy(on, was, (size_t)nkept);
+    }
+  free(was);
+  drawing *full = malloc(sizeof *full);
+  for (int k = 0; k < nkept; k++)
+    for (int x = kept[k]->p.npt - 1; on[k] && x >= t->from->p.npt; x--) {
+      *full = *kept[k];
+      if (!drawing_remove(&kept[k]->p, kept[k]->pts, x) || !replay(t, kept, on, nkept, own))
+        *kept[k] = *full;
+    }
+  free(full);
+  return 1;
+}
+
+/* One drawing that achieves on its own what the kept ones achieve together. */
+static int distil(const task *t, drawing **all, int nall, int own, int use, drawing *out) {
+  const drawing *from = t->from;
+  const job *j = t->j;
+  const int n = from->p.npt, worth = t->worth;
+  uint8_t *on = malloc((size_t)nall + 1);
+  drawing **kept = malloc((size_t)(nall + 1) * sizeof *kept);
+  int nkept = 0;
+  const int sifted = sift(t, all, on, nall, own);
+  for (int k = 0; k < nall; k++)
+    if (!sifted || on[k]) kept[nkept++] = all[k];
+  memset(on, 1, (size_t)nall + 1);
   drawing *d = malloc(sizeof *d);
   int solved = 0;
   for (int i = nkept; i >= 0; i--) { /* first with everything, then without drawing i */
@@ -540,10 +662,11 @@ static int distil(const drawing *from, drawing **kept, int nkept, int use, const
   }
   for (int k = out->p.npt - 1; solved && k >= n; k--) {
     *d = *out;
-    if (remove_point(&d->p, d->pts, k) && works(d, use, j, worth)) *out = *d;
+    if (drawing_remove(&d->p, d->pts, k) && works(d, use, j, worth)) *out = *d;
   }
   free(d);
   free(on);
+  free(kept);
   return solved;
 }
 
@@ -611,18 +734,18 @@ static ballot *nominate(const drawing *d, const figure *base, uint64_t rng) {
     for (int k = 0; k < all[i].ndef; k++) {
       *e = *d;
       put_point(e, all[i].x, &all[i].def[k]);
-      f[k] = extend(base, e);
+      f[k] = figure_extend(base, e);
       figure_close(f[k], NULL, 200);
       frames_set(&w[k], f[k]);
       int covered = f[k]->bad;
-      for (int g = 0; g < k && !covered; g++) covered = f[g] && !gain(f[g], &w[g], f[k], 0);
+      for (int g = 0; g < k && !covered; g++) covered = f[g] && !figure_gain(f[g], &w[g], f[k], 0);
       if (covered) {
         figure_free(f[k]);
         f[k] = NULL;
         continue;
       }
       for (int g = 0; g < k; g++)
-        if (f[g] && !gain(f[k], &w[k], f[g], 0)) figure_free(f[g]), f[g] = NULL;
+        if (f[g] && !figure_gain(f[k], &w[k], f[g], 0)) figure_free(f[g]), f[g] = NULL;
     }
     for (int k = 0; k < all[i].ndef; k++) {
       frames_free(&w[k]);
@@ -669,7 +792,7 @@ int search_solve(const problem *p, const search_options *o, search_result *r) {
 
   drawing *out = malloc(sizeof *out);
   ballot *list = NULL;
-  int over = 0;
+  int over = 0, own = -1; /* the drawing with the last episode's own point */
   for (int episode = 0; !r->solved && !over && r->attempts < o->attempts; episode++) {
     j->from = all->from;
     if (episode && p->npt + 1 < MAXP) {
@@ -681,7 +804,7 @@ int search_solve(const problem *p, const search_options *o, search_result *r) {
         propose(&j->from.p, j->from.pts, &draw, 8 * o->contest, 0);
       }
     }
-    j->base = extend(all->base, &j->from);
+    j->base = figure_extend(all->base, &j->from);
     r->solved = figure_close(j->base, &p->goal, 200) && !j->base->bad;
     frames_set(&j->frame, j->base);
     long left = EPISODE;
@@ -713,12 +836,14 @@ int search_solve(const problem *p, const search_options *o, search_result *r) {
       *d = j->from;
     }
     if (r->solved) {
+      if (episode) own = all->nkept;
       for (int i = 0; i < j->nkept; i++) *keep(all) = *j->kept[i];
     } else if (j->nkept) {
-      const int worth = gain(all->base, &all->frame, j->base, 0);
-      if (worth && distil(&all->from, j->kept, j->nkept, o->use, all, worth, out)) {
+      const int worth = figure_gain(all->base, &all->frame, j->base, 0);
+      const task t = {&all->from, all->base, NULL, all, worth};
+      if (worth && distil(&t, j->kept, j->nkept, episode ? 0 : -1, o->use, out)) {
         *keep(all) = *out;
-        gain(all->base, &all->frame, j->base, 1);
+        figure_gain(all->base, &all->frame, j->base, 1);
         figure_close(all->base, NULL, 200);
         frames_set(&all->frame, all->base);
         r->solved = figure_knows(all->base, &p->goal);
@@ -730,7 +855,12 @@ int search_solve(const problem *p, const search_options *o, search_result *r) {
     r->episodes = episode + 1;
   }
   if (r->solved && all->nkept) {
-    r->solved = distil(&all->from, all->kept, all->nkept, o->use, NULL, 0, out);
+    figure *start = figure_new(p->npt, o->use, o->seed);
+    figure_load(start, p, all->from.pts);
+    figure_close(start, NULL, 200);
+    const task t = {&all->from, start, &p->goal, NULL, 0};
+    r->solved = distil(&t, all->kept, all->nkept, own, o->use, out);
+    figure_free(start);
     if (r->solved) {
       r->extended = out->p;
       memcpy(r->pts, out->pts, sizeof r->pts);

@@ -13,6 +13,9 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from importlib import resources
 
+# other systems' names for similar and congruent mirror images; here the picture decides
+MIRRORED = {"simtrir": "simtri", "contrir": "contri"}
+
 
 @dataclass(frozen=True)
 class Fact:
@@ -126,6 +129,7 @@ def parse(text: str, name: str = "") -> Problem:
         )
     if goal_text.strip():
         predicate, *args = goal_text.split()
+        predicate = MIRRORED.get(predicate, predicate)
         numbers = tuple(int(a) for a in args if a not in problem.points)
         problem.goal = Fact(predicate, tuple(a for a in args if a in problem.points), numbers)
     return problem

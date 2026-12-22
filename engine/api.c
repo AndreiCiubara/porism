@@ -5,6 +5,11 @@
 
 #include "porism.h"
 
+void porism_ready(void) {
+  static pthread_once_t once = PTHREAD_ONCE_INIT;
+  pthread_once(&once, porism_init);
+}
+
 static int terms(const figure *f, const proof *r) {
   int n = 0;
   for (int i = 0; i < r->nstep; i++)
@@ -44,9 +49,20 @@ static int write_proof(strbuf *b, const problem *p, const vec *pts, int use, int
   return ok;
 }
 
+/* A diagram is used only if the goal is true on it, so when there is none, look again without. */
+static const char *outcome(problem *p, const search_result *r) {
+  if (r->solved) return "proved";
+  if (r->drawn) return "open";
+  vec at[MAXP];
+  uint64_t rng = 1;
+  p->has_goal = 0;
+  const int drawn = sketch_problem(p, at, &rng, 2000, 10);
+  p->has_goal = 1;
+  return drawn ? "false" : "no diagram";
+}
+
 char *porism_solve(const char *name, const char *text, const search_options *o, int drafts) {
-  static pthread_once_t once = PTHREAD_ONCE_INIT;
-  pthread_once(&once, porism_init);
+  porism_ready();
   strbuf b = {0};
   char err[256] = "", line[8192];
   problem *p = malloc(sizeof *p);
@@ -60,8 +76,7 @@ char *porism_solve(const char *name, const char *text, const search_options *o, 
   } else {
     search_solve(p, o, r);
     sb_put(&b, "{\"status\":\"%s\",\"attempts\":%ld,\"seconds\":%.6f,\"auxiliary\":[",
-           r->solved ? "proved" : r->drawn ? "open" : "no diagram",
-           r->attempts, r->seconds);
+           outcome(p, r), r->attempts, r->seconds);
     for (int k = p->nclause; r->solved && k < r->extended.nclause; k++) {
       clause_print(&r->extended, k, line, sizeof line);
       sb_put(&b, "%s\"%s\"", k > p->nclause ? "," : "", line);

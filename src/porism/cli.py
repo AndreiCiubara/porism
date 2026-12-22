@@ -21,7 +21,7 @@ def _search_options(parser: argparse.ArgumentParser) -> None:
     group.add_argument("--attempts", type=int, default=20_000, help="budget (default 20000)")
     group.add_argument("--points", type=int, default=4, help="auxiliary points per attempt (4)")
     group.add_argument(
-        "--contest", type=int, default=8, help="candidates per point; 1 = uniform (8)"
+        "--contest", type=int, default=64, help="candidates per point; 1 = uniform (64)"
     )
     group.add_argument("--forget", action="store_true", help="do not keep by-products")
     group.add_argument("--no-sines", action="store_true", help="switch off the law of sines")
@@ -61,7 +61,7 @@ def _prove(args: argparse.Namespace) -> int:
     if args.json:
         Path(args.json).write_text(json.dumps(result.proof), encoding="utf-8")
     if not args.no_check:
-        report = check(result.proof)
+        report = check(result.proof, text)
         print(
             f"verified: {report.hypotheses} hypotheses, {report.deductions} deductions, "
             f"{report.diagrams} fresh diagrams"

@@ -21,6 +21,7 @@
 enum {
   MAXP = 64,   /* points in a figure */
   MAXT = 28,   /* terms in one relation */
+  MAXPT = 96,  /* points named by one step of a proof */
   NCONST = 4,  /* leading variables of every system that stand for constants */
   MAXV = NCONST + MAXP * (MAXP - 1) / 2,
   NAMELEN = 12
@@ -206,7 +207,7 @@ typedef struct { uint8_t i[4], j[4]; int8_t s; } power;            /* two equal 
 
 typedef struct {
   rel concl;
-  uint8_t rule, npt, pt[48];
+  uint8_t rule, npt, pt[MAXPT];
   uint8_t nprem;
   rel *prem;
   int level;
@@ -317,6 +318,8 @@ typedef struct {
   double seconds;   /* budget, 0 for none */
   int threads;
   uint64_t seed;
+  const char *const *ideas; /* what the first attempts add, such as "x = foot x a b c; y = ..." */
+  int nideas;
 } search_options;
 
 typedef struct {
@@ -331,8 +334,33 @@ typedef struct {
   int episodes;
 } search_result;
 
+typedef struct {
+  problem p;
+  vec pts[MAXP];
+} drawing;
+
+typedef struct {
+  int n[NSYS];
+  int16_t *v[NSYS]; /* sys_frame of each system of a figure */
+} frames;
+
+/* The start of an independent random sequence for each (seed, kind, i). */
+uint64_t stream(uint64_t seed, uint64_t kind, uint64_t i);
 int propose(problem *p, vec *pts, uint64_t *rng, int contest, int recent);
+int drawing_closes(const problem *p, const vec *pts, int use);
+int drawing_remove(problem *p, vec *pts, int k);
+figure *figure_extend(const figure *f, const drawing *d);
+void frames_set(frames *w, const figure *base);
+void frames_free(frames *w);
+int figure_gain(figure *base, const frames *w, const figure *f, int learn);
 int search_solve(const problem *p, const search_options *o, search_result *r);
+
+void porism_ready(void); /* fills the tables, once */
+
+/* ---------- random figures (explore.c) ---------- */
+
+char *porism_examples(uint64_t seed, int figures, int attempts, int use);
+char *porism_audit(uint64_t seed, int figures, int extra, int attempts, int use);
 
 /* ---------- one call for everything (api.c) ---------- */
 

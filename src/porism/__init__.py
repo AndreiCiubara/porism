@@ -11,7 +11,18 @@
 
 from porism.check import ProofError, Report, check
 from porism.language import Problem, parse, read_problems
-from porism.prover import Result, solve
+from porism.prover import Result, audit, invent, solve
 
-__all__ = ["Problem", "ProofError", "Report", "Result", "check", "parse", "read_problems", "solve"]
+__all__ = [
+    "Problem",
+    "ProofError",
+    "Report",
+    "Result",
+    "audit",
+    "check",
+    "invent",
+    "parse",
+    "read_problems",
+    "solve",
+]
 __version__ = "0.1.0"

@@ -30,7 +30,7 @@ def run_one(name: str, text: str, options: dict, verify: bool) -> dict:
     if result.proof and verify:
         start = time.perf_counter()
         try:
-            check(result.proof)
+            check(result.proof, text)
             row["verified"] = True
         except ProofError as error:
             row["verified"], row["message"] = False, str(error)
