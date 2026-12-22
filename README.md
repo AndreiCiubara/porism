@@ -31,20 +31,27 @@ one point on its eighth attempt, and needs 43 deductions and a tenth of a second
 | HAGeo-409, held out | 409 | **385** | 177 [3] | 293 [4] |
 | IMO-95, held out | 95 | **91** | – | 67 [4] |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/attempts-dark.svg">
+  <img alt="Problems of HAGeo-409 proved, against the number of attempts per problem. porism proves 226 without a new point, 299 within ten attempts and 385 within 20,000. The same search with only AlphaGeometry's theorems proves 103 without a new point and 309 within 2,048. Published results: AlphaGeometry 177, the best 293" src="docs/assets/attempts-light.svg" width="100%">
+</picture>
+
 *Solved* means that the independent checker accepted the proof. Some of these numbers need a
 comment before anybody quotes them:
 
 * **Development and held-out sets.** The engine was developed on the first two sets, so their scores
   say what it can express, not how well it generalises. The other two were kept for the end. Their
-  first run is commit `aad0cb2`: **362 of 409** and **87 of 95** proofs that stand today. The numbers
+  first run is commit [`aad0cb2`](https://github.com/AndreiCiubara/porism/commit/aad0cb2): **362 of
+  409** and **87 of 95** proofs that stand today. The numbers
   in the table come from the third run, after repairs that are listed, with their reasons, in the
   [protocol](docs/protocol.md).
 * **Budgets.** porism had one 2.1 GHz CPU core and at most 20,000 attempts per problem: 12 seconds on
   average, nine minutes at worst. The 293 and the 67 also come from one core, with a limit of ten
   minutes. AlphaGeometry was run on HAGeo-409 by the authors of [3], with a beam of 16; the paper
   used 512.
-* **Other results.** HAGeo-409 is read here in the translation of [4]. I know of no result on it beyond
-  [3] and [4] as of December 2026, and would be glad to hear of one.
+* **Other results.** The closest relative of porism is HAGeo [3]. It works without a network too, and
+  proves 28 of the 30 and 287 of the 409. The benchmark is read here in the translation of [4]. I know
+  of no result on it beyond [3] and [4] as of December 2026, and would be glad to hear of one.
 
 All 30 proofs for IMO-AG-30 are in [`proofs/`](proofs/README.md), the tables with one row per problem
 in [`results/`](results).
@@ -145,6 +152,41 @@ the ideas are made of. These are the problems that follow **without any new poin
 * **226 of 409 before trying anything** is more than the 177 that AlphaGeometry reaches with its
   language model, and takes 0.4 seconds for the whole set.
 
+### Who should propose the points?
+
+AlphaGeometry asks a language model. porism asks the diagram: of 64 random constructions it takes the
+one through which the most lines and circles already pass. To compare the two on equal terms I
+finished the recipe from my notes. The engine drew four million random figures and invented 156,881
+theorems that need a new point, and a small transformer learned to write the points, for two hours on
+four CPU cores. Here each way gets the theorems of the paper, 256 attempts, and four points per
+attempt:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/proposals-dark.svg">
+  <img alt="Two charts of the share of problems proved against the number of attempts. On theorems the engine invented, the first attempt proves 67% with points from the diagram, 50% with the language model and 18% with random points. On HAGeo-409, 256 attempts prove 48%, 35% and 25%" src="docs/assets/proposals-light.svg" width="100%">
+</picture>
+
+* **The diagram wins**, even on theorems like those the model learned from. On HAGeo-409 it proves 146
+  of the 306 problems that need a new point, the model 107, luck 78. On IMO-AG-30 it reaches 25 of 30:
+  as many as AlphaGeometry, with the theorems of the paper and no network. The checker accepts these
+  proofs too.
+* **The model did learn something.** Its first attempt proves 18 of those 306 problems, luck 3. Asked
+  about the example from our talk, it begins with the foot of an altitude: the step that Teo's slides
+  leave to the language model.
+* **It is a small model.** AlphaGeometry's is 38 times larger and learned from a hundred million
+  proofs, so this measures what a picture is worth and not how far language models can go. The authors
+  of [3] saw the same with another engine: random points alone reach 25 of 30, and points where lines
+  and circles meet 28.
+
+So this is my answer to the question in the middle of our outline, for the 409 problems of HAGeo-409:
+
+* **103** follow from the theorems of the paper.
+* **123** more follow as soon as the engine knows squares and sines. Without them the same search
+  proves 106 of these too, with new points. What looks like an idea is often a theorem that nobody
+  told the engine.
+* **159** take a new point, and a close look at the diagram finds it.
+* **24** are open. Perhaps that is where the creativity is.
+
 ## What the problem did not need
 
 AlphaGeometry's best-known find is that IMO 2004 Problem 1 holds without one of its hypotheses: O
@@ -170,8 +212,10 @@ from A, and smaller things in three more.
   mistake of the engine: [the protocol](docs/protocol.md) tells how that was found and what changed.
 * **The proofs are published**, with exact coefficients. `porism check proofs/imo_ag_30.jsonl
   --statements data/imo_ag_30.txt` verifies them without the engine, and so does CI.
-* **The held-out runs are in the history.** The engine was frozen and tagged before its first contact
-  with them, and the result was committed before anything was changed.
+* **The held-out runs are in the history.** The engine was [frozen](https://github.com/AndreiCiubara/porism/commit/0dd5d70)
+  before its first contact with them, and the
+  [result](https://github.com/AndreiCiubara/porism/commit/aad0cb2) was committed before
+  anything was changed.
 * **Runs can be repeated.** The budget counts attempts and not seconds, so a seed gives the same proof
   on a slow machine and with any number of threads. CI compares two compilers byte by byte.
 
@@ -182,8 +226,8 @@ from A, and smaller things in three more.
 * The checker is a randomised test with a very small probability of error. It is not a formal proof;
   exporting to Lean would be the next step.
 * The language is AlphaGeometry's: points, lines and circles. No inequalities, no loci, no "find all".
-* A language model proposes constructions that a blind search needs exponentially many attempts for.
-  porism's search is good at four points and has no plan.
+* The search has no plan. It is good at finding a few points at a time: of its 159 proofs with new
+  points on HAGeo-409, 93 use one or two and 15 more than four.
 
 ## Use it
 
@@ -215,6 +259,9 @@ porism prove data/imo_ag_30.txt:2008_p6 --svg proof.svg
 
 # which hypotheses does it not need?
 porism generalize data/imo_ag_30.txt:2004_p1
+
+# let the small language model suggest the points (first: pip install torch numpy)
+porism prove --model --no-sines --no-squares
 
 # the benchmarks: two seconds, and an hour and a half divided by the number of cores
 porism bench data/imo_ag_30.txt

@@ -1,0 +1,2864 @@
+variant,problem,attempts
+full,1995USAMOp3,0
+full,1999USAMOp6,0
+full,20**_11thXueErSiMO,1
+full,2000USATSTp2,1
+full,2002CTSTp25,0
+full,2003CHNGaoLian,0
+full,2003USATSTp6,0
+full,2004CTSTp1,1
+full,2004CTSTp22,0
+full,2005CHNSouthEastMOp2,0
+full,2005CHNWesternMOp2,0
+full,2005CMOp2,0
+full,2005CTSTp1,0
+full,2005CTSTp11b,0
+full,2005CTSTp19,0
+full,2005G6,898
+full,2005USAMOp3,1736
+full,2006CGMOp2,0
+full,2006CTSTp19,0
+full,2006CTSTp5,64
+full,2006CTSTp7,2
+full,2006G4,1
+full,2006G9,0
+full,2006USATSTp6,15
+full,2007CHNSouthEastMOp2,0
+full,2007CMOp4,2
+full,2007CTSTp2,2
+full,2007USATSTp1,0
+full,2007USATSTp5,3
+full,2008ARMOg10p6,1
+full,2008ARMOg9p3,1
+full,2008AsiaPacificMOp3,0
+full,2008CHNSouthEastMOp3,0
+full,2008CHNSouthEastMOp6,0
+full,2008CTSTp13,0
+full,2008CTSTp19,15
+full,2008CTSTp4,12
+full,2008CTSTp7,19
+full,2008USAMOp2,0
+full,2009ARMOg11p7,0
+full,2009ARMOg9p2,0
+full,2009CGMOp2,0
+full,2009CTSTp19,1
+full,2009G3,22
+full,2009G4,3
+full,2009G6,
+full,2009G8,0
+full,2010ARMOg10p3,0
+full,2010ARMOg10p6,0
+full,2010ARMOg11p3,0
+full,2010AsiaPacificMOp1,0
+full,2010AsiaPacificMOp4,0
+full,2010CGMOp2,0
+full,2010CHNWesternMOp2,0
+full,2010CHNWesternMOp6,0
+full,2010CTSTp19,0
+full,2010CTSTp4,377
+full,2010G1,0
+full,2011ARMOg10p6,0
+full,2011ARMOg11p2,0
+full,2011ARMOg11p8,0
+full,2011ARMOg9p2,0
+full,2011AsiaPacificMOp3,0
+full,2011BalkanMOp1,0
+full,2011CGMOp8,755
+full,2011CHNSouthEastMOp4,13
+full,2011CHNWesternMOp7,0
+full,2011CTSTp10,
+full,2011CTSTp16,0
+full,2011G3,859
+full,2011G5,0
+full,2011G6,0
+full,2012ARMOg10p2,0
+full,2012ARMOg10p8,3
+full,2012ARMOg9p3,0
+full,2012AsiaPacificMOp4,2
+full,2012CGMOp5,0
+full,2012CHNGaoLian,0
+full,2012CHNSouthEastMOp2,0
+full,2012CHNWesternMOp5,1
+full,2012CTSTp2,0
+full,2012EGMOp1,0
+full,2012EGMOp7,0
+full,2012G2,0
+full,2012G3,648
+full,2012G4,3
+full,2012G8,
+full,2012RMMp2,1
+full,2012USAMOp5,0
+full,2012USATSTp6,3
+full,2013ARMOg10p7,0
+full,2013ARMOg9p2,0
+full,2013ARMOg9p7,11
+full,2013BalkanMOp1,0
+full,2013CGMOp2,0
+full,2013CHNGaoLianA,0
+full,2013CHNWesternMOp3,1
+full,2013CTSTp1,4
+full,2013G2,0
+full,2013G4,0
+full,2013RMMp3,22
+full,2013USAMOp1,0
+full,2013USATSTp2,5
+full,2014ARMOg10p4,0
+full,2014ARMOg9p4,0
+full,2014ARMOg9p6,0
+full,2014AsiaPacificMOp5,232
+full,2014BulgariaMOp6,2
+full,2014CGMOp6,0
+full,2014CHNGaoLian,0
+full,2014CHNSouthEastMOg10p3,0
+full,2014CHNSouthEastMOg11p1,0
+full,2014CHNWesternMOp2,0
+full,2014CTSTp13,0
+full,2014EGMOp2,0
+full,2014G3,1
+full,2014IranGOAp3,0
+full,2014IranGOAp4,0
+full,2014IranTSTp13,34
+full,2015ARMOg10p7,16
+full,2015ARMOg11p7,0
+full,2015ARMOg9p7,1
+full,2015AsiaPacificMOp1,0
+full,2015BalkanMOp2,0
+full,2015CGMOp1,0
+full,2015CTSTp9,32
+full,2015ELMOp3,0
+full,2015EuropeanMCupSp3,0
+full,2015IranGOAp1,0
+full,2015IranGOAp3,0
+full,2015IranGOAp5,
+full,2015IranTSTp18,0
+full,2015RMMp4,0
+full,2015USATSTp1,0
+full,2015USATSTp6,19
+full,2016ARMOg10p2,0
+full,2016ARMOg10p8,0
+full,2016ARMOg11p8,24
+full,2016BalkanMOp2,0
+full,2016CGMOp7,11
+full,2016CTSTp5,
+full,2016CTSTp7,0
+full,2016CanadaMOp5,0
+full,2016CzechAPSlovakp6,71
+full,2016EGMOp2,0
+full,2016ELMOp2,0
+full,2016G2,0
+full,2016G4,0
+full,2016G5,86
+full,2016G6,1
+full,2016IranGOAp1,0
+full,2016IranGOMp2,0
+full,2016IranGOMp4,0
+full,2016IranGOMp5,0
+full,2016RMMSLG1,0
+full,2016RMMp1,0
+full,2016SilkRoadp2,0
+full,2016USAMOp3,
+full,2016USATSTSTp2,24
+full,2016USATSTSTp6,153
+full,2017ARMOg10p2,0
+full,2017ARMOg10p8,2
+full,2017ARMOg9p2,0
+full,2017AsiaPacificMOp2,5
+full,2017BalkanMOp2,0
+full,2017CHNGaoLian,0
+full,2017CHNSouthEastMOg10p2,0
+full,2017CHNWesternMOp3,2
+full,2017CTSTp14,0
+full,2017CTSTp9,0
+full,2017CzechAPSlovakp2,1
+full,2017CzechAPSlovakp4,19
+full,2017EGMOp6,0
+full,2017EuropeanMCupSp3,0
+full,2017G3,0
+full,2017G4,72
+full,2017G5,4
+full,2017IOMetrop1,0
+full,2017IranGOAp3,0
+full,2017IranGOMp2,0
+full,2017IranTSTp18,149
+full,2017RMMSLG1,0
+full,2017SilkRoadp2,0
+full,2017USAMOp3,55
+full,2017USATSTSTp5,0
+full,2018ARMOg10p2,1
+full,2018ARMOg11p4,2
+full,2018CGMOp2,1
+full,2018CHNWesternMOp5,0
+full,2018CMOp4,0
+full,2018CTSTp21,0
+full,2018CzechAPSlovakp2-,0
+full,2018EuropeanMCupSp2,0
+full,2018G2,2
+full,2018G4,0
+full,2018G5,96
+full,2018IranGOAp1,0
+full,2018IranGOMp3,0
+full,2018KoMaLA719,
+full,2018KoMaLA726,0
+full,2018RMMp1,144
+full,2018SilkRoadp1,0
+full,2018USAMOp5,0
+full,2019ARMOg10p4,0
+full,2019ARMOg10p6,23
+full,2019ARMOg9p3,1
+full,2019BalkanMOp3,0
+full,2019CGMOp1,0
+full,2019CGMOp7,5
+full,2019CHNNorthernMOp5,0
+full,2019CHNWesternMOp5,0
+full,2019CMOp3,2
+full,2019CTSTp1,3
+full,2019CzechAPSlovakp6,1
+full,2019ELMOSLp1,0
+full,2019ELMOSLp3,0
+full,2019ELMOSLp4,2
+full,2019G1,0
+full,2019G2,43
+full,2019GOTEEMp1,0
+full,2019GOTEEMp2,0
+full,2019GOTEEMp6,0
+full,2019IOMetrop3,7
+full,2019IranGOAp1,0
+full,2019IranGOMp3,0
+full,2019IranGOMp4,0
+full,2019IranTSTp15,0
+full,2019KoMaLA729,2
+full,2019KoMaLA736,326
+full,2019KoMaLA742,64
+full,2019KoMaLA743,14
+full,2019KoMaLA754,
+full,2019RMMSLG1,2
+full,2019RMMp2,2
+full,2019SilkRoadp1,0
+full,2019USATSTSTp5,0
+full,2019USEMOp6,4
+full,2020AQGOp1,0
+full,2020AQGOp3,1
+full,2020AQGOp4,
+full,2020AQGOp5,
+full,2020BalkanMOp1,0
+full,2020CGMOp7,2
+full,2020CHNSouthEastMOg10p2,0
+full,2020CHNSouthEastMOg11p2,0
+full,2020CSMGOp2,0
+full,2020CSMGOp3,0
+full,2020CSMGOp5,986
+full,2020CSMGOp6,64
+full,2020CzechAPSlovakp1,0
+full,2020ELMOp4,0
+full,2020EuropeanMCupSp1,0
+full,2020G3,4
+full,2020G6,32
+full,2020G7,0
+full,2020IOMetrop1,0
+full,2020IranGOAp2,33
+full,2020IranGOMp3,0
+full,2020IranGOMp4,0
+full,2020IranTSTp9,27
+full,2020KoMaLA771,9
+full,2020KoMaLA774,0
+full,2020POGCHAMPp1,0
+full,2020POGCHAMPp2,65
+full,2020RMMSLG3,0
+full,2020RMMp1,0
+full,2020USATSTSTp2a,11
+full,2020USATSTSTp2b,11
+full,2020USEMOp3,6
+full,2021ARMOg10p1,0
+full,2021ARMOg10p8,
+full,2021ARMOg11p4,
+full,2021AsiaPacificMOp3,0
+full,2021CGMOp2,1
+full,2021CGMOp7,5
+full,2021CHNGaoLianA1,0
+full,2021CHNGaoLianA2,0
+full,2021CTSTp20,0
+full,2021CzechAPSlovakp2,12
+full,2021CzechAPSlovakp6,6
+full,2021EGMOp3,1
+full,2021EGMOp4,0
+full,2021G1,0
+full,2021G4,0
+full,2021GOWACAp1,0
+full,2021GOWACAp3,6
+full,2021GOWACAp4,0
+full,2021GOWACAp5,6
+full,2021GOWACAp6,184
+full,2021IOMetrop2,0
+full,2021IranGOAp1,0
+full,2021IranGOAp5a,1
+full,2021IranGOAp5b,1
+full,2021IranGOMp1,0
+full,2021IranGOMp4,0
+full,2021IranTSTp6,
+full,2021IsraelOlympicRev,40
+full,2021KoMaLA796,0
+full,2021RMMSLG4,0
+full,2021SilkRoadp3,0
+full,2021USATSTSTp1,0
+full,2021USEMOp3,
+full,2022ARMOg10p2,0
+full,2022BalkanMOp1,0
+full,2022CGMOp3,4
+full,2022CHNSouthEastMOg11p6,40
+full,2022CTSTp1,0
+full,2022CzechAPSlovakp5,5
+full,2022EGMOp1,0
+full,2022FakeCMOp3,
+full,2022G2,7
+full,2022G5,8
+full,2022IZhautykovOp3,0
+full,2022IranGOAp2,0
+full,2022IranGOAp3,40
+full,2022IranGOMp3,11
+full,2022IranGOMp5,78
+full,2022KoMaLA805,0
+full,2022SilkRoadp1,0
+full,2022TurkeyTSTp3,0
+full,2022USATSTSTp6,1
+full,2023ARMOg11p4,0
+full,2023CHNSouthEastMOg10p3,0
+full,2023CHNSouthEastMOg11p5,
+full,2023CHNWesternMOp6,0
+full,2023ELMOSLp2,2
+full,2023EuropeanMCupSp2,0
+full,2023G1,0
+full,2023G2,0
+full,2023G5,2
+full,2023G7,0
+full,2023IMOp6,
+full,2023IZhautykovOp2,0
+full,2023IranGOAp1,0
+full,2023IranGOAp4,342
+full,2023IranGOAp5,118
+full,2023IranGOMp4,0
+full,2023IranTSTp6,39
+full,2023KoMaLA840,0
+full,2023KoMaLA844,0
+full,2023KoMaLA855,3
+full,2023MOSTMockp2,
+full,2023PKUSummerp3,4
+full,2023PlanetCupp10,0
+full,2023PlanetCupp9,5
+full,2023RMMSLG1,0
+full,2023RMMSLG3,1203
+full,2023SAGFp2,18
+full,2023SAGFp3,94
+full,2023SAGFp8,
+full,2023SerbiaMOp6,32
+full,2023SpFMOp5,1016
+full,2023TurkeyTSTp5,
+full,2023USAMOp1,0
+full,2023USAMOp6,1241
+full,2023VietnamTSTp3,10
+full,2024ARMOg10p6,0
+full,2024ARMOg9p4,75
+full,2024ARMOg9p6,0
+full,2024AsiaPacificMOp1,0
+full,2024AsiaPacificMOp5,0
+full,2024BalkanMOp1,0
+full,2024EGMOp2,0
+full,2024ELMOSLp1,1
+full,2024ELMOSLp4,
+full,2024IranTSTp2,0
+full,2024KoMaLA857,0
+full,2024KoMaLA864,1
+full,2024KoMaLA877,49
+full,2024KoMaLA878,0
+full,2024PlanetCupp10,254
+full,2024PolandMOp6,15
+full,2024SAGFp6,0
+full,2024ShuZhiMiMOM0p3,
+full,2024ShuZhiMiMOM12p2,0
+full,2024ShuZhiMiMOM3p5,32
+full,2024ShuZhiMiMOM4p6,
+full,2024TurkeyMO2ndRp2,0
+full,2024TurkeyTSTp5,2
+full,2024TurkeyTSTp9,
+full,2024USATSTSTp4,0
+full,2024VietnamTSTp3,
+full,2024VietnamTSTp5,154
+full,2025CTSTp8,
+full,2025IranTSTp12,35
+full,2025KoeraFinalRoundp3,
+full,2025ShuZhiMiMOM3p5,0
+full,2025VietnamTSTp2,
+full,2025XinXingSpringMOp5,0
+full,2ndFNGOp9,
+full,JCGV2p2(2023ShuZhiMiMOM9p2),0
+full,MouseMOp3,
+full,ShuZhiMi2023SpFp8,
+full,ShuZhiMi2024SpFp19,0
+full,ShuZhiMiGeo109,3
+full,ShuZhiMiGeo117,119
+full,ShuZhiMiGeo128,
+full,ShuZhiMiGeo178,0
+full,ShuZhiMiGeo180,332
+full,ShuZhiMiGeo209,
+full,ShuZhiMiGeo256,0
+full,ShuZhiMiGeo309,
+full,ShuZhiMiGeo352,
+full,ShuZhiMiGeo381,76
+full,ShuZhiMiGeo409,397
+full,ShuZhiMiGeo489,0
+full,ShuZhiMiGeo635,143
+full,XinXingV28p2,45
+full,XinXingV35p1,
+without by-products,1995USAMOp3,0
+without by-products,1999USAMOp6,0
+without by-products,20**_11thXueErSiMO,1
+without by-products,2000USATSTp2,1
+without by-products,2002CTSTp25,0
+without by-products,2003CHNGaoLian,0
+without by-products,2003USATSTp6,0
+without by-products,2004CTSTp1,1
+without by-products,2004CTSTp22,0
+without by-products,2005CHNSouthEastMOp2,0
+without by-products,2005CHNWesternMOp2,0
+without by-products,2005CMOp2,0
+without by-products,2005CTSTp1,0
+without by-products,2005CTSTp11b,0
+without by-products,2005CTSTp19,0
+without by-products,2005G6,1574
+without by-products,2005USAMOp3,
+without by-products,2006CGMOp2,0
+without by-products,2006CTSTp19,0
+without by-products,2006CTSTp5,1730
+without by-products,2006CTSTp7,2
+without by-products,2006G4,1
+without by-products,2006G9,0
+without by-products,2006USATSTp6,15
+without by-products,2007CHNSouthEastMOp2,0
+without by-products,2007CMOp4,2
+without by-products,2007CTSTp2,2
+without by-products,2007USATSTp1,0
+without by-products,2007USATSTp5,3
+without by-products,2008ARMOg10p6,1
+without by-products,2008ARMOg9p3,1
+without by-products,2008AsiaPacificMOp3,0
+without by-products,2008CHNSouthEastMOp3,0
+without by-products,2008CHNSouthEastMOp6,0
+without by-products,2008CTSTp13,0
+without by-products,2008CTSTp19,8
+without by-products,2008CTSTp4,12
+without by-products,2008CTSTp7,19
+without by-products,2008USAMOp2,0
+without by-products,2009ARMOg11p7,0
+without by-products,2009ARMOg9p2,0
+without by-products,2009CGMOp2,0
+without by-products,2009CTSTp19,1
+without by-products,2009G3,22
+without by-products,2009G4,3
+without by-products,2009G6,
+without by-products,2009G8,0
+without by-products,2010ARMOg10p3,0
+without by-products,2010ARMOg10p6,0
+without by-products,2010ARMOg11p3,0
+without by-products,2010AsiaPacificMOp1,0
+without by-products,2010AsiaPacificMOp4,0
+without by-products,2010CGMOp2,0
+without by-products,2010CHNWesternMOp2,0
+without by-products,2010CHNWesternMOp6,0
+without by-products,2010CTSTp19,0
+without by-products,2010CTSTp4,
+without by-products,2010G1,0
+without by-products,2011ARMOg10p6,0
+without by-products,2011ARMOg11p2,0
+without by-products,2011ARMOg11p8,0
+without by-products,2011ARMOg9p2,0
+without by-products,2011AsiaPacificMOp3,0
+without by-products,2011BalkanMOp1,0
+without by-products,2011CGMOp8,755
+without by-products,2011CHNSouthEastMOp4,13
+without by-products,2011CHNWesternMOp7,0
+without by-products,2011CTSTp10,
+without by-products,2011CTSTp16,0
+without by-products,2011G3,
+without by-products,2011G5,0
+without by-products,2011G6,0
+without by-products,2012ARMOg10p2,0
+without by-products,2012ARMOg10p8,3
+without by-products,2012ARMOg9p3,0
+without by-products,2012AsiaPacificMOp4,2
+without by-products,2012CGMOp5,0
+without by-products,2012CHNGaoLian,0
+without by-products,2012CHNSouthEastMOp2,0
+without by-products,2012CHNWesternMOp5,1
+without by-products,2012CTSTp2,0
+without by-products,2012EGMOp1,0
+without by-products,2012EGMOp7,0
+without by-products,2012G2,0
+without by-products,2012G3,648
+without by-products,2012G4,3
+without by-products,2012G8,
+without by-products,2012RMMp2,1
+without by-products,2012USAMOp5,0
+without by-products,2012USATSTp6,3
+without by-products,2013ARMOg10p7,0
+without by-products,2013ARMOg9p2,0
+without by-products,2013ARMOg9p7,11
+without by-products,2013BalkanMOp1,0
+without by-products,2013CGMOp2,0
+without by-products,2013CHNGaoLianA,0
+without by-products,2013CHNWesternMOp3,1
+without by-products,2013CTSTp1,4
+without by-products,2013G2,0
+without by-products,2013G4,0
+without by-products,2013RMMp3,22
+without by-products,2013USAMOp1,0
+without by-products,2013USATSTp2,5
+without by-products,2014ARMOg10p4,0
+without by-products,2014ARMOg9p4,0
+without by-products,2014ARMOg9p6,0
+without by-products,2014AsiaPacificMOp5,
+without by-products,2014BulgariaMOp6,2
+without by-products,2014CGMOp6,0
+without by-products,2014CHNGaoLian,0
+without by-products,2014CHNSouthEastMOg10p3,0
+without by-products,2014CHNSouthEastMOg11p1,0
+without by-products,2014CHNWesternMOp2,0
+without by-products,2014CTSTp13,0
+without by-products,2014EGMOp2,0
+without by-products,2014G3,1
+without by-products,2014IranGOAp3,0
+without by-products,2014IranGOAp4,0
+without by-products,2014IranTSTp13,16
+without by-products,2015ARMOg10p7,16
+without by-products,2015ARMOg11p7,0
+without by-products,2015ARMOg9p7,1
+without by-products,2015AsiaPacificMOp1,0
+without by-products,2015BalkanMOp2,0
+without by-products,2015CGMOp1,0
+without by-products,2015CTSTp9,
+without by-products,2015ELMOp3,0
+without by-products,2015EuropeanMCupSp3,0
+without by-products,2015IranGOAp1,0
+without by-products,2015IranGOAp3,0
+without by-products,2015IranGOAp5,
+without by-products,2015IranTSTp18,0
+without by-products,2015RMMp4,0
+without by-products,2015USATSTp1,0
+without by-products,2015USATSTp6,19
+without by-products,2016ARMOg10p2,0
+without by-products,2016ARMOg10p8,0
+without by-products,2016ARMOg11p8,1443
+without by-products,2016BalkanMOp2,0
+without by-products,2016CGMOp7,11
+without by-products,2016CTSTp5,
+without by-products,2016CTSTp7,0
+without by-products,2016CanadaMOp5,0
+without by-products,2016CzechAPSlovakp6,102
+without by-products,2016EGMOp2,0
+without by-products,2016ELMOp2,0
+without by-products,2016G2,0
+without by-products,2016G4,0
+without by-products,2016G5,86
+without by-products,2016G6,1
+without by-products,2016IranGOAp1,0
+without by-products,2016IranGOMp2,0
+without by-products,2016IranGOMp4,0
+without by-products,2016IranGOMp5,0
+without by-products,2016RMMSLG1,0
+without by-products,2016RMMp1,0
+without by-products,2016SilkRoadp2,0
+without by-products,2016USAMOp3,
+without by-products,2016USATSTSTp2,69
+without by-products,2016USATSTSTp6,153
+without by-products,2017ARMOg10p2,0
+without by-products,2017ARMOg10p8,2
+without by-products,2017ARMOg9p2,0
+without by-products,2017AsiaPacificMOp2,5
+without by-products,2017BalkanMOp2,0
+without by-products,2017CHNGaoLian,0
+without by-products,2017CHNSouthEastMOg10p2,0
+without by-products,2017CHNWesternMOp3,2
+without by-products,2017CTSTp14,0
+without by-products,2017CTSTp9,0
+without by-products,2017CzechAPSlovakp2,1
+without by-products,2017CzechAPSlovakp4,19
+without by-products,2017EGMOp6,0
+without by-products,2017EuropeanMCupSp3,0
+without by-products,2017G3,0
+without by-products,2017G4,190
+without by-products,2017G5,4
+without by-products,2017IOMetrop1,0
+without by-products,2017IranGOAp3,0
+without by-products,2017IranGOMp2,0
+without by-products,2017IranTSTp18,149
+without by-products,2017RMMSLG1,0
+without by-products,2017SilkRoadp2,0
+without by-products,2017USAMOp3,55
+without by-products,2017USATSTSTp5,0
+without by-products,2018ARMOg10p2,1
+without by-products,2018ARMOg11p4,2
+without by-products,2018CGMOp2,1
+without by-products,2018CHNWesternMOp5,0
+without by-products,2018CMOp4,0
+without by-products,2018CTSTp21,0
+without by-products,2018CzechAPSlovakp2-,0
+without by-products,2018EuropeanMCupSp2,0
+without by-products,2018G2,2
+without by-products,2018G4,0
+without by-products,2018G5,
+without by-products,2018IranGOAp1,0
+without by-products,2018IranGOMp3,0
+without by-products,2018KoMaLA719,899
+without by-products,2018KoMaLA726,0
+without by-products,2018RMMp1,1874
+without by-products,2018SilkRoadp1,0
+without by-products,2018USAMOp5,0
+without by-products,2019ARMOg10p4,0
+without by-products,2019ARMOg10p6,23
+without by-products,2019ARMOg9p3,1
+without by-products,2019BalkanMOp3,0
+without by-products,2019CGMOp1,0
+without by-products,2019CGMOp7,5
+without by-products,2019CHNNorthernMOp5,0
+without by-products,2019CHNWesternMOp5,0
+without by-products,2019CMOp3,2
+without by-products,2019CTSTp1,3
+without by-products,2019CzechAPSlovakp6,1
+without by-products,2019ELMOSLp1,0
+without by-products,2019ELMOSLp3,0
+without by-products,2019ELMOSLp4,2
+without by-products,2019G1,0
+without by-products,2019G2,43
+without by-products,2019GOTEEMp1,0
+without by-products,2019GOTEEMp2,0
+without by-products,2019GOTEEMp6,0
+without by-products,2019IOMetrop3,7
+without by-products,2019IranGOAp1,0
+without by-products,2019IranGOMp3,0
+without by-products,2019IranGOMp4,0
+without by-products,2019IranTSTp15,0
+without by-products,2019KoMaLA729,2
+without by-products,2019KoMaLA736,858
+without by-products,2019KoMaLA742,119
+without by-products,2019KoMaLA743,14
+without by-products,2019KoMaLA754,
+without by-products,2019RMMSLG1,2
+without by-products,2019RMMp2,2
+without by-products,2019SilkRoadp1,0
+without by-products,2019USATSTSTp5,0
+without by-products,2019USEMOp6,4
+without by-products,2020AQGOp1,0
+without by-products,2020AQGOp3,1
+without by-products,2020AQGOp4,
+without by-products,2020AQGOp5,
+without by-products,2020BalkanMOp1,0
+without by-products,2020CGMOp7,2
+without by-products,2020CHNSouthEastMOg10p2,0
+without by-products,2020CHNSouthEastMOg11p2,0
+without by-products,2020CSMGOp2,0
+without by-products,2020CSMGOp3,0
+without by-products,2020CSMGOp5,
+without by-products,2020CSMGOp6,1639
+without by-products,2020CzechAPSlovakp1,0
+without by-products,2020ELMOp4,0
+without by-products,2020EuropeanMCupSp1,0
+without by-products,2020G3,4
+without by-products,2020G6,144
+without by-products,2020G7,0
+without by-products,2020IOMetrop1,0
+without by-products,2020IranGOAp2,33
+without by-products,2020IranGOMp3,0
+without by-products,2020IranGOMp4,0
+without by-products,2020IranTSTp9,27
+without by-products,2020KoMaLA771,9
+without by-products,2020KoMaLA774,0
+without by-products,2020POGCHAMPp1,0
+without by-products,2020POGCHAMPp2,128
+without by-products,2020RMMSLG3,0
+without by-products,2020RMMp1,0
+without by-products,2020USATSTSTp2a,11
+without by-products,2020USATSTSTp2b,11
+without by-products,2020USEMOp3,6
+without by-products,2021ARMOg10p1,0
+without by-products,2021ARMOg10p8,
+without by-products,2021ARMOg11p4,
+without by-products,2021AsiaPacificMOp3,0
+without by-products,2021CGMOp2,1
+without by-products,2021CGMOp7,5
+without by-products,2021CHNGaoLianA1,0
+without by-products,2021CHNGaoLianA2,0
+without by-products,2021CTSTp20,0
+without by-products,2021CzechAPSlovakp2,12
+without by-products,2021CzechAPSlovakp6,6
+without by-products,2021EGMOp3,1
+without by-products,2021EGMOp4,0
+without by-products,2021G1,0
+without by-products,2021G4,0
+without by-products,2021GOWACAp1,0
+without by-products,2021GOWACAp3,6
+without by-products,2021GOWACAp4,0
+without by-products,2021GOWACAp5,6
+without by-products,2021GOWACAp6,235
+without by-products,2021IOMetrop2,0
+without by-products,2021IranGOAp1,0
+without by-products,2021IranGOAp5a,1
+without by-products,2021IranGOAp5b,1
+without by-products,2021IranGOMp1,0
+without by-products,2021IranGOMp4,0
+without by-products,2021IranTSTp6,
+without by-products,2021IsraelOlympicRev,44
+without by-products,2021KoMaLA796,0
+without by-products,2021RMMSLG4,0
+without by-products,2021SilkRoadp3,0
+without by-products,2021USATSTSTp1,0
+without by-products,2021USEMOp3,
+without by-products,2022ARMOg10p2,0
+without by-products,2022BalkanMOp1,0
+without by-products,2022CGMOp3,4
+without by-products,2022CHNSouthEastMOg11p6,1304
+without by-products,2022CTSTp1,0
+without by-products,2022CzechAPSlovakp5,5
+without by-products,2022EGMOp1,0
+without by-products,2022FakeCMOp3,
+without by-products,2022G2,7
+without by-products,2022G5,
+without by-products,2022IZhautykovOp3,0
+without by-products,2022IranGOAp2,0
+without by-products,2022IranGOAp3,56
+without by-products,2022IranGOMp3,11
+without by-products,2022IranGOMp5,78
+without by-products,2022KoMaLA805,0
+without by-products,2022SilkRoadp1,0
+without by-products,2022TurkeyTSTp3,0
+without by-products,2022USATSTSTp6,1
+without by-products,2023ARMOg11p4,0
+without by-products,2023CHNSouthEastMOg10p3,0
+without by-products,2023CHNSouthEastMOg11p5,
+without by-products,2023CHNWesternMOp6,0
+without by-products,2023ELMOSLp2,2
+without by-products,2023EuropeanMCupSp2,0
+without by-products,2023G1,0
+without by-products,2023G2,0
+without by-products,2023G5,2
+without by-products,2023G7,0
+without by-products,2023IMOp6,
+without by-products,2023IZhautykovOp2,0
+without by-products,2023IranGOAp1,0
+without by-products,2023IranGOAp4,
+without by-products,2023IranGOAp5,
+without by-products,2023IranGOMp4,0
+without by-products,2023IranTSTp6,39
+without by-products,2023KoMaLA840,0
+without by-products,2023KoMaLA844,0
+without by-products,2023KoMaLA855,3
+without by-products,2023MOSTMockp2,
+without by-products,2023PKUSummerp3,4
+without by-products,2023PlanetCupp10,0
+without by-products,2023PlanetCupp9,5
+without by-products,2023RMMSLG1,0
+without by-products,2023RMMSLG3,952
+without by-products,2023SAGFp2,18
+without by-products,2023SAGFp3,632
+without by-products,2023SAGFp8,
+without by-products,2023SerbiaMOp6,32
+without by-products,2023SpFMOp5,
+without by-products,2023TurkeyTSTp5,
+without by-products,2023USAMOp1,0
+without by-products,2023USAMOp6,
+without by-products,2023VietnamTSTp3,10
+without by-products,2024ARMOg10p6,0
+without by-products,2024ARMOg9p4,368
+without by-products,2024ARMOg9p6,0
+without by-products,2024AsiaPacificMOp1,0
+without by-products,2024AsiaPacificMOp5,0
+without by-products,2024BalkanMOp1,0
+without by-products,2024EGMOp2,0
+without by-products,2024ELMOSLp1,1
+without by-products,2024ELMOSLp4,
+without by-products,2024IranTSTp2,0
+without by-products,2024KoMaLA857,0
+without by-products,2024KoMaLA864,1
+without by-products,2024KoMaLA877,49
+without by-products,2024KoMaLA878,0
+without by-products,2024PlanetCupp10,254
+without by-products,2024PolandMOp6,15
+without by-products,2024SAGFp6,0
+without by-products,2024ShuZhiMiMOM0p3,
+without by-products,2024ShuZhiMiMOM12p2,0
+without by-products,2024ShuZhiMiMOM3p5,
+without by-products,2024ShuZhiMiMOM4p6,1078
+without by-products,2024TurkeyMO2ndRp2,0
+without by-products,2024TurkeyTSTp5,2
+without by-products,2024TurkeyTSTp9,
+without by-products,2024USATSTSTp4,0
+without by-products,2024VietnamTSTp3,
+without by-products,2024VietnamTSTp5,717
+without by-products,2025CTSTp8,
+without by-products,2025IranTSTp12,35
+without by-products,2025KoeraFinalRoundp3,
+without by-products,2025ShuZhiMiMOM3p5,0
+without by-products,2025VietnamTSTp2,
+without by-products,2025XinXingSpringMOp5,0
+without by-products,2ndFNGOp9,
+without by-products,JCGV2p2(2023ShuZhiMiMOM9p2),0
+without by-products,MouseMOp3,
+without by-products,ShuZhiMi2023SpFp8,
+without by-products,ShuZhiMi2024SpFp19,0
+without by-products,ShuZhiMiGeo109,3
+without by-products,ShuZhiMiGeo117,119
+without by-products,ShuZhiMiGeo128,
+without by-products,ShuZhiMiGeo178,0
+without by-products,ShuZhiMiGeo180,
+without by-products,ShuZhiMiGeo209,
+without by-products,ShuZhiMiGeo256,0
+without by-products,ShuZhiMiGeo309,
+without by-products,ShuZhiMiGeo352,
+without by-products,ShuZhiMiGeo381,352
+without by-products,ShuZhiMiGeo409,2018
+without by-products,ShuZhiMiGeo489,0
+without by-products,ShuZhiMiGeo635,732
+without by-products,XinXingV28p2,45
+without by-products,XinXingV35p1,
+without contests,1995USAMOp3,0
+without contests,1999USAMOp6,0
+without contests,20**_11thXueErSiMO,25
+without contests,2000USATSTp2,42
+without contests,2002CTSTp25,0
+without contests,2003CHNGaoLian,0
+without contests,2003USATSTp6,0
+without contests,2004CTSTp1,8
+without contests,2004CTSTp22,0
+without contests,2005CHNSouthEastMOp2,0
+without contests,2005CHNWesternMOp2,0
+without contests,2005CMOp2,0
+without contests,2005CTSTp1,0
+without contests,2005CTSTp11b,0
+without contests,2005CTSTp19,0
+without contests,2005G6,
+without contests,2005USAMOp3,1575
+without contests,2006CGMOp2,0
+without contests,2006CTSTp19,0
+without contests,2006CTSTp5,64
+without contests,2006CTSTp7,64
+without contests,2006G4,33
+without contests,2006G9,0
+without contests,2006USATSTp6,6
+without contests,2007CHNSouthEastMOp2,0
+without contests,2007CMOp4,5
+without contests,2007CTSTp2,739
+without contests,2007USATSTp1,0
+without contests,2007USATSTp5,11
+without contests,2008ARMOg10p6,3
+without contests,2008ARMOg9p3,32
+without contests,2008AsiaPacificMOp3,0
+without contests,2008CHNSouthEastMOp3,0
+without contests,2008CHNSouthEastMOp6,0
+without contests,2008CTSTp13,0
+without contests,2008CTSTp19,158
+without contests,2008CTSTp4,37
+without contests,2008CTSTp7,143
+without contests,2008USAMOp2,0
+without contests,2009ARMOg11p7,0
+without contests,2009ARMOg9p2,0
+without contests,2009CGMOp2,0
+without contests,2009CTSTp19,273
+without contests,2009G3,1783
+without contests,2009G4,14
+without contests,2009G6,
+without contests,2009G8,0
+without contests,2010ARMOg10p3,0
+without contests,2010ARMOg10p6,0
+without contests,2010ARMOg11p3,0
+without contests,2010AsiaPacificMOp1,0
+without contests,2010AsiaPacificMOp4,0
+without contests,2010CGMOp2,0
+without contests,2010CHNWesternMOp2,0
+without contests,2010CHNWesternMOp6,0
+without contests,2010CTSTp19,0
+without contests,2010CTSTp4,
+without contests,2010G1,0
+without contests,2011ARMOg10p6,0
+without contests,2011ARMOg11p2,0
+without contests,2011ARMOg11p8,0
+without contests,2011ARMOg9p2,0
+without contests,2011AsiaPacificMOp3,0
+without contests,2011BalkanMOp1,0
+without contests,2011CGMOp8,
+without contests,2011CHNSouthEastMOp4,24
+without contests,2011CHNWesternMOp7,0
+without contests,2011CTSTp10,114
+without contests,2011CTSTp16,0
+without contests,2011G3,
+without contests,2011G5,0
+without contests,2011G6,0
+without contests,2012ARMOg10p2,0
+without contests,2012ARMOg10p8,51
+without contests,2012ARMOg9p3,0
+without contests,2012AsiaPacificMOp4,110
+without contests,2012CGMOp5,0
+without contests,2012CHNGaoLian,0
+without contests,2012CHNSouthEastMOp2,0
+without contests,2012CHNWesternMOp5,5
+without contests,2012CTSTp2,0
+without contests,2012EGMOp1,0
+without contests,2012EGMOp7,0
+without contests,2012G2,0
+without contests,2012G3,309
+without contests,2012G4,77
+without contests,2012G8,
+without contests,2012RMMp2,70
+without contests,2012USAMOp5,0
+without contests,2012USATSTp6,16
+without contests,2013ARMOg10p7,0
+without contests,2013ARMOg9p2,0
+without contests,2013ARMOg9p7,16
+without contests,2013BalkanMOp1,0
+without contests,2013CGMOp2,0
+without contests,2013CHNGaoLianA,0
+without contests,2013CHNWesternMOp3,13
+without contests,2013CTSTp1,99
+without contests,2013G2,0
+without contests,2013G4,0
+without contests,2013RMMp3,1035
+without contests,2013USAMOp1,0
+without contests,2013USATSTp2,102
+without contests,2014ARMOg10p4,0
+without contests,2014ARMOg9p4,0
+without contests,2014ARMOg9p6,0
+without contests,2014AsiaPacificMOp5,1032
+without contests,2014BulgariaMOp6,22
+without contests,2014CGMOp6,0
+without contests,2014CHNGaoLian,0
+without contests,2014CHNSouthEastMOg10p3,0
+without contests,2014CHNSouthEastMOg11p1,0
+without contests,2014CHNWesternMOp2,0
+without contests,2014CTSTp13,0
+without contests,2014EGMOp2,0
+without contests,2014G3,28
+without contests,2014IranGOAp3,0
+without contests,2014IranGOAp4,0
+without contests,2014IranTSTp13,69
+without contests,2015ARMOg10p7,5
+without contests,2015ARMOg11p7,0
+without contests,2015ARMOg9p7,58
+without contests,2015AsiaPacificMOp1,0
+without contests,2015BalkanMOp2,0
+without contests,2015CGMOp1,0
+without contests,2015CTSTp9,112
+without contests,2015ELMOp3,0
+without contests,2015EuropeanMCupSp3,0
+without contests,2015IranGOAp1,0
+without contests,2015IranGOAp3,0
+without contests,2015IranGOAp5,
+without contests,2015IranTSTp18,0
+without contests,2015RMMp4,0
+without contests,2015USATSTp1,0
+without contests,2015USATSTp6,1737
+without contests,2016ARMOg10p2,0
+without contests,2016ARMOg10p8,0
+without contests,2016ARMOg11p8,40
+without contests,2016BalkanMOp2,0
+without contests,2016CGMOp7,14
+without contests,2016CTSTp5,
+without contests,2016CTSTp7,0
+without contests,2016CanadaMOp5,0
+without contests,2016CzechAPSlovakp6,139
+without contests,2016EGMOp2,0
+without contests,2016ELMOp2,0
+without contests,2016G2,0
+without contests,2016G4,0
+without contests,2016G5,900
+without contests,2016G6,47
+without contests,2016IranGOAp1,0
+without contests,2016IranGOMp2,0
+without contests,2016IranGOMp4,0
+without contests,2016IranGOMp5,0
+without contests,2016RMMSLG1,0
+without contests,2016RMMp1,0
+without contests,2016SilkRoadp2,0
+without contests,2016USAMOp3,
+without contests,2016USATSTSTp2,221
+without contests,2016USATSTSTp6,
+without contests,2017ARMOg10p2,0
+without contests,2017ARMOg10p8,59
+without contests,2017ARMOg9p2,0
+without contests,2017AsiaPacificMOp2,1
+without contests,2017BalkanMOp2,0
+without contests,2017CHNGaoLian,0
+without contests,2017CHNSouthEastMOg10p2,0
+without contests,2017CHNWesternMOp3,60
+without contests,2017CTSTp14,0
+without contests,2017CTSTp9,0
+without contests,2017CzechAPSlovakp2,9
+without contests,2017CzechAPSlovakp4,117
+without contests,2017EGMOp6,0
+without contests,2017EuropeanMCupSp3,0
+without contests,2017G3,0
+without contests,2017G4,56
+without contests,2017G5,130
+without contests,2017IOMetrop1,0
+without contests,2017IranGOAp3,0
+without contests,2017IranGOMp2,0
+without contests,2017IranTSTp18,
+without contests,2017RMMSLG1,0
+without contests,2017SilkRoadp2,0
+without contests,2017USAMOp3,23
+without contests,2017USATSTSTp5,0
+without contests,2018ARMOg10p2,21
+without contests,2018ARMOg11p4,523
+without contests,2018CGMOp2,51
+without contests,2018CHNWesternMOp5,0
+without contests,2018CMOp4,0
+without contests,2018CTSTp21,0
+without contests,2018CzechAPSlovakp2-,0
+without contests,2018EuropeanMCupSp2,0
+without contests,2018G2,148
+without contests,2018G4,0
+without contests,2018G5,
+without contests,2018IranGOAp1,0
+without contests,2018IranGOMp3,0
+without contests,2018KoMaLA719,
+without contests,2018KoMaLA726,0
+without contests,2018RMMp1,32
+without contests,2018SilkRoadp1,0
+without contests,2018USAMOp5,0
+without contests,2019ARMOg10p4,0
+without contests,2019ARMOg10p6,72
+without contests,2019ARMOg9p3,6
+without contests,2019BalkanMOp3,0
+without contests,2019CGMOp1,0
+without contests,2019CGMOp7,29
+without contests,2019CHNNorthernMOp5,0
+without contests,2019CHNWesternMOp5,0
+without contests,2019CMOp3,6
+without contests,2019CTSTp1,914
+without contests,2019CzechAPSlovakp6,6
+without contests,2019ELMOSLp1,0
+without contests,2019ELMOSLp3,0
+without contests,2019ELMOSLp4,64
+without contests,2019G1,0
+without contests,2019G2,1
+without contests,2019GOTEEMp1,0
+without contests,2019GOTEEMp2,0
+without contests,2019GOTEEMp6,0
+without contests,2019IOMetrop3,76
+without contests,2019IranGOAp1,0
+without contests,2019IranGOMp3,0
+without contests,2019IranGOMp4,0
+without contests,2019IranTSTp15,0
+without contests,2019KoMaLA729,1
+without contests,2019KoMaLA736,
+without contests,2019KoMaLA742,407
+without contests,2019KoMaLA743,129
+without contests,2019KoMaLA754,
+without contests,2019RMMSLG1,1
+without contests,2019RMMp2,32
+without contests,2019SilkRoadp1,0
+without contests,2019USATSTSTp5,0
+without contests,2019USEMOp6,163
+without contests,2020AQGOp1,0
+without contests,2020AQGOp3,126
+without contests,2020AQGOp4,
+without contests,2020AQGOp5,758
+without contests,2020BalkanMOp1,0
+without contests,2020CGMOp7,11
+without contests,2020CHNSouthEastMOg10p2,0
+without contests,2020CHNSouthEastMOg11p2,0
+without contests,2020CSMGOp2,0
+without contests,2020CSMGOp3,0
+without contests,2020CSMGOp5,
+without contests,2020CSMGOp6,483
+without contests,2020CzechAPSlovakp1,0
+without contests,2020ELMOp4,0
+without contests,2020EuropeanMCupSp1,0
+without contests,2020G3,176
+without contests,2020G6,32
+without contests,2020G7,0
+without contests,2020IOMetrop1,0
+without contests,2020IranGOAp2,64
+without contests,2020IranGOMp3,0
+without contests,2020IranGOMp4,0
+without contests,2020IranTSTp9,90
+without contests,2020KoMaLA771,8
+without contests,2020KoMaLA774,0
+without contests,2020POGCHAMPp1,0
+without contests,2020POGCHAMPp2,123
+without contests,2020RMMSLG3,0
+without contests,2020RMMp1,0
+without contests,2020USATSTSTp2a,1312
+without contests,2020USATSTSTp2b,528
+without contests,2020USEMOp3,746
+without contests,2021ARMOg10p1,0
+without contests,2021ARMOg10p8,
+without contests,2021ARMOg11p4,
+without contests,2021AsiaPacificMOp3,0
+without contests,2021CGMOp2,118
+without contests,2021CGMOp7,129
+without contests,2021CHNGaoLianA1,0
+without contests,2021CHNGaoLianA2,0
+without contests,2021CTSTp20,0
+without contests,2021CzechAPSlovakp2,72
+without contests,2021CzechAPSlovakp6,819
+without contests,2021EGMOp3,80
+without contests,2021EGMOp4,0
+without contests,2021G1,0
+without contests,2021G4,0
+without contests,2021GOWACAp1,0
+without contests,2021GOWACAp3,202
+without contests,2021GOWACAp4,0
+without contests,2021GOWACAp5,29
+without contests,2021GOWACAp6,144
+without contests,2021IOMetrop2,0
+without contests,2021IranGOAp1,0
+without contests,2021IranGOAp5a,38
+without contests,2021IranGOAp5b,38
+without contests,2021IranGOMp1,0
+without contests,2021IranGOMp4,0
+without contests,2021IranTSTp6,
+without contests,2021IsraelOlympicRev,42
+without contests,2021KoMaLA796,0
+without contests,2021RMMSLG4,0
+without contests,2021SilkRoadp3,0
+without contests,2021USATSTSTp1,0
+without contests,2021USEMOp3,
+without contests,2022ARMOg10p2,0
+without contests,2022BalkanMOp1,0
+without contests,2022CGMOp3,147
+without contests,2022CHNSouthEastMOg11p6,
+without contests,2022CTSTp1,0
+without contests,2022CzechAPSlovakp5,21
+without contests,2022EGMOp1,0
+without contests,2022FakeCMOp3,
+without contests,2022G2,135
+without contests,2022G5,8
+without contests,2022IZhautykovOp3,0
+without contests,2022IranGOAp2,0
+without contests,2022IranGOAp3,483
+without contests,2022IranGOMp3,266
+without contests,2022IranGOMp5,306
+without contests,2022KoMaLA805,0
+without contests,2022SilkRoadp1,0
+without contests,2022TurkeyTSTp3,0
+without contests,2022USATSTSTp6,398
+without contests,2023ARMOg11p4,0
+without contests,2023CHNSouthEastMOg10p3,0
+without contests,2023CHNSouthEastMOg11p5,
+without contests,2023CHNWesternMOp6,0
+without contests,2023ELMOSLp2,4
+without contests,2023EuropeanMCupSp2,0
+without contests,2023G1,0
+without contests,2023G2,0
+without contests,2023G5,8
+without contests,2023G7,0
+without contests,2023IMOp6,
+without contests,2023IZhautykovOp2,0
+without contests,2023IranGOAp1,0
+without contests,2023IranGOAp4,
+without contests,2023IranGOAp5,
+without contests,2023IranGOMp4,0
+without contests,2023IranTSTp6,412
+without contests,2023KoMaLA840,0
+without contests,2023KoMaLA844,0
+without contests,2023KoMaLA855,17
+without contests,2023MOSTMockp2,
+without contests,2023PKUSummerp3,484
+without contests,2023PlanetCupp10,0
+without contests,2023PlanetCupp9,181
+without contests,2023RMMSLG1,0
+without contests,2023RMMSLG3,
+without contests,2023SAGFp2,110
+without contests,2023SAGFp3,
+without contests,2023SAGFp8,
+without contests,2023SerbiaMOp6,24
+without contests,2023SpFMOp5,688
+without contests,2023TurkeyTSTp5,
+without contests,2023USAMOp1,0
+without contests,2023USAMOp6,
+without contests,2023VietnamTSTp3,75
+without contests,2024ARMOg10p6,0
+without contests,2024ARMOg9p4,99
+without contests,2024ARMOg9p6,0
+without contests,2024AsiaPacificMOp1,0
+without contests,2024AsiaPacificMOp5,0
+without contests,2024BalkanMOp1,0
+without contests,2024EGMOp2,0
+without contests,2024ELMOSLp1,8
+without contests,2024ELMOSLp4,
+without contests,2024IranTSTp2,0
+without contests,2024KoMaLA857,0
+without contests,2024KoMaLA864,94
+without contests,2024KoMaLA877,
+without contests,2024KoMaLA878,0
+without contests,2024PlanetCupp10,755
+without contests,2024PolandMOp6,456
+without contests,2024SAGFp6,0
+without contests,2024ShuZhiMiMOM0p3,
+without contests,2024ShuZhiMiMOM12p2,0
+without contests,2024ShuZhiMiMOM3p5,24
+without contests,2024ShuZhiMiMOM4p6,
+without contests,2024TurkeyMO2ndRp2,0
+without contests,2024TurkeyTSTp5,32
+without contests,2024TurkeyTSTp9,
+without contests,2024USATSTSTp4,0
+without contests,2024VietnamTSTp3,
+without contests,2024VietnamTSTp5,
+without contests,2025CTSTp8,
+without contests,2025IranTSTp12,258
+without contests,2025KoeraFinalRoundp3,
+without contests,2025ShuZhiMiMOM3p5,0
+without contests,2025VietnamTSTp2,
+without contests,2025XinXingSpringMOp5,0
+without contests,2ndFNGOp9,
+without contests,JCGV2p2(2023ShuZhiMiMOM9p2),0
+without contests,MouseMOp3,
+without contests,ShuZhiMi2023SpFp8,
+without contests,ShuZhiMi2024SpFp19,0
+without contests,ShuZhiMiGeo109,18
+without contests,ShuZhiMiGeo117,
+without contests,ShuZhiMiGeo128,
+without contests,ShuZhiMiGeo178,0
+without contests,ShuZhiMiGeo180,
+without contests,ShuZhiMiGeo209,
+without contests,ShuZhiMiGeo256,0
+without contests,ShuZhiMiGeo309,
+without contests,ShuZhiMiGeo352,
+without contests,ShuZhiMiGeo381,597
+without contests,ShuZhiMiGeo409,
+without contests,ShuZhiMiGeo489,0
+without contests,ShuZhiMiGeo635,556
+without contests,XinXingV28p2,
+without contests,XinXingV35p1,
+without squares,1995USAMOp3,0
+without squares,1999USAMOp6,0
+without squares,20**_11thXueErSiMO,1
+without squares,2000USATSTp2,1
+without squares,2002CTSTp25,0
+without squares,2003CHNGaoLian,0
+without squares,2003USATSTp6,0
+without squares,2004CTSTp1,1
+without squares,2004CTSTp22,0
+without squares,2005CHNSouthEastMOp2,0
+without squares,2005CHNWesternMOp2,0
+without squares,2005CMOp2,0
+without squares,2005CTSTp1,0
+without squares,2005CTSTp11b,0
+without squares,2005CTSTp19,0
+without squares,2005G6,898
+without squares,2005USAMOp3,1736
+without squares,2006CGMOp2,0
+without squares,2006CTSTp19,0
+without squares,2006CTSTp5,64
+without squares,2006CTSTp7,2
+without squares,2006G4,1
+without squares,2006G9,0
+without squares,2006USATSTp6,15
+without squares,2007CHNSouthEastMOp2,0
+without squares,2007CMOp4,513
+without squares,2007CTSTp2,8
+without squares,2007USATSTp1,0
+without squares,2007USATSTp5,3
+without squares,2008ARMOg10p6,1
+without squares,2008ARMOg9p3,1
+without squares,2008AsiaPacificMOp3,0
+without squares,2008CHNSouthEastMOp3,0
+without squares,2008CHNSouthEastMOp6,0
+without squares,2008CTSTp13,0
+without squares,2008CTSTp19,15
+without squares,2008CTSTp4,12
+without squares,2008CTSTp7,19
+without squares,2008USAMOp2,0
+without squares,2009ARMOg11p7,0
+without squares,2009ARMOg9p2,0
+without squares,2009CGMOp2,0
+without squares,2009CTSTp19,4
+without squares,2009G3,22
+without squares,2009G4,3
+without squares,2009G6,
+without squares,2009G8,0
+without squares,2010ARMOg10p3,0
+without squares,2010ARMOg10p6,0
+without squares,2010ARMOg11p3,0
+without squares,2010AsiaPacificMOp1,0
+without squares,2010AsiaPacificMOp4,0
+without squares,2010CGMOp2,1
+without squares,2010CHNWesternMOp2,0
+without squares,2010CHNWesternMOp6,0
+without squares,2010CTSTp19,0
+without squares,2010CTSTp4,377
+without squares,2010G1,0
+without squares,2011ARMOg10p6,0
+without squares,2011ARMOg11p2,0
+without squares,2011ARMOg11p8,0
+without squares,2011ARMOg9p2,0
+without squares,2011AsiaPacificMOp3,0
+without squares,2011BalkanMOp1,0
+without squares,2011CGMOp8,755
+without squares,2011CHNSouthEastMOp4,13
+without squares,2011CHNWesternMOp7,0
+without squares,2011CTSTp10,
+without squares,2011CTSTp16,0
+without squares,2011G3,
+without squares,2011G5,0
+without squares,2011G6,0
+without squares,2012ARMOg10p2,0
+without squares,2012ARMOg10p8,3
+without squares,2012ARMOg9p3,0
+without squares,2012AsiaPacificMOp4,2
+without squares,2012CGMOp5,0
+without squares,2012CHNGaoLian,0
+without squares,2012CHNSouthEastMOp2,0
+without squares,2012CHNWesternMOp5,1
+without squares,2012CTSTp2,0
+without squares,2012EGMOp1,0
+without squares,2012EGMOp7,0
+without squares,2012G2,0
+without squares,2012G3,
+without squares,2012G4,3
+without squares,2012G8,
+without squares,2012RMMp2,1
+without squares,2012USAMOp5,0
+without squares,2012USATSTp6,3
+without squares,2013ARMOg10p7,0
+without squares,2013ARMOg9p2,0
+without squares,2013ARMOg9p7,16
+without squares,2013BalkanMOp1,0
+without squares,2013CGMOp2,0
+without squares,2013CHNGaoLianA,0
+without squares,2013CHNWesternMOp3,1
+without squares,2013CTSTp1,23
+without squares,2013G2,0
+without squares,2013G4,0
+without squares,2013RMMp3,22
+without squares,2013USAMOp1,0
+without squares,2013USATSTp2,5
+without squares,2014ARMOg10p4,0
+without squares,2014ARMOg9p4,0
+without squares,2014ARMOg9p6,0
+without squares,2014AsiaPacificMOp5,232
+without squares,2014BulgariaMOp6,2
+without squares,2014CGMOp6,0
+without squares,2014CHNGaoLian,0
+without squares,2014CHNSouthEastMOg10p3,0
+without squares,2014CHNSouthEastMOg11p1,0
+without squares,2014CHNWesternMOp2,0
+without squares,2014CTSTp13,0
+without squares,2014EGMOp2,0
+without squares,2014G3,1
+without squares,2014IranGOAp3,0
+without squares,2014IranGOAp4,0
+without squares,2014IranTSTp13,34
+without squares,2015ARMOg10p7,18
+without squares,2015ARMOg11p7,0
+without squares,2015ARMOg9p7,1
+without squares,2015AsiaPacificMOp1,0
+without squares,2015BalkanMOp2,0
+without squares,2015CGMOp1,0
+without squares,2015CTSTp9,32
+without squares,2015ELMOp3,0
+without squares,2015EuropeanMCupSp3,0
+without squares,2015IranGOAp1,0
+without squares,2015IranGOAp3,0
+without squares,2015IranGOAp5,
+without squares,2015IranTSTp18,0
+without squares,2015RMMp4,0
+without squares,2015USATSTp1,0
+without squares,2015USATSTp6,19
+without squares,2016ARMOg10p2,0
+without squares,2016ARMOg10p8,0
+without squares,2016ARMOg11p8,24
+without squares,2016BalkanMOp2,0
+without squares,2016CGMOp7,11
+without squares,2016CTSTp5,
+without squares,2016CTSTp7,0
+without squares,2016CanadaMOp5,0
+without squares,2016CzechAPSlovakp6,88
+without squares,2016EGMOp2,0
+without squares,2016ELMOp2,0
+without squares,2016G2,0
+without squares,2016G4,0
+without squares,2016G5,86
+without squares,2016G6,1
+without squares,2016IranGOAp1,0
+without squares,2016IranGOMp2,0
+without squares,2016IranGOMp4,0
+without squares,2016IranGOMp5,0
+without squares,2016RMMSLG1,0
+without squares,2016RMMp1,0
+without squares,2016SilkRoadp2,0
+without squares,2016USAMOp3,
+without squares,2016USATSTSTp2,24
+without squares,2016USATSTSTp6,
+without squares,2017ARMOg10p2,0
+without squares,2017ARMOg10p8,2
+without squares,2017ARMOg9p2,0
+without squares,2017AsiaPacificMOp2,5
+without squares,2017BalkanMOp2,0
+without squares,2017CHNGaoLian,0
+without squares,2017CHNSouthEastMOg10p2,0
+without squares,2017CHNWesternMOp3,2
+without squares,2017CTSTp14,0
+without squares,2017CTSTp9,0
+without squares,2017CzechAPSlovakp2,1
+without squares,2017CzechAPSlovakp4,19
+without squares,2017EGMOp6,0
+without squares,2017EuropeanMCupSp3,0
+without squares,2017G3,0
+without squares,2017G4,72
+without squares,2017G5,64
+without squares,2017IOMetrop1,0
+without squares,2017IranGOAp3,0
+without squares,2017IranGOMp2,0
+without squares,2017IranTSTp18,149
+without squares,2017RMMSLG1,0
+without squares,2017SilkRoadp2,0
+without squares,2017USAMOp3,55
+without squares,2017USATSTSTp5,0
+without squares,2018ARMOg10p2,1
+without squares,2018ARMOg11p4,2
+without squares,2018CGMOp2,1
+without squares,2018CHNWesternMOp5,0
+without squares,2018CMOp4,0
+without squares,2018CTSTp21,0
+without squares,2018CzechAPSlovakp2-,0
+without squares,2018EuropeanMCupSp2,0
+without squares,2018G2,2
+without squares,2018G4,0
+without squares,2018G5,96
+without squares,2018IranGOAp1,0
+without squares,2018IranGOMp3,0
+without squares,2018KoMaLA719,899
+without squares,2018KoMaLA726,0
+without squares,2018RMMp1,144
+without squares,2018SilkRoadp1,0
+without squares,2018USAMOp5,0
+without squares,2019ARMOg10p4,0
+without squares,2019ARMOg10p6,23
+without squares,2019ARMOg9p3,1
+without squares,2019BalkanMOp3,0
+without squares,2019CGMOp1,0
+without squares,2019CGMOp7,5
+without squares,2019CHNNorthernMOp5,0
+without squares,2019CHNWesternMOp5,0
+without squares,2019CMOp3,2
+without squares,2019CTSTp1,3
+without squares,2019CzechAPSlovakp6,1
+without squares,2019ELMOSLp1,0
+without squares,2019ELMOSLp3,0
+without squares,2019ELMOSLp4,2
+without squares,2019G1,0
+without squares,2019G2,43
+without squares,2019GOTEEMp1,0
+without squares,2019GOTEEMp2,0
+without squares,2019GOTEEMp6,0
+without squares,2019IOMetrop3,7
+without squares,2019IranGOAp1,0
+without squares,2019IranGOMp3,0
+without squares,2019IranGOMp4,0
+without squares,2019IranTSTp15,0
+without squares,2019KoMaLA729,2
+without squares,2019KoMaLA736,326
+without squares,2019KoMaLA742,64
+without squares,2019KoMaLA743,14
+without squares,2019KoMaLA754,
+without squares,2019RMMSLG1,2
+without squares,2019RMMp2,2
+without squares,2019SilkRoadp1,0
+without squares,2019USATSTSTp5,0
+without squares,2019USEMOp6,
+without squares,2020AQGOp1,0
+without squares,2020AQGOp3,52
+without squares,2020AQGOp4,
+without squares,2020AQGOp5,
+without squares,2020BalkanMOp1,0
+without squares,2020CGMOp7,2
+without squares,2020CHNSouthEastMOg10p2,0
+without squares,2020CHNSouthEastMOg11p2,0
+without squares,2020CSMGOp2,0
+without squares,2020CSMGOp3,0
+without squares,2020CSMGOp5,1064
+without squares,2020CSMGOp6,64
+without squares,2020CzechAPSlovakp1,0
+without squares,2020ELMOp4,0
+without squares,2020EuropeanMCupSp1,0
+without squares,2020G3,4
+without squares,2020G6,32
+without squares,2020G7,0
+without squares,2020IOMetrop1,0
+without squares,2020IranGOAp2,33
+without squares,2020IranGOMp3,0
+without squares,2020IranGOMp4,0
+without squares,2020IranTSTp9,27
+without squares,2020KoMaLA771,9
+without squares,2020KoMaLA774,0
+without squares,2020POGCHAMPp1,0
+without squares,2020POGCHAMPp2,65
+without squares,2020RMMSLG3,0
+without squares,2020RMMp1,0
+without squares,2020USATSTSTp2a,11
+without squares,2020USATSTSTp2b,11
+without squares,2020USEMOp3,104
+without squares,2021ARMOg10p1,0
+without squares,2021ARMOg10p8,
+without squares,2021ARMOg11p4,
+without squares,2021AsiaPacificMOp3,0
+without squares,2021CGMOp2,1
+without squares,2021CGMOp7,25
+without squares,2021CHNGaoLianA1,0
+without squares,2021CHNGaoLianA2,0
+without squares,2021CTSTp20,0
+without squares,2021CzechAPSlovakp2,65
+without squares,2021CzechAPSlovakp6,6
+without squares,2021EGMOp3,1
+without squares,2021EGMOp4,0
+without squares,2021G1,0
+without squares,2021G4,0
+without squares,2021GOWACAp1,0
+without squares,2021GOWACAp3,6
+without squares,2021GOWACAp4,0
+without squares,2021GOWACAp5,6
+without squares,2021GOWACAp6,184
+without squares,2021IOMetrop2,0
+without squares,2021IranGOAp1,0
+without squares,2021IranGOAp5a,1
+without squares,2021IranGOAp5b,1
+without squares,2021IranGOMp1,1
+without squares,2021IranGOMp4,0
+without squares,2021IranTSTp6,
+without squares,2021IsraelOlympicRev,40
+without squares,2021KoMaLA796,0
+without squares,2021RMMSLG4,0
+without squares,2021SilkRoadp3,0
+without squares,2021USATSTSTp1,0
+without squares,2021USEMOp3,
+without squares,2022ARMOg10p2,0
+without squares,2022BalkanMOp1,0
+without squares,2022CGMOp3,4
+without squares,2022CHNSouthEastMOg11p6,40
+without squares,2022CTSTp1,0
+without squares,2022CzechAPSlovakp5,5
+without squares,2022EGMOp1,0
+without squares,2022FakeCMOp3,
+without squares,2022G2,16
+without squares,2022G5,8
+without squares,2022IZhautykovOp3,0
+without squares,2022IranGOAp2,0
+without squares,2022IranGOAp3,40
+without squares,2022IranGOMp3,11
+without squares,2022IranGOMp5,78
+without squares,2022KoMaLA805,0
+without squares,2022SilkRoadp1,0
+without squares,2022TurkeyTSTp3,0
+without squares,2022USATSTSTp6,1
+without squares,2023ARMOg11p4,0
+without squares,2023CHNSouthEastMOg10p3,0
+without squares,2023CHNSouthEastMOg11p5,
+without squares,2023CHNWesternMOp6,0
+without squares,2023ELMOSLp2,2
+without squares,2023EuropeanMCupSp2,0
+without squares,2023G1,3
+without squares,2023G2,0
+without squares,2023G5,2
+without squares,2023G7,0
+without squares,2023IMOp6,
+without squares,2023IZhautykovOp2,0
+without squares,2023IranGOAp1,0
+without squares,2023IranGOAp4,407
+without squares,2023IranGOAp5,118
+without squares,2023IranGOMp4,0
+without squares,2023IranTSTp6,39
+without squares,2023KoMaLA840,0
+without squares,2023KoMaLA844,0
+without squares,2023KoMaLA855,3
+without squares,2023MOSTMockp2,
+without squares,2023PKUSummerp3,4
+without squares,2023PlanetCupp10,0
+without squares,2023PlanetCupp9,5
+without squares,2023RMMSLG1,0
+without squares,2023RMMSLG3,1203
+without squares,2023SAGFp2,18
+without squares,2023SAGFp3,94
+without squares,2023SAGFp8,
+without squares,2023SerbiaMOp6,32
+without squares,2023SpFMOp5,
+without squares,2023TurkeyTSTp5,
+without squares,2023USAMOp1,0
+without squares,2023USAMOp6,
+without squares,2023VietnamTSTp3,10
+without squares,2024ARMOg10p6,1
+without squares,2024ARMOg9p4,307
+without squares,2024ARMOg9p6,0
+without squares,2024AsiaPacificMOp1,0
+without squares,2024AsiaPacificMOp5,0
+without squares,2024BalkanMOp1,0
+without squares,2024EGMOp2,0
+without squares,2024ELMOSLp1,1
+without squares,2024ELMOSLp4,
+without squares,2024IranTSTp2,0
+without squares,2024KoMaLA857,0
+without squares,2024KoMaLA864,1
+without squares,2024KoMaLA877,90
+without squares,2024KoMaLA878,0
+without squares,2024PlanetCupp10,
+without squares,2024PolandMOp6,15
+without squares,2024SAGFp6,0
+without squares,2024ShuZhiMiMOM0p3,
+without squares,2024ShuZhiMiMOM12p2,0
+without squares,2024ShuZhiMiMOM3p5,32
+without squares,2024ShuZhiMiMOM4p6,1078
+without squares,2024TurkeyMO2ndRp2,0
+without squares,2024TurkeyTSTp5,2
+without squares,2024TurkeyTSTp9,
+without squares,2024USATSTSTp4,0
+without squares,2024VietnamTSTp3,
+without squares,2024VietnamTSTp5,154
+without squares,2025CTSTp8,
+without squares,2025IranTSTp12,35
+without squares,2025KoeraFinalRoundp3,
+without squares,2025ShuZhiMiMOM3p5,0
+without squares,2025VietnamTSTp2,
+without squares,2025XinXingSpringMOp5,0
+without squares,2ndFNGOp9,
+without squares,JCGV2p2(2023ShuZhiMiMOM9p2),0
+without squares,MouseMOp3,
+without squares,ShuZhiMi2023SpFp8,
+without squares,ShuZhiMi2024SpFp19,0
+without squares,ShuZhiMiGeo109,3
+without squares,ShuZhiMiGeo117,119
+without squares,ShuZhiMiGeo128,
+without squares,ShuZhiMiGeo178,0
+without squares,ShuZhiMiGeo180,1775
+without squares,ShuZhiMiGeo209,
+without squares,ShuZhiMiGeo256,0
+without squares,ShuZhiMiGeo309,
+without squares,ShuZhiMiGeo352,
+without squares,ShuZhiMiGeo381,
+without squares,ShuZhiMiGeo409,397
+without squares,ShuZhiMiGeo489,0
+without squares,ShuZhiMiGeo635,143
+without squares,XinXingV28p2,45
+without squares,XinXingV35p1,
+without sines,1995USAMOp3,526
+without sines,1999USAMOp6,
+without sines,20**_11thXueErSiMO,
+without sines,2000USATSTp2,36
+without sines,2002CTSTp25,
+without sines,2003CHNGaoLian,0
+without sines,2003USATSTp6,1
+without sines,2004CTSTp1,8
+without sines,2004CTSTp22,782
+without sines,2005CHNSouthEastMOp2,4
+without sines,2005CHNWesternMOp2,0
+without sines,2005CMOp2,
+without sines,2005CTSTp1,0
+without sines,2005CTSTp11b,
+without sines,2005CTSTp19,0
+without sines,2005G6,
+without sines,2005USAMOp3,1736
+without sines,2006CGMOp2,0
+without sines,2006CTSTp19,0
+without sines,2006CTSTp5,818
+without sines,2006CTSTp7,
+without sines,2006G4,1
+without sines,2006G9,0
+without sines,2006USATSTp6,15
+without sines,2007CHNSouthEastMOp2,1
+without sines,2007CMOp4,19
+without sines,2007CTSTp2,2
+without sines,2007USATSTp1,0
+without sines,2007USATSTp5,3
+without sines,2008ARMOg10p6,1
+without sines,2008ARMOg9p3,3
+without sines,2008AsiaPacificMOp3,12
+without sines,2008CHNSouthEastMOp3,0
+without sines,2008CHNSouthEastMOp6,0
+without sines,2008CTSTp13,3
+without sines,2008CTSTp19,779
+without sines,2008CTSTp4,12
+without sines,2008CTSTp7,1227
+without sines,2008USAMOp2,3
+without sines,2009ARMOg11p7,0
+without sines,2009ARMOg9p2,0
+without sines,2009CGMOp2,0
+without sines,2009CTSTp19,4
+without sines,2009G3,354
+without sines,2009G4,9
+without sines,2009G6,
+without sines,2009G8,31
+without sines,2010ARMOg10p3,1
+without sines,2010ARMOg10p6,0
+without sines,2010ARMOg11p3,
+without sines,2010AsiaPacificMOp1,0
+without sines,2010AsiaPacificMOp4,0
+without sines,2010CGMOp2,5
+without sines,2010CHNWesternMOp2,0
+without sines,2010CHNWesternMOp6,1
+without sines,2010CTSTp19,24
+without sines,2010CTSTp4,
+without sines,2010G1,0
+without sines,2011ARMOg10p6,0
+without sines,2011ARMOg11p2,0
+without sines,2011ARMOg11p8,160
+without sines,2011ARMOg9p2,0
+without sines,2011AsiaPacificMOp3,0
+without sines,2011BalkanMOp1,0
+without sines,2011CGMOp8,
+without sines,2011CHNSouthEastMOp4,13
+without sines,2011CHNWesternMOp7,0
+without sines,2011CTSTp10,
+without sines,2011CTSTp16,20
+without sines,2011G3,
+without sines,2011G5,9
+without sines,2011G6,0
+without sines,2012ARMOg10p2,0
+without sines,2012ARMOg10p8,141
+without sines,2012ARMOg9p3,0
+without sines,2012AsiaPacificMOp4,2
+without sines,2012CGMOp5,0
+without sines,2012CHNGaoLian,0
+without sines,2012CHNSouthEastMOp2,0
+without sines,2012CHNWesternMOp5,1
+without sines,2012CTSTp2,961
+without sines,2012EGMOp1,0
+without sines,2012EGMOp7,2
+without sines,2012G2,0
+without sines,2012G3,648
+without sines,2012G4,3
+without sines,2012G8,
+without sines,2012RMMp2,1
+without sines,2012USAMOp5,
+without sines,2012USATSTp6,
+without sines,2013ARMOg10p7,0
+without sines,2013ARMOg9p2,1
+without sines,2013ARMOg9p7,11
+without sines,2013BalkanMOp1,0
+without sines,2013CGMOp2,0
+without sines,2013CHNGaoLianA,6
+without sines,2013CHNWesternMOp3,1
+without sines,2013CTSTp1,64
+without sines,2013G2,63
+without sines,2013G4,0
+without sines,2013RMMp3,434
+without sines,2013USAMOp1,6
+without sines,2013USATSTp2,6
+without sines,2014ARMOg10p4,51
+without sines,2014ARMOg9p4,0
+without sines,2014ARMOg9p6,5
+without sines,2014AsiaPacificMOp5,232
+without sines,2014BulgariaMOp6,683
+without sines,2014CGMOp6,2
+without sines,2014CHNGaoLian,4
+without sines,2014CHNSouthEastMOg10p3,0
+without sines,2014CHNSouthEastMOg11p1,7
+without sines,2014CHNWesternMOp2,0
+without sines,2014CTSTp13,0
+without sines,2014EGMOp2,2
+without sines,2014G3,1
+without sines,2014IranGOAp3,3
+without sines,2014IranGOAp4,9
+without sines,2014IranTSTp13,64
+without sines,2015ARMOg10p7,65
+without sines,2015ARMOg11p7,9
+without sines,2015ARMOg9p7,15
+without sines,2015AsiaPacificMOp1,0
+without sines,2015BalkanMOp2,0
+without sines,2015CGMOp1,0
+without sines,2015CTSTp9,104
+without sines,2015ELMOp3,0
+without sines,2015EuropeanMCupSp3,1
+without sines,2015IranGOAp1,0
+without sines,2015IranGOAp3,1
+without sines,2015IranGOAp5,
+without sines,2015IranTSTp18,
+without sines,2015RMMp4,4
+without sines,2015USATSTp1,3
+without sines,2015USATSTp6,
+without sines,2016ARMOg10p2,0
+without sines,2016ARMOg10p8,56
+without sines,2016ARMOg11p8,24
+without sines,2016BalkanMOp2,0
+without sines,2016CGMOp7,11
+without sines,2016CTSTp5,
+without sines,2016CTSTp7,0
+without sines,2016CanadaMOp5,0
+without sines,2016CzechAPSlovakp6,1182
+without sines,2016EGMOp2,0
+without sines,2016ELMOp2,0
+without sines,2016G2,47
+without sines,2016G4,1
+without sines,2016G5,86
+without sines,2016G6,73
+without sines,2016IranGOAp1,64
+without sines,2016IranGOMp2,0
+without sines,2016IranGOMp4,0
+without sines,2016IranGOMp5,15
+without sines,2016RMMSLG1,0
+without sines,2016RMMp1,
+without sines,2016SilkRoadp2,15
+without sines,2016USAMOp3,
+without sines,2016USATSTSTp2,240
+without sines,2016USATSTSTp6,
+without sines,2017ARMOg10p2,6
+without sines,2017ARMOg10p8,2
+without sines,2017ARMOg9p2,5
+without sines,2017AsiaPacificMOp2,10
+without sines,2017BalkanMOp2,120
+without sines,2017CHNGaoLian,0
+without sines,2017CHNSouthEastMOg10p2,1
+without sines,2017CHNWesternMOp3,3
+without sines,2017CTSTp14,0
+without sines,2017CTSTp9,
+without sines,2017CzechAPSlovakp2,1
+without sines,2017CzechAPSlovakp4,203
+without sines,2017EGMOp6,1
+without sines,2017EuropeanMCupSp3,0
+without sines,2017G3,1
+without sines,2017G4,120
+without sines,2017G5,4
+without sines,2017IOMetrop1,0
+without sines,2017IranGOAp3,3
+without sines,2017IranGOMp2,0
+without sines,2017IranTSTp18,
+without sines,2017RMMSLG1,25
+without sines,2017SilkRoadp2,0
+without sines,2017USAMOp3,55
+without sines,2017USATSTSTp5,
+without sines,2018ARMOg10p2,1
+without sines,2018ARMOg11p4,179
+without sines,2018CGMOp2,860
+without sines,2018CHNWesternMOp5,0
+without sines,2018CMOp4,136
+without sines,2018CTSTp21,0
+without sines,2018CzechAPSlovakp2-,0
+without sines,2018EuropeanMCupSp2,0
+without sines,2018G2,4
+without sines,2018G4,0
+without sines,2018G5,
+without sines,2018IranGOAp1,0
+without sines,2018IranGOMp3,0
+without sines,2018KoMaLA719,
+without sines,2018KoMaLA726,2
+without sines,2018RMMp1,152
+without sines,2018SilkRoadp1,0
+without sines,2018USAMOp5,
+without sines,2019ARMOg10p4,0
+without sines,2019ARMOg10p6,69
+without sines,2019ARMOg9p3,23
+without sines,2019BalkanMOp3,2
+without sines,2019CGMOp1,0
+without sines,2019CGMOp7,15
+without sines,2019CHNNorthernMOp5,0
+without sines,2019CHNWesternMOp5,0
+without sines,2019CMOp3,2
+without sines,2019CTSTp1,264
+without sines,2019CzechAPSlovakp6,1
+without sines,2019ELMOSLp1,0
+without sines,2019ELMOSLp3,2
+without sines,2019ELMOSLp4,93
+without sines,2019G1,0
+without sines,2019G2,68
+without sines,2019GOTEEMp1,0
+without sines,2019GOTEEMp2,4
+without sines,2019GOTEEMp6,3
+without sines,2019IOMetrop3,17
+without sines,2019IranGOAp1,0
+without sines,2019IranGOMp3,285
+without sines,2019IranGOMp4,1
+without sines,2019IranTSTp15,3
+without sines,2019KoMaLA729,2
+without sines,2019KoMaLA736,
+without sines,2019KoMaLA742,1232
+without sines,2019KoMaLA743,79
+without sines,2019KoMaLA754,
+without sines,2019RMMSLG1,4
+without sines,2019RMMp2,86
+without sines,2019SilkRoadp1,0
+without sines,2019USATSTSTp5,3
+without sines,2019USEMOp6,
+without sines,2020AQGOp1,2
+without sines,2020AQGOp3,258
+without sines,2020AQGOp4,
+without sines,2020AQGOp5,
+without sines,2020BalkanMOp1,0
+without sines,2020CGMOp7,3
+without sines,2020CHNSouthEastMOg10p2,2
+without sines,2020CHNSouthEastMOg11p2,28
+without sines,2020CSMGOp2,25
+without sines,2020CSMGOp3,21
+without sines,2020CSMGOp5,
+without sines,2020CSMGOp6,
+without sines,2020CzechAPSlovakp1,1
+without sines,2020ELMOp4,3
+without sines,2020EuropeanMCupSp1,0
+without sines,2020G3,4
+without sines,2020G6,32
+without sines,2020G7,90
+without sines,2020IOMetrop1,0
+without sines,2020IranGOAp2,80
+without sines,2020IranGOMp3,82
+without sines,2020IranGOMp4,
+without sines,2020IranTSTp9,
+without sines,2020KoMaLA771,
+without sines,2020KoMaLA774,0
+without sines,2020POGCHAMPp1,14
+without sines,2020POGCHAMPp2,394
+without sines,2020RMMSLG3,0
+without sines,2020RMMp1,0
+without sines,2020USATSTSTp2a,70
+without sines,2020USATSTSTp2b,70
+without sines,2020USEMOp3,
+without sines,2021ARMOg10p1,0
+without sines,2021ARMOg10p8,
+without sines,2021ARMOg11p4,
+without sines,2021AsiaPacificMOp3,102
+without sines,2021CGMOp2,26
+without sines,2021CGMOp7,25
+without sines,2021CHNGaoLianA1,357
+without sines,2021CHNGaoLianA2,0
+without sines,2021CTSTp20,110
+without sines,2021CzechAPSlovakp2,14
+without sines,2021CzechAPSlovakp6,1066
+without sines,2021EGMOp3,81
+without sines,2021EGMOp4,0
+without sines,2021G1,0
+without sines,2021G4,1
+without sines,2021GOWACAp1,0
+without sines,2021GOWACAp3,77
+without sines,2021GOWACAp4,6
+without sines,2021GOWACAp5,
+without sines,2021GOWACAp6,346
+without sines,2021IOMetrop2,0
+without sines,2021IranGOAp1,0
+without sines,2021IranGOAp5a,64
+without sines,2021IranGOAp5b,52
+without sines,2021IranGOMp1,0
+without sines,2021IranGOMp4,2
+without sines,2021IranTSTp6,
+without sines,2021IsraelOlympicRev,
+without sines,2021KoMaLA796,10
+without sines,2021RMMSLG4,0
+without sines,2021SilkRoadp3,1
+without sines,2021USATSTSTp1,21
+without sines,2021USEMOp3,
+without sines,2022ARMOg10p2,0
+without sines,2022BalkanMOp1,0
+without sines,2022CGMOp3,931
+without sines,2022CHNSouthEastMOg11p6,1397
+without sines,2022CTSTp1,141
+without sines,2022CzechAPSlovakp5,6
+without sines,2022EGMOp1,0
+without sines,2022FakeCMOp3,
+without sines,2022G2,7
+without sines,2022G5,8
+without sines,2022IZhautykovOp3,0
+without sines,2022IranGOAp2,0
+without sines,2022IranGOAp3,251
+without sines,2022IranGOMp3,11
+without sines,2022IranGOMp5,647
+without sines,2022KoMaLA805,49
+without sines,2022SilkRoadp1,0
+without sines,2022TurkeyTSTp3,
+without sines,2022USATSTSTp6,205
+without sines,2023ARMOg11p4,5
+without sines,2023CHNSouthEastMOg10p3,196
+without sines,2023CHNSouthEastMOg11p5,
+without sines,2023CHNWesternMOp6,0
+without sines,2023ELMOSLp2,2
+without sines,2023EuropeanMCupSp2,0
+without sines,2023G1,0
+without sines,2023G2,0
+without sines,2023G5,2
+without sines,2023G7,0
+without sines,2023IMOp6,
+without sines,2023IZhautykovOp2,1
+without sines,2023IranGOAp1,0
+without sines,2023IranGOAp4,
+without sines,2023IranGOAp5,
+without sines,2023IranGOMp4,4
+without sines,2023IranTSTp6,399
+without sines,2023KoMaLA840,6
+without sines,2023KoMaLA844,0
+without sines,2023KoMaLA855,4
+without sines,2023MOSTMockp2,
+without sines,2023PKUSummerp3,
+without sines,2023PlanetCupp10,85
+without sines,2023PlanetCupp9,
+without sines,2023RMMSLG1,1088
+without sines,2023RMMSLG3,1796
+without sines,2023SAGFp2,43
+without sines,2023SAGFp3,
+without sines,2023SAGFp8,
+without sines,2023SerbiaMOp6,144
+without sines,2023SpFMOp5,1016
+without sines,2023TurkeyTSTp5,
+without sines,2023USAMOp1,0
+without sines,2023USAMOp6,
+without sines,2023VietnamTSTp3,
+without sines,2024ARMOg10p6,3
+without sines,2024ARMOg9p4,181
+without sines,2024ARMOg9p6,1
+without sines,2024AsiaPacificMOp1,
+without sines,2024AsiaPacificMOp5,216
+without sines,2024BalkanMOp1,0
+without sines,2024EGMOp2,0
+without sines,2024ELMOSLp1,1
+without sines,2024ELMOSLp4,
+without sines,2024IranTSTp2,2
+without sines,2024KoMaLA857,1
+without sines,2024KoMaLA864,1028
+without sines,2024KoMaLA877,
+without sines,2024KoMaLA878,0
+without sines,2024PlanetCupp10,1702
+without sines,2024PolandMOp6,15
+without sines,2024SAGFp6,
+without sines,2024ShuZhiMiMOM0p3,
+without sines,2024ShuZhiMiMOM12p2,639
+without sines,2024ShuZhiMiMOM3p5,
+without sines,2024ShuZhiMiMOM4p6,
+without sines,2024TurkeyMO2ndRp2,188
+without sines,2024TurkeyTSTp5,15
+without sines,2024TurkeyTSTp9,
+without sines,2024USATSTSTp4,5
+without sines,2024VietnamTSTp3,
+without sines,2024VietnamTSTp5,
+without sines,2025CTSTp8,
+without sines,2025IranTSTp12,64
+without sines,2025KoeraFinalRoundp3,
+without sines,2025ShuZhiMiMOM3p5,0
+without sines,2025VietnamTSTp2,
+without sines,2025XinXingSpringMOp5,60
+without sines,2ndFNGOp9,
+without sines,JCGV2p2(2023ShuZhiMiMOM9p2),48
+without sines,MouseMOp3,
+without sines,ShuZhiMi2023SpFp8,
+without sines,ShuZhiMi2024SpFp19,25
+without sines,ShuZhiMiGeo109,130
+without sines,ShuZhiMiGeo117,
+without sines,ShuZhiMiGeo128,
+without sines,ShuZhiMiGeo178,544
+without sines,ShuZhiMiGeo180,1297
+without sines,ShuZhiMiGeo209,
+without sines,ShuZhiMiGeo256,
+without sines,ShuZhiMiGeo309,
+without sines,ShuZhiMiGeo352,
+without sines,ShuZhiMiGeo381,
+without sines,ShuZhiMiGeo409,
+without sines,ShuZhiMiGeo489,
+without sines,ShuZhiMiGeo635,
+without sines,XinXingV28p2,
+without sines,XinXingV35p1,
+base engine,1995USAMOp3,526
+base engine,1999USAMOp6,
+base engine,20**_11thXueErSiMO,
+base engine,2000USATSTp2,36
+base engine,2002CTSTp25,
+base engine,2003CHNGaoLian,0
+base engine,2003USATSTp6,1
+base engine,2004CTSTp1,8
+base engine,2004CTSTp22,782
+base engine,2005CHNSouthEastMOp2,4
+base engine,2005CHNWesternMOp2,0
+base engine,2005CMOp2,
+base engine,2005CTSTp1,0
+base engine,2005CTSTp11b,
+base engine,2005CTSTp19,0
+base engine,2005G6,
+base engine,2005USAMOp3,1736
+base engine,2006CGMOp2,0
+base engine,2006CTSTp19,0
+base engine,2006CTSTp5,818
+base engine,2006CTSTp7,
+base engine,2006G4,1
+base engine,2006G9,0
+base engine,2006USATSTp6,15
+base engine,2007CHNSouthEastMOp2,1
+base engine,2007CMOp4,1906
+base engine,2007CTSTp2,
+base engine,2007USATSTp1,0
+base engine,2007USATSTp5,3
+base engine,2008ARMOg10p6,1
+base engine,2008ARMOg9p3,305
+base engine,2008AsiaPacificMOp3,12
+base engine,2008CHNSouthEastMOp3,0
+base engine,2008CHNSouthEastMOp6,0
+base engine,2008CTSTp13,3
+base engine,2008CTSTp19,
+base engine,2008CTSTp4,12
+base engine,2008CTSTp7,771
+base engine,2008USAMOp2,3
+base engine,2009ARMOg11p7,0
+base engine,2009ARMOg9p2,0
+base engine,2009CGMOp2,0
+base engine,2009CTSTp19,4
+base engine,2009G3,
+base engine,2009G4,9
+base engine,2009G6,
+base engine,2009G8,31
+base engine,2010ARMOg10p3,1
+base engine,2010ARMOg10p6,0
+base engine,2010ARMOg11p3,
+base engine,2010AsiaPacificMOp1,0
+base engine,2010AsiaPacificMOp4,0
+base engine,2010CGMOp2,5
+base engine,2010CHNWesternMOp2,0
+base engine,2010CHNWesternMOp6,1
+base engine,2010CTSTp19,24
+base engine,2010CTSTp4,
+base engine,2010G1,0
+base engine,2011ARMOg10p6,0
+base engine,2011ARMOg11p2,0
+base engine,2011ARMOg11p8,160
+base engine,2011ARMOg9p2,0
+base engine,2011AsiaPacificMOp3,0
+base engine,2011BalkanMOp1,0
+base engine,2011CGMOp8,
+base engine,2011CHNSouthEastMOp4,13
+base engine,2011CHNWesternMOp7,2
+base engine,2011CTSTp10,
+base engine,2011CTSTp16,20
+base engine,2011G3,
+base engine,2011G5,9
+base engine,2011G6,0
+base engine,2012ARMOg10p2,0
+base engine,2012ARMOg10p8,141
+base engine,2012ARMOg9p3,0
+base engine,2012AsiaPacificMOp4,2
+base engine,2012CGMOp5,0
+base engine,2012CHNGaoLian,0
+base engine,2012CHNSouthEastMOp2,0
+base engine,2012CHNWesternMOp5,1
+base engine,2012CTSTp2,961
+base engine,2012EGMOp1,0
+base engine,2012EGMOp7,2
+base engine,2012G2,0
+base engine,2012G3,
+base engine,2012G4,3
+base engine,2012G8,
+base engine,2012RMMp2,1
+base engine,2012USAMOp5,
+base engine,2012USATSTp6,
+base engine,2013ARMOg10p7,0
+base engine,2013ARMOg9p2,1
+base engine,2013ARMOg9p7,18
+base engine,2013BalkanMOp1,0
+base engine,2013CGMOp2,0
+base engine,2013CHNGaoLianA,6
+base engine,2013CHNWesternMOp3,1
+base engine,2013CTSTp1,64
+base engine,2013G2,63
+base engine,2013G4,0
+base engine,2013RMMp3,
+base engine,2013USAMOp1,6
+base engine,2013USATSTp2,492
+base engine,2014ARMOg10p4,51
+base engine,2014ARMOg9p4,0
+base engine,2014ARMOg9p6,5
+base engine,2014AsiaPacificMOp5,232
+base engine,2014BulgariaMOp6,683
+base engine,2014CGMOp6,2
+base engine,2014CHNGaoLian,4
+base engine,2014CHNSouthEastMOg10p3,0
+base engine,2014CHNSouthEastMOg11p1,7
+base engine,2014CHNWesternMOp2,0
+base engine,2014CTSTp13,91
+base engine,2014EGMOp2,2
+base engine,2014G3,1
+base engine,2014IranGOAp3,3
+base engine,2014IranGOAp4,17
+base engine,2014IranTSTp13,
+base engine,2015ARMOg10p7,182
+base engine,2015ARMOg11p7,9
+base engine,2015ARMOg9p7,15
+base engine,2015AsiaPacificMOp1,0
+base engine,2015BalkanMOp2,20
+base engine,2015CGMOp1,0
+base engine,2015CTSTp9,104
+base engine,2015ELMOp3,0
+base engine,2015EuropeanMCupSp3,1
+base engine,2015IranGOAp1,0
+base engine,2015IranGOAp3,1
+base engine,2015IranGOAp5,
+base engine,2015IranTSTp18,
+base engine,2015RMMp4,4
+base engine,2015USATSTp1,6
+base engine,2015USATSTp6,
+base engine,2016ARMOg10p2,0
+base engine,2016ARMOg10p8,56
+base engine,2016ARMOg11p8,24
+base engine,2016BalkanMOp2,0
+base engine,2016CGMOp7,11
+base engine,2016CTSTp5,
+base engine,2016CTSTp7,0
+base engine,2016CanadaMOp5,0
+base engine,2016CzechAPSlovakp6,1182
+base engine,2016EGMOp2,0
+base engine,2016ELMOp2,0
+base engine,2016G2,47
+base engine,2016G4,1
+base engine,2016G5,86
+base engine,2016G6,73
+base engine,2016IranGOAp1,64
+base engine,2016IranGOMp2,0
+base engine,2016IranGOMp4,0
+base engine,2016IranGOMp5,15
+base engine,2016RMMSLG1,0
+base engine,2016RMMp1,
+base engine,2016SilkRoadp2,15
+base engine,2016USAMOp3,
+base engine,2016USATSTSTp2,240
+base engine,2016USATSTSTp6,
+base engine,2017ARMOg10p2,6
+base engine,2017ARMOg10p8,2
+base engine,2017ARMOg9p2,5
+base engine,2017AsiaPacificMOp2,10
+base engine,2017BalkanMOp2,120
+base engine,2017CHNGaoLian,0
+base engine,2017CHNSouthEastMOg10p2,1
+base engine,2017CHNWesternMOp3,3
+base engine,2017CTSTp14,0
+base engine,2017CTSTp9,
+base engine,2017CzechAPSlovakp2,1
+base engine,2017CzechAPSlovakp4,
+base engine,2017EGMOp6,17
+base engine,2017EuropeanMCupSp3,0
+base engine,2017G3,1
+base engine,2017G4,120
+base engine,2017G5,
+base engine,2017IOMetrop1,0
+base engine,2017IranGOAp3,3
+base engine,2017IranGOMp2,0
+base engine,2017IranTSTp18,
+base engine,2017RMMSLG1,25
+base engine,2017SilkRoadp2,0
+base engine,2017USAMOp3,55
+base engine,2017USATSTSTp5,
+base engine,2018ARMOg10p2,1
+base engine,2018ARMOg11p4,179
+base engine,2018CGMOp2,860
+base engine,2018CHNWesternMOp5,0
+base engine,2018CMOp4,136
+base engine,2018CTSTp21,0
+base engine,2018CzechAPSlovakp2-,0
+base engine,2018EuropeanMCupSp2,0
+base engine,2018G2,4
+base engine,2018G4,0
+base engine,2018G5,
+base engine,2018IranGOAp1,0
+base engine,2018IranGOMp3,0
+base engine,2018KoMaLA719,
+base engine,2018KoMaLA726,2
+base engine,2018RMMp1,152
+base engine,2018SilkRoadp1,0
+base engine,2018USAMOp5,
+base engine,2019ARMOg10p4,0
+base engine,2019ARMOg10p6,69
+base engine,2019ARMOg9p3,23
+base engine,2019BalkanMOp3,2
+base engine,2019CGMOp1,0
+base engine,2019CGMOp7,15
+base engine,2019CHNNorthernMOp5,0
+base engine,2019CHNWesternMOp5,0
+base engine,2019CMOp3,2
+base engine,2019CTSTp1,
+base engine,2019CzechAPSlovakp6,1
+base engine,2019ELMOSLp1,0
+base engine,2019ELMOSLp3,2
+base engine,2019ELMOSLp4,93
+base engine,2019G1,0
+base engine,2019G2,68
+base engine,2019GOTEEMp1,1
+base engine,2019GOTEEMp2,30
+base engine,2019GOTEEMp6,3
+base engine,2019IOMetrop3,17
+base engine,2019IranGOAp1,0
+base engine,2019IranGOMp3,285
+base engine,2019IranGOMp4,1
+base engine,2019IranTSTp15,3
+base engine,2019KoMaLA729,2
+base engine,2019KoMaLA736,
+base engine,2019KoMaLA742,1232
+base engine,2019KoMaLA743,787
+base engine,2019KoMaLA754,
+base engine,2019RMMSLG1,4
+base engine,2019RMMp2,86
+base engine,2019SilkRoadp1,0
+base engine,2019USATSTSTp5,3
+base engine,2019USEMOp6,
+base engine,2020AQGOp1,2
+base engine,2020AQGOp3,1824
+base engine,2020AQGOp4,
+base engine,2020AQGOp5,
+base engine,2020BalkanMOp1,0
+base engine,2020CGMOp7,3
+base engine,2020CHNSouthEastMOg10p2,2
+base engine,2020CHNSouthEastMOg11p2,28
+base engine,2020CSMGOp2,25
+base engine,2020CSMGOp3,88
+base engine,2020CSMGOp5,
+base engine,2020CSMGOp6,
+base engine,2020CzechAPSlovakp1,1
+base engine,2020ELMOp4,3
+base engine,2020EuropeanMCupSp1,0
+base engine,2020G3,4
+base engine,2020G6,32
+base engine,2020G7,90
+base engine,2020IOMetrop1,0
+base engine,2020IranGOAp2,80
+base engine,2020IranGOMp3,82
+base engine,2020IranGOMp4,
+base engine,2020IranTSTp9,
+base engine,2020KoMaLA771,
+base engine,2020KoMaLA774,0
+base engine,2020POGCHAMPp1,14
+base engine,2020POGCHAMPp2,1632
+base engine,2020RMMSLG3,0
+base engine,2020RMMp1,0
+base engine,2020USATSTSTp2a,70
+base engine,2020USATSTSTp2b,70
+base engine,2020USEMOp3,
+base engine,2021ARMOg10p1,0
+base engine,2021ARMOg10p8,
+base engine,2021ARMOg11p4,
+base engine,2021AsiaPacificMOp3,102
+base engine,2021CGMOp2,51
+base engine,2021CGMOp7,25
+base engine,2021CHNGaoLianA1,357
+base engine,2021CHNGaoLianA2,0
+base engine,2021CTSTp20,110
+base engine,2021CzechAPSlovakp2,72
+base engine,2021CzechAPSlovakp6,599
+base engine,2021EGMOp3,81
+base engine,2021EGMOp4,0
+base engine,2021G1,0
+base engine,2021G4,1
+base engine,2021GOWACAp1,0
+base engine,2021GOWACAp3,77
+base engine,2021GOWACAp4,6
+base engine,2021GOWACAp5,
+base engine,2021GOWACAp6,346
+base engine,2021IOMetrop2,0
+base engine,2021IranGOAp1,0
+base engine,2021IranGOAp5a,64
+base engine,2021IranGOAp5b,52
+base engine,2021IranGOMp1,10
+base engine,2021IranGOMp4,2
+base engine,2021IranTSTp6,
+base engine,2021IsraelOlympicRev,
+base engine,2021KoMaLA796,10
+base engine,2021RMMSLG4,0
+base engine,2021SilkRoadp3,1
+base engine,2021USATSTSTp1,21
+base engine,2021USEMOp3,
+base engine,2022ARMOg10p2,0
+base engine,2022BalkanMOp1,0
+base engine,2022CGMOp3,931
+base engine,2022CHNSouthEastMOg11p6,1397
+base engine,2022CTSTp1,141
+base engine,2022CzechAPSlovakp5,6
+base engine,2022EGMOp1,0
+base engine,2022FakeCMOp3,
+base engine,2022G2,21
+base engine,2022G5,8
+base engine,2022IZhautykovOp3,0
+base engine,2022IranGOAp2,0
+base engine,2022IranGOAp3,251
+base engine,2022IranGOMp3,11
+base engine,2022IranGOMp5,563
+base engine,2022KoMaLA805,49
+base engine,2022SilkRoadp1,0
+base engine,2022TurkeyTSTp3,
+base engine,2022USATSTSTp6,205
+base engine,2023ARMOg11p4,5
+base engine,2023CHNSouthEastMOg10p3,196
+base engine,2023CHNSouthEastMOg11p5,
+base engine,2023CHNWesternMOp6,0
+base engine,2023ELMOSLp2,2
+base engine,2023EuropeanMCupSp2,1
+base engine,2023G1,3
+base engine,2023G2,0
+base engine,2023G5,2
+base engine,2023G7,0
+base engine,2023IMOp6,
+base engine,2023IZhautykovOp2,1
+base engine,2023IranGOAp1,0
+base engine,2023IranGOAp4,
+base engine,2023IranGOAp5,
+base engine,2023IranGOMp4,76
+base engine,2023IranTSTp6,399
+base engine,2023KoMaLA840,6
+base engine,2023KoMaLA844,0
+base engine,2023KoMaLA855,4
+base engine,2023MOSTMockp2,
+base engine,2023PKUSummerp3,
+base engine,2023PlanetCupp10,85
+base engine,2023PlanetCupp9,
+base engine,2023RMMSLG1,798
+base engine,2023RMMSLG3,1796
+base engine,2023SAGFp2,43
+base engine,2023SAGFp3,
+base engine,2023SAGFp8,
+base engine,2023SerbiaMOp6,144
+base engine,2023SpFMOp5,
+base engine,2023TurkeyTSTp5,
+base engine,2023USAMOp1,0
+base engine,2023USAMOp6,
+base engine,2023VietnamTSTp3,
+base engine,2024ARMOg10p6,3
+base engine,2024ARMOg9p4,307
+base engine,2024ARMOg9p6,1
+base engine,2024AsiaPacificMOp1,
+base engine,2024AsiaPacificMOp5,216
+base engine,2024BalkanMOp1,0
+base engine,2024EGMOp2,0
+base engine,2024ELMOSLp1,1
+base engine,2024ELMOSLp4,
+base engine,2024IranTSTp2,4
+base engine,2024KoMaLA857,1
+base engine,2024KoMaLA864,576
+base engine,2024KoMaLA877,
+base engine,2024KoMaLA878,0
+base engine,2024PlanetCupp10,
+base engine,2024PolandMOp6,15
+base engine,2024SAGFp6,
+base engine,2024ShuZhiMiMOM0p3,
+base engine,2024ShuZhiMiMOM12p2,639
+base engine,2024ShuZhiMiMOM3p5,
+base engine,2024ShuZhiMiMOM4p6,
+base engine,2024TurkeyMO2ndRp2,771
+base engine,2024TurkeyTSTp5,15
+base engine,2024TurkeyTSTp9,
+base engine,2024USATSTSTp4,5
+base engine,2024VietnamTSTp3,
+base engine,2024VietnamTSTp5,
+base engine,2025CTSTp8,
+base engine,2025IranTSTp12,161
+base engine,2025KoeraFinalRoundp3,
+base engine,2025ShuZhiMiMOM3p5,0
+base engine,2025VietnamTSTp2,
+base engine,2025XinXingSpringMOp5,60
+base engine,2ndFNGOp9,
+base engine,JCGV2p2(2023ShuZhiMiMOM9p2),48
+base engine,MouseMOp3,
+base engine,ShuZhiMi2023SpFp8,
+base engine,ShuZhiMi2024SpFp19,143
+base engine,ShuZhiMiGeo109,130
+base engine,ShuZhiMiGeo117,
+base engine,ShuZhiMiGeo128,
+base engine,ShuZhiMiGeo178,544
+base engine,ShuZhiMiGeo180,
+base engine,ShuZhiMiGeo209,
+base engine,ShuZhiMiGeo256,
+base engine,ShuZhiMiGeo309,
+base engine,ShuZhiMiGeo352,
+base engine,ShuZhiMiGeo381,
+base engine,ShuZhiMiGeo409,
+base engine,ShuZhiMiGeo489,
+base engine,ShuZhiMiGeo635,
+base engine,XinXingV28p2,
+base engine,XinXingV35p1,
+"base engine, blind search",1995USAMOp3,
+"base engine, blind search",1999USAMOp6,869
+"base engine, blind search",20**_11thXueErSiMO,
+"base engine, blind search",2000USATSTp2,64
+"base engine, blind search",2002CTSTp25,
+"base engine, blind search",2003CHNGaoLian,0
+"base engine, blind search",2003USATSTp6,1
+"base engine, blind search",2004CTSTp1,
+"base engine, blind search",2004CTSTp22,
+"base engine, blind search",2005CHNSouthEastMOp2,12
+"base engine, blind search",2005CHNWesternMOp2,0
+"base engine, blind search",2005CMOp2,
+"base engine, blind search",2005CTSTp1,0
+"base engine, blind search",2005CTSTp11b,
+"base engine, blind search",2005CTSTp19,0
+"base engine, blind search",2005G6,
+"base engine, blind search",2005USAMOp3,
+"base engine, blind search",2006CGMOp2,0
+"base engine, blind search",2006CTSTp19,0
+"base engine, blind search",2006CTSTp5,
+"base engine, blind search",2006CTSTp7,
+"base engine, blind search",2006G4,33
+"base engine, blind search",2006G9,0
+"base engine, blind search",2006USATSTp6,6
+"base engine, blind search",2007CHNSouthEastMOp2,86
+"base engine, blind search",2007CMOp4,
+"base engine, blind search",2007CTSTp2,
+"base engine, blind search",2007USATSTp1,0
+"base engine, blind search",2007USATSTp5,11
+"base engine, blind search",2008ARMOg10p6,3
+"base engine, blind search",2008ARMOg9p3,
+"base engine, blind search",2008AsiaPacificMOp3,231
+"base engine, blind search",2008CHNSouthEastMOp3,0
+"base engine, blind search",2008CHNSouthEastMOp6,0
+"base engine, blind search",2008CTSTp13,29
+"base engine, blind search",2008CTSTp19,
+"base engine, blind search",2008CTSTp4,428
+"base engine, blind search",2008CTSTp7,
+"base engine, blind search",2008USAMOp2,3
+"base engine, blind search",2009ARMOg11p7,0
+"base engine, blind search",2009ARMOg9p2,0
+"base engine, blind search",2009CGMOp2,0
+"base engine, blind search",2009CTSTp19,1040
+"base engine, blind search",2009G3,
+"base engine, blind search",2009G4,1651
+"base engine, blind search",2009G6,
+"base engine, blind search",2009G8,1109
+"base engine, blind search",2010ARMOg10p3,3
+"base engine, blind search",2010ARMOg10p6,0
+"base engine, blind search",2010ARMOg11p3,
+"base engine, blind search",2010AsiaPacificMOp1,0
+"base engine, blind search",2010AsiaPacificMOp4,0
+"base engine, blind search",2010CGMOp2,601
+"base engine, blind search",2010CHNWesternMOp2,0
+"base engine, blind search",2010CHNWesternMOp6,16
+"base engine, blind search",2010CTSTp19,34
+"base engine, blind search",2010CTSTp4,
+"base engine, blind search",2010G1,0
+"base engine, blind search",2011ARMOg10p6,0
+"base engine, blind search",2011ARMOg11p2,0
+"base engine, blind search",2011ARMOg11p8,508
+"base engine, blind search",2011ARMOg9p2,0
+"base engine, blind search",2011AsiaPacificMOp3,0
+"base engine, blind search",2011BalkanMOp1,0
+"base engine, blind search",2011CGMOp8,
+"base engine, blind search",2011CHNSouthEastMOp4,
+"base engine, blind search",2011CHNWesternMOp7,5
+"base engine, blind search",2011CTSTp10,
+"base engine, blind search",2011CTSTp16,106
+"base engine, blind search",2011G3,
+"base engine, blind search",2011G5,412
+"base engine, blind search",2011G6,0
+"base engine, blind search",2012ARMOg10p2,0
+"base engine, blind search",2012ARMOg10p8,
+"base engine, blind search",2012ARMOg9p3,0
+"base engine, blind search",2012AsiaPacificMOp4,110
+"base engine, blind search",2012CGMOp5,0
+"base engine, blind search",2012CHNGaoLian,0
+"base engine, blind search",2012CHNSouthEastMOp2,0
+"base engine, blind search",2012CHNWesternMOp5,86
+"base engine, blind search",2012CTSTp2,
+"base engine, blind search",2012EGMOp1,0
+"base engine, blind search",2012EGMOp7,22
+"base engine, blind search",2012G2,0
+"base engine, blind search",2012G3,
+"base engine, blind search",2012G4,150
+"base engine, blind search",2012G8,
+"base engine, blind search",2012RMMp2,70
+"base engine, blind search",2012USAMOp5,
+"base engine, blind search",2012USATSTp6,
+"base engine, blind search",2013ARMOg10p7,0
+"base engine, blind search",2013ARMOg9p2,3
+"base engine, blind search",2013ARMOg9p7,525
+"base engine, blind search",2013BalkanMOp1,0
+"base engine, blind search",2013CGMOp2,0
+"base engine, blind search",2013CHNGaoLianA,5
+"base engine, blind search",2013CHNWesternMOp3,13
+"base engine, blind search",2013CTSTp1,
+"base engine, blind search",2013G2,
+"base engine, blind search",2013G4,0
+"base engine, blind search",2013RMMp3,
+"base engine, blind search",2013USAMOp1,269
+"base engine, blind search",2013USATSTp2,
+"base engine, blind search",2014ARMOg10p4,316
+"base engine, blind search",2014ARMOg9p4,0
+"base engine, blind search",2014ARMOg9p6,104
+"base engine, blind search",2014AsiaPacificMOp5,
+"base engine, blind search",2014BulgariaMOp6,
+"base engine, blind search",2014CGMOp6,101
+"base engine, blind search",2014CHNGaoLian,89
+"base engine, blind search",2014CHNSouthEastMOg10p3,0
+"base engine, blind search",2014CHNSouthEastMOg11p1,354
+"base engine, blind search",2014CHNWesternMOp2,0
+"base engine, blind search",2014CTSTp13,179
+"base engine, blind search",2014EGMOp2,369
+"base engine, blind search",2014G3,378
+"base engine, blind search",2014IranGOAp3,63
+"base engine, blind search",2014IranGOAp4,
+"base engine, blind search",2014IranTSTp13,
+"base engine, blind search",2015ARMOg10p7,790
+"base engine, blind search",2015ARMOg11p7,19
+"base engine, blind search",2015ARMOg9p7,521
+"base engine, blind search",2015AsiaPacificMOp1,0
+"base engine, blind search",2015BalkanMOp2,366
+"base engine, blind search",2015CGMOp1,0
+"base engine, blind search",2015CTSTp9,
+"base engine, blind search",2015ELMOp3,0
+"base engine, blind search",2015EuropeanMCupSp3,5
+"base engine, blind search",2015IranGOAp1,0
+"base engine, blind search",2015IranGOAp3,75
+"base engine, blind search",2015IranGOAp5,
+"base engine, blind search",2015IranTSTp18,
+"base engine, blind search",2015RMMp4,71
+"base engine, blind search",2015USATSTp1,850
+"base engine, blind search",2015USATSTp6,
+"base engine, blind search",2016ARMOg10p2,0
+"base engine, blind search",2016ARMOg10p8,
+"base engine, blind search",2016ARMOg11p8,
+"base engine, blind search",2016BalkanMOp2,0
+"base engine, blind search",2016CGMOp7,
+"base engine, blind search",2016CTSTp5,
+"base engine, blind search",2016CTSTp7,0
+"base engine, blind search",2016CanadaMOp5,0
+"base engine, blind search",2016CzechAPSlovakp6,
+"base engine, blind search",2016EGMOp2,0
+"base engine, blind search",2016ELMOp2,0
+"base engine, blind search",2016G2,
+"base engine, blind search",2016G4,9
+"base engine, blind search",2016G5,
+"base engine, blind search",2016G6,62
+"base engine, blind search",2016IranGOAp1,
+"base engine, blind search",2016IranGOMp2,0
+"base engine, blind search",2016IranGOMp4,0
+"base engine, blind search",2016IranGOMp5,41
+"base engine, blind search",2016RMMSLG1,0
+"base engine, blind search",2016RMMp1,
+"base engine, blind search",2016SilkRoadp2,711
+"base engine, blind search",2016USAMOp3,
+"base engine, blind search",2016USATSTSTp2,
+"base engine, blind search",2016USATSTSTp6,
+"base engine, blind search",2017ARMOg10p2,19
+"base engine, blind search",2017ARMOg10p8,59
+"base engine, blind search",2017ARMOg9p2,19
+"base engine, blind search",2017AsiaPacificMOp2,41
+"base engine, blind search",2017BalkanMOp2,632
+"base engine, blind search",2017CHNGaoLian,0
+"base engine, blind search",2017CHNSouthEastMOg10p2,25
+"base engine, blind search",2017CHNWesternMOp3,856
+"base engine, blind search",2017CTSTp14,0
+"base engine, blind search",2017CTSTp9,
+"base engine, blind search",2017CzechAPSlovakp2,9
+"base engine, blind search",2017CzechAPSlovakp4,
+"base engine, blind search",2017EGMOp6,151
+"base engine, blind search",2017EuropeanMCupSp3,0
+"base engine, blind search",2017G3,63
+"base engine, blind search",2017G4,
+"base engine, blind search",2017G5,
+"base engine, blind search",2017IOMetrop1,0
+"base engine, blind search",2017IranGOAp3,63
+"base engine, blind search",2017IranGOMp2,0
+"base engine, blind search",2017IranTSTp18,
+"base engine, blind search",2017RMMSLG1,605
+"base engine, blind search",2017SilkRoadp2,0
+"base engine, blind search",2017USAMOp3,982
+"base engine, blind search",2017USATSTSTp5,
+"base engine, blind search",2018ARMOg10p2,159
+"base engine, blind search",2018ARMOg11p4,
+"base engine, blind search",2018CGMOp2,557
+"base engine, blind search",2018CHNWesternMOp5,0
+"base engine, blind search",2018CMOp4,
+"base engine, blind search",2018CTSTp21,0
+"base engine, blind search",2018CzechAPSlovakp2-,0
+"base engine, blind search",2018EuropeanMCupSp2,0
+"base engine, blind search",2018G2,446
+"base engine, blind search",2018G4,0
+"base engine, blind search",2018G5,
+"base engine, blind search",2018IranGOAp1,0
+"base engine, blind search",2018IranGOMp3,0
+"base engine, blind search",2018KoMaLA719,
+"base engine, blind search",2018KoMaLA726,7
+"base engine, blind search",2018RMMp1,
+"base engine, blind search",2018SilkRoadp1,0
+"base engine, blind search",2018USAMOp5,
+"base engine, blind search",2019ARMOg10p4,0
+"base engine, blind search",2019ARMOg10p6,
+"base engine, blind search",2019ARMOg9p3,994
+"base engine, blind search",2019BalkanMOp3,56
+"base engine, blind search",2019CGMOp1,0
+"base engine, blind search",2019CGMOp7,29
+"base engine, blind search",2019CHNNorthernMOp5,0
+"base engine, blind search",2019CHNWesternMOp5,0
+"base engine, blind search",2019CMOp3,6
+"base engine, blind search",2019CTSTp1,
+"base engine, blind search",2019CzechAPSlovakp6,6
+"base engine, blind search",2019ELMOSLp1,0
+"base engine, blind search",2019ELMOSLp3,198
+"base engine, blind search",2019ELMOSLp4,
+"base engine, blind search",2019G1,0
+"base engine, blind search",2019G2,1
+"base engine, blind search",2019GOTEEMp1,45
+"base engine, blind search",2019GOTEEMp2,
+"base engine, blind search",2019GOTEEMp6,31
+"base engine, blind search",2019IOMetrop3,
+"base engine, blind search",2019IranGOAp1,0
+"base engine, blind search",2019IranGOMp3,
+"base engine, blind search",2019IranGOMp4,135
+"base engine, blind search",2019IranTSTp15,369
+"base engine, blind search",2019KoMaLA729,6
+"base engine, blind search",2019KoMaLA736,
+"base engine, blind search",2019KoMaLA742,
+"base engine, blind search",2019KoMaLA743,
+"base engine, blind search",2019KoMaLA754,
+"base engine, blind search",2019RMMSLG1,1
+"base engine, blind search",2019RMMp2,
+"base engine, blind search",2019SilkRoadp1,0
+"base engine, blind search",2019USATSTSTp5,313
+"base engine, blind search",2019USEMOp6,
+"base engine, blind search",2020AQGOp1,225
+"base engine, blind search",2020AQGOp3,
+"base engine, blind search",2020AQGOp4,
+"base engine, blind search",2020AQGOp5,
+"base engine, blind search",2020BalkanMOp1,0
+"base engine, blind search",2020CGMOp7,19
+"base engine, blind search",2020CHNSouthEastMOg10p2,958
+"base engine, blind search",2020CHNSouthEastMOg11p2,1387
+"base engine, blind search",2020CSMGOp2,372
+"base engine, blind search",2020CSMGOp3,633
+"base engine, blind search",2020CSMGOp5,
+"base engine, blind search",2020CSMGOp6,
+"base engine, blind search",2020CzechAPSlovakp1,5
+"base engine, blind search",2020ELMOp4,786
+"base engine, blind search",2020EuropeanMCupSp1,0
+"base engine, blind search",2020G3,1493
+"base engine, blind search",2020G6,
+"base engine, blind search",2020G7,
+"base engine, blind search",2020IOMetrop1,0
+"base engine, blind search",2020IranGOAp2,
+"base engine, blind search",2020IranGOMp3,
+"base engine, blind search",2020IranGOMp4,212
+"base engine, blind search",2020IranTSTp9,
+"base engine, blind search",2020KoMaLA771,
+"base engine, blind search",2020KoMaLA774,0
+"base engine, blind search",2020POGCHAMPp1,281
+"base engine, blind search",2020POGCHAMPp2,
+"base engine, blind search",2020RMMSLG3,0
+"base engine, blind search",2020RMMp1,0
+"base engine, blind search",2020USATSTSTp2a,
+"base engine, blind search",2020USATSTSTp2b,
+"base engine, blind search",2020USEMOp3,
+"base engine, blind search",2021ARMOg10p1,0
+"base engine, blind search",2021ARMOg10p8,
+"base engine, blind search",2021ARMOg11p4,
+"base engine, blind search",2021AsiaPacificMOp3,401
+"base engine, blind search",2021CGMOp2,1015
+"base engine, blind search",2021CGMOp7,862
+"base engine, blind search",2021CHNGaoLianA1,540
+"base engine, blind search",2021CHNGaoLianA2,0
+"base engine, blind search",2021CTSTp20,
+"base engine, blind search",2021CzechAPSlovakp2,
+"base engine, blind search",2021CzechAPSlovakp6,
+"base engine, blind search",2021EGMOp3,
+"base engine, blind search",2021EGMOp4,0
+"base engine, blind search",2021G1,0
+"base engine, blind search",2021G4,242
+"base engine, blind search",2021GOWACAp1,0
+"base engine, blind search",2021GOWACAp3,
+"base engine, blind search",2021GOWACAp4,522
+"base engine, blind search",2021GOWACAp5,
+"base engine, blind search",2021GOWACAp6,
+"base engine, blind search",2021IOMetrop2,0
+"base engine, blind search",2021IranGOAp1,0
+"base engine, blind search",2021IranGOAp5a,
+"base engine, blind search",2021IranGOAp5b,
+"base engine, blind search",2021IranGOMp1,14
+"base engine, blind search",2021IranGOMp4,41
+"base engine, blind search",2021IranTSTp6,
+"base engine, blind search",2021IsraelOlympicRev,
+"base engine, blind search",2021KoMaLA796,52
+"base engine, blind search",2021RMMSLG4,0
+"base engine, blind search",2021SilkRoadp3,98
+"base engine, blind search",2021USATSTSTp1,11
+"base engine, blind search",2021USEMOp3,
+"base engine, blind search",2022ARMOg10p2,0
+"base engine, blind search",2022BalkanMOp1,0
+"base engine, blind search",2022CGMOp3,
+"base engine, blind search",2022CHNSouthEastMOg11p6,
+"base engine, blind search",2022CTSTp1,1021
+"base engine, blind search",2022CzechAPSlovakp5,21
+"base engine, blind search",2022EGMOp1,0
+"base engine, blind search",2022FakeCMOp3,
+"base engine, blind search",2022G2,1175
+"base engine, blind search",2022G5,
+"base engine, blind search",2022IZhautykovOp3,0
+"base engine, blind search",2022IranGOAp2,0
+"base engine, blind search",2022IranGOAp3,
+"base engine, blind search",2022IranGOMp3,266
+"base engine, blind search",2022IranGOMp5,
+"base engine, blind search",2022KoMaLA805,
+"base engine, blind search",2022SilkRoadp1,0
+"base engine, blind search",2022TurkeyTSTp3,
+"base engine, blind search",2022USATSTSTp6,
+"base engine, blind search",2023ARMOg11p4,5
+"base engine, blind search",2023CHNSouthEastMOg10p3,
+"base engine, blind search",2023CHNSouthEastMOg11p5,
+"base engine, blind search",2023CHNWesternMOp6,0
+"base engine, blind search",2023ELMOSLp2,115
+"base engine, blind search",2023EuropeanMCupSp2,3
+"base engine, blind search",2023G1,5
+"base engine, blind search",2023G2,0
+"base engine, blind search",2023G5,148
+"base engine, blind search",2023G7,0
+"base engine, blind search",2023IMOp6,
+"base engine, blind search",2023IZhautykovOp2,335
+"base engine, blind search",2023IranGOAp1,0
+"base engine, blind search",2023IranGOAp4,
+"base engine, blind search",2023IranGOAp5,
+"base engine, blind search",2023IranGOMp4,
+"base engine, blind search",2023IranTSTp6,
+"base engine, blind search",2023KoMaLA840,1027
+"base engine, blind search",2023KoMaLA844,0
+"base engine, blind search",2023KoMaLA855,627
+"base engine, blind search",2023MOSTMockp2,
+"base engine, blind search",2023PKUSummerp3,
+"base engine, blind search",2023PlanetCupp10,
+"base engine, blind search",2023PlanetCupp9,
+"base engine, blind search",2023RMMSLG1,
+"base engine, blind search",2023RMMSLG3,
+"base engine, blind search",2023SAGFp2,
+"base engine, blind search",2023SAGFp3,
+"base engine, blind search",2023SAGFp8,
+"base engine, blind search",2023SerbiaMOp6,
+"base engine, blind search",2023SpFMOp5,
+"base engine, blind search",2023TurkeyTSTp5,
+"base engine, blind search",2023USAMOp1,0
+"base engine, blind search",2023USAMOp6,
+"base engine, blind search",2023VietnamTSTp3,
+"base engine, blind search",2024ARMOg10p6,32
+"base engine, blind search",2024ARMOg9p4,
+"base engine, blind search",2024ARMOg9p6,5
+"base engine, blind search",2024AsiaPacificMOp1,1741
+"base engine, blind search",2024AsiaPacificMOp5,
+"base engine, blind search",2024BalkanMOp1,0
+"base engine, blind search",2024EGMOp2,0
+"base engine, blind search",2024ELMOSLp1,128
+"base engine, blind search",2024ELMOSLp4,
+"base engine, blind search",2024IranTSTp2,10
+"base engine, blind search",2024KoMaLA857,944
+"base engine, blind search",2024KoMaLA864,
+"base engine, blind search",2024KoMaLA877,
+"base engine, blind search",2024KoMaLA878,0
+"base engine, blind search",2024PlanetCupp10,
+"base engine, blind search",2024PolandMOp6,533
+"base engine, blind search",2024SAGFp6,
+"base engine, blind search",2024ShuZhiMiMOM0p3,
+"base engine, blind search",2024ShuZhiMiMOM12p2,
+"base engine, blind search",2024ShuZhiMiMOM3p5,
+"base engine, blind search",2024ShuZhiMiMOM4p6,
+"base engine, blind search",2024TurkeyMO2ndRp2,
+"base engine, blind search",2024TurkeyTSTp5,
+"base engine, blind search",2024TurkeyTSTp9,
+"base engine, blind search",2024USATSTSTp4,330
+"base engine, blind search",2024VietnamTSTp3,
+"base engine, blind search",2024VietnamTSTp5,
+"base engine, blind search",2025CTSTp8,
+"base engine, blind search",2025IranTSTp12,
+"base engine, blind search",2025KoeraFinalRoundp3,
+"base engine, blind search",2025ShuZhiMiMOM3p5,0
+"base engine, blind search",2025VietnamTSTp2,
+"base engine, blind search",2025XinXingSpringMOp5,
+"base engine, blind search",2ndFNGOp9,
+"base engine, blind search",JCGV2p2(2023ShuZhiMiMOM9p2),550
+"base engine, blind search",MouseMOp3,
+"base engine, blind search",ShuZhiMi2023SpFp8,
+"base engine, blind search",ShuZhiMi2024SpFp19,1268
+"base engine, blind search",ShuZhiMiGeo109,
+"base engine, blind search",ShuZhiMiGeo117,
+"base engine, blind search",ShuZhiMiGeo128,
+"base engine, blind search",ShuZhiMiGeo178,
+"base engine, blind search",ShuZhiMiGeo180,
+"base engine, blind search",ShuZhiMiGeo209,
+"base engine, blind search",ShuZhiMiGeo256,
+"base engine, blind search",ShuZhiMiGeo309,
+"base engine, blind search",ShuZhiMiGeo352,
+"base engine, blind search",ShuZhiMiGeo381,
+"base engine, blind search",ShuZhiMiGeo409,
+"base engine, blind search",ShuZhiMiGeo489,
+"base engine, blind search",ShuZhiMiGeo635,
+"base engine, blind search",XinXingV28p2,
+"base engine, blind search",XinXingV35p1,

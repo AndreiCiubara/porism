@@ -15,8 +15,9 @@ and the checker that trusts neither.
 8. [The checker](#8-the-checker)
 9. [What a theorem did not need](#9-what-a-theorem-did-not-need)
 10. [Inventing theorems, and looking for gaps](#10-inventing-theorems-and-looking-for-gaps)
-11. [Limits](#11-limits)
-12. [Where to find it in the code](#12-where-to-find-it-in-the-code)
+11. [The language model](#11-the-language-model)
+12. [Limits](#12-limits)
+13. [Where to find it in the code](#13-where-to-find-it-in-the-code)
 
 ## 1. A figure is four linear systems
 
@@ -148,7 +149,8 @@ again.
 **A contest.** Each point is the winner of 64 random constructions (intersections, feet, midpoints,
 circumcentres, reflections, …). The score counts coincidences on the diagram: lines and circles that
 already pass through two or three points of the figure and also through the candidate. A point where
-nothing unusual happens is not worth a name.
+nothing unusual happens is not worth a name. [HAGeo](https://arxiv.org/abs/2512.00097) looks for new
+points in the same spirit, where lines and circles meet on the diagram.
 
 **By-products.** Most attempts miss the goal, but many of them prove something new about the points
 of the original figure. The auxiliary points are discarded and the fact is kept: later attempts
@@ -167,6 +169,20 @@ second intersection; we show that X′ = X". IMO 2011 Problem 6 is solved like t
 
 The budget is a number of attempts, not of seconds, and every attempt has its own random numbers. So
 the result depends on the seed and not on the speed of the machine or the number of threads.
+
+**What each part is worth.** HAGeo-409 again, with 2,048 attempts per problem and one part taken away
+at a time:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/parts-dark.svg">
+  <img alt="Problems of HAGeo-409 proved within 2,048 attempts: 373 with everything, 361 without by-products, 354 without contests, 367 without squares, 321 without the law of sines, 309 with only AlphaGeometry's theorems, 233 when by-products and contests are missing too" src="assets/parts-light.svg" width="100%">
+</picture>
+
+Without the law of sines 52 problems are lost, more than with any other part. New points make up for
+much of what is missing: with only AlphaGeometry's theorems the search has to find a point for 123
+problems that need none otherwise, and finds one for 106 of them. To that engine, contests and
+by-products together are worth 76 problems. Of its 309 proofs, 16 use a phantom point, for which
+AlphaGeometry has no rule.
 
 ## 7. From a closed figure to a proof
 
@@ -231,9 +247,9 @@ until none can be dropped by a proof that the search finds.
 
 **Theorems.** `porism.invent` draws random figures, closes them, adds points, and closes them again.
 A fact about the first figure that only the second one proves is a theorem that needs auxiliary
-points. This is how AlphaGeometry makes its training data, and how the training data of the small
-language model in this repository were made. It is also a test: the search must find such a theorem
-again without being told the points.
+points. This is how AlphaGeometry makes its training data, and porism the data for its small
+[language model](#11-the-language-model). It is also a test: the search must find such a theorem again
+without being told the points.
 
 **Gaps.** `porism.audit` asks a question from my notes on the paper: what changes when nobody knows
 whether a statement is true? It draws random figures, lists the simple facts that hold on two
@@ -241,7 +257,47 @@ unrelated diagrams, and removes those that the engine derives. What remains is t
 diagrams can tell, and unproved. The rules for phantom points and for angles cut in the same ratio of
 sines were added because of such lists.
 
-## 11. Limits
+## 11. The language model
+
+The last steps of AlphaGeometry's recipe, in miniature. porism does not need them for its results.
+They are here to ask what a model adds to an engine, on equal terms.
+
+**Data.** `scripts/make_examples.py` draws four million random figures, in 82 minutes on four CPU
+cores. It uses only the theorems of the paper and keeps what they prove only with new points: 156,881
+theorems, with the points.
+
+**Training.** `scripts/train.py` trains a transformer to write the points when it is given the
+statement: five layers, four million parameters, just under two hours on the same four cores. One
+theorem in 128 is kept away from it. AlphaGeometry's model has 151 million parameters and learned from a hundred
+million proofs.
+
+* *Statements are facts, not constructions*, so that two ways of drawing the same point look alike.
+  The altitudes become `p0 p1 p2 : ; p3 : perp p3 p1 p0 p2 , perp p3 p2 p0 p1 ; ? perp p0 p3 p1 p2 =>`.
+* *Names mean nothing.* The points are renamed at random in every example, so the network has to look a
+  point up and cannot learn it by heart.
+* *Answers can always be read.* While the model writes, only words are allowed that continue a
+  construction of the engine. Two ways to write one construction count as one idea.
+
+**Use.** `porism prove --model` asks for ideas, and the engine tries them in the order of their
+probability. In our example the first one is the foot of the altitude from B, and that is enough:
+
+```console
+$ porism prove --model --no-sines --no-squares
+a b c = triangle a b c; h = on_tline h b a c, on_tline h c a b; x1 = foot x1 b a c ? perp a h b c
+...
+proved: with x1 = foot x1 b a c; attempt 1, 0.000 s
+```
+
+It is not luck: with twenty different random seeds, the first idea was the foot of an altitude every
+time, and the first or the second idea proved the theorem.
+
+**Is it better than the diagram?** No. With the theorems of the paper, 256 attempts and four points
+per attempt, the model beats random points and loses to the contest of [section 6](#6-auxiliary-points),
+even on invented theorems that it has not seen. The [README](../README.md#who-should-propose-the-points)
+has the chart, `results/proposals.csv` every problem. On HAGeo-409 the contest proves 46 problems that
+the model misses, and the model 7 that the contest misses.
+
+## 12. Limits
 
 * **One configuration.** As in AlphaGeometry, a proof is about the configuration of the diagram.
   Whether two angles are equal or supplementary is read off, and the other cases of a theorem would
@@ -254,7 +310,7 @@ sines were added because of such lists.
   Gröbner bases) decide whole classes of such statements, and give proofs that nobody can read.
 * **The checker is a test**, as described above.
 
-## 12. Where to find it in the code
+## 13. Where to find it in the code
 
 | File | |
 |---|---|
@@ -271,5 +327,5 @@ sines were added because of such lists.
 | `src/porism/generalize.py` | hypotheses that a theorem does not need |
 | `src/porism/model.py`, `scripts/train.py` | the language model |
 
-The engine is 5,100 lines of C without dependencies. The Python side is 2,700 lines and needs only
-`mpmath`.
+The engine is 5,100 lines of C without dependencies. The Python side is 2,800 lines and needs only
+`mpmath`; the language model also needs PyTorch.
