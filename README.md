@@ -298,4 +298,5 @@ Also useful: [Newclid](https://arxiv.org/abs/2411.11938), a cleaner AlphaGeometr
 do here.
 
 The code is under the [MIT licence](LICENSE); the benchmark files belong to their authors
-([details](data/README.md)). This is a student project and is not affiliated with Google DeepMind.
+([details](data/README.md)). This is a student project, written with the help of an AI coding assistant,
+and is not affiliated with Google DeepMind.
