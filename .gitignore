@@ -10,4 +10,3 @@ __pycache__/
 data/synthetic/
 data/held_out/
 results/**/*.jsonl
-data/synthetic/

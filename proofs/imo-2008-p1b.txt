@@ -1,0 +1,77 @@
+IMO 2008, Problem 1b
+
+asked: a b c = triangle a b c; h = orthocenter h a b c; d = midpoint d b c; e = midpoint e a c; f = midpoint f a b; a1 = on_circle a1 d h, on_line a1 b c; a2 = on_circle a2 d h, on_line a2 b c; b1 = on_circle b1 e h, on_line b1 c a; b2 = on_circle b2 e h, on_line b2 c a; c1 = on_circle c1 f h, on_line c1 a b; c2 = on_circle c2 f h, on_line c2 a b ? cyclic c1 c2 b1 a1
+added: x1 = circle x1 b1 c1 c2
+
+   1  AH ⟂ BC                             given
+   2  BH ⟂ AC                             given
+   3  CH ⟂ AB                             given
+   4  B, C, D on a line                   given
+   5  BD = CD                             given
+   6  A, C, E on a line                   given
+   7  AE = CE                             given
+   8  A, B, F on a line                   given
+   9  AF = BF                             given
+  10  A₁D = DH                            given
+  11  A₁, B, C on a line                  given
+  12  A₂D = DH                            given
+  13  A₂, B, C on a line                  given
+  14  B₁E = EH                            given
+  15  A, B₁, C on a line                  given
+  16  C₁F = FH                            given
+  17  A, B, C₁ on a line                  given
+  18  C₂F = FH                            given
+  19  A, B, C₂ on a line                  given
+  20  B₁X₁ = C₁X₁                         given
+  21  C₁X₁ = C₂X₁                         given
+  22  A₁, B, D on a line                  parallels through one point: 11 − 4
+  23  A₁, A₂, B on a line                 parallels through one point: 11 − 13
+  24  A, C₁, C₂ on a line                 parallels through one point: 17 − 19
+  25  ∡C₂C₁X₁ = ∡C₂B₁C₁ + 90°             angle at the centre: 21, 20
+  26  FX₁ ⟂ C₁C₂                          perpendicular bisector: C₁F = C₂F (16 − 18), 21
+  27  CE² = AE²                           a rational ratio: 7
+  28  A₁D² = DH²                          a rational ratio: 10
+  29  B₁E² = EH²                          a rational ratio: 14
+  30  C₂F² = FH²                          a rational ratio: 18
+  31  C₂X₁² = B₁X₁²                       a rational ratio: C₂X₁ = B₁X₁ (−20 − 21)
+  32  AC² − AH² = BC² − BH²               Pythagoras, twice: 3
+  33  AB² − AD² = BH² − DH²               Pythagoras, twice: AH ⟂ BD (1 − 4)
+  34  AB² − BE² = AH² − EH²               Pythagoras, twice: BH ⟂ AE (2 − 6)
+  35  AC² − CF² = AH² − FH²               Pythagoras, twice: CH ⟂ AF (3 − 8)
+  36  4 AD² + BC² = 2 AB² + 2 AC²         Stewart's theorem: 4, 5
+  37  4 BD² = BC²                         Stewart's theorem: 4, 5
+  38  4 DX₁² + BC² = 2 BX₁² + 2 CX₁²      Stewart's theorem: 4, 5
+  39  4 AE² = AC²                         Stewart's theorem: 6, 7
+  40  4 BE² + AC² = 2 AB² + 2 BC²         Stewart's theorem: 6, 7
+  41  4 AF² = AB²                         Stewart's theorem: 8, 9
+  42  4 BF² = AB²                         Stewart's theorem: 8, 9
+  43  4 CF² + AB² = 2 AC² + 2 BC²         Stewart's theorem: 8, 9
+  44  AX₁ = BX₁                           perpendicular bisector: 9, FX₁ ⟂ AB (17 + 24 + 26)
+  45  AF² − AX₁² = C₂F² − C₂X₁²           Pythagoras, twice: AC₂ ⟂ FX₁ (19 − 17 − 24 − 26)
+  46  4 A₁D² = A₁A₂²                      Stewart's theorem: A₁, A₂, D on a line (22 − 23), A₁D =
+                                          A₂D (10 − 12)
+  47  4 DX₁² + A₁A₂² = 2 A₁X₁² + 2 A₂X₁²  Stewart's theorem: A₁, A₂, D on a line (22 − 23), A₁D =
+                                          A₂D (10 − 12)
+  48  BC₂ · BC₁ = A₁B · A₂B               power of a point: C₂F = C₁F (18 − 16), A₁, A₂, B on a line
+                                          (11 − 13), A₁D = A₂D (10 − 12), BF² − C₂F² = BD² − A₁D²
+                                          (28 + 32 + 33 + ¼·42 + ¼·36 − 30 − 35 − ¼·37 − ¼·43)
+  49  BC₂ · BC₁ = AB₁ · B₁C               power of a point: C₂F = C₁F (18 − 16), 15, 7, BF² − C₂F² =
+                                          AE² − B₁E² (29 + 34 + ¼·42 + ¼·40 − 30 − 35 − ¼·39 − ¼·43)
+  50  A₁B · A₁C = AB₁ · B₁C               power of a point: 11, 5, 15, 7, A₁D² − BD² = B₁E² − AE²
+                                          (28 + 32 + 33 + ¼·39 + ¼·36 − 29 − 34 − ¼·37 − ¼·40)
+  51  ∡C₂A₁B = ∡BC₁A₂                     similar triangles, SAS: ∡A₁BC₂ = ∡A₂BC₁ (13 − 11), 48
+  52  AB₁ ⟂ EX₁                           Pythagoras, converse: AE² − AX₁² = B₁E² − B₁X₁² (30 + 35 +
+                                          ¼·39 + ¼·43 + 45 − 29 − 31 − 34 − ¼·41 − ¼·40)
+  53  AX₁ = CX₁                           perpendicular bisector: 7, 52
+  54  AE² − AX₁² = CE² − CX₁²             Pythagoras, twice: 52
+  55  A₁X₁² = C₂X₁²                       power of a point, converse: 21, 11, BX₁ = CX₁ (53 − 44),
+                                          BC₂ · BC₁ = A₁B · A₁C (49 − 50)
+  56  A₁X₁² − BX₁² = B₁X₁² − AX₁²         power of a point, converse: 11, BX₁ = CX₁ (53 − 44), 15,
+                                          53, 50
+  57  B₁X₁ = A₁X₁                         a rational ratio: B₁X₁² = A₁X₁² (−31 − 55)
+  58  B₁X₁ = A₂X₁                         a rational ratio: B₁X₁² = A₂X₁² (2·30 + 2·35 + ½·43 + 2·45
+                                          + ½·46 + ½·47 + 56 − 27 − 2·28 − 2·31 − 2·32 − 2·33 − ½·41
+                                          − ½·36 − ½·38 − 54)
+  59  ∡A₂C₁X₁ = ∡A₂A₁C₁ + 90°             angle at the centre: C₁X₁ = A₂X₁ (58 − 20), C₁X₁ = A₁X₁
+                                          (57 − 20)
+   ∴  ∡C₂B₁C₁ = ∡C₂A₁C₁                   59 − 17 − 23 − 24 − 25 − 51

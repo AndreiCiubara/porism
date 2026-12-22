@@ -1,0 +1,43 @@
+IMO 2003, Problem 4
+
+asked: a b c = triangle a b c; o = circle o a b c; b1 = on_circle b1 o a, on_bline b1 c a; d1 = on_circle d1 o a, on_bline d1 c a; x = on_line x b b1, on_line x a c; d = on_line d d1 x, on_circle d o a; p = foot p d b c; q = foot q d c a; r = foot r d a b ? cong p q q r
+
+   1  AO = BO             given
+   2  BO = CO             given
+   3  B₁O = AO            given
+   4  B₁C = AB₁           given
+   5  D₁O = AO            given
+   6  CD₁ = AD₁           given
+   7  B, B₁, X on a line  given
+   8  A, C, X on a line   given
+   9  D, D₁, X on a line  given
+  10  DO = AO             given
+  11  DP ⟂ BC             given
+  12  B, C, P on a line   given
+  13  DQ ⟂ AC             given
+  14  A, C, Q on a line   given
+  15  DR ⟂ AB             given
+  16  A, B, R on a line   given
+  17  ∡DCP = ∡DQP         inscribed angles: ∡CPD = ∡CQD (14 + 11 − 13)
+  18  ∡DAQ = ∡DRQ         inscribed angles: ∡AQD = ∡ARD (16 + 13 − 15)
+  19  ∡OAB = ∡ABO         equal sides, equal base angles: 1
+  20  ∡OAC = ∡ACO         equal sides, equal base angles: AO = CO (1 + 2)
+  21  ∡OBC = ∡BCO         equal sides, equal base angles: 2
+  22  ∡OBB₁ = ∡BB₁O       equal sides, equal base angles: BO = B₁O (−1 − 3)
+  23  ∡OD₁D = ∡D₁DO       equal sides, equal base angles: D₁O = DO (5 − 10)
+  24  ∡OAD = ∡ADO         equal sides, equal base angles: 10
+  25  ∡OBD = ∡BDO         equal sides, equal base angles: BO = DO (−1 − 10)
+  26  ∡OCD = ∡CDO         equal sides, equal base angles: CO = DO (−1 − 2 − 10)
+  27  B₁O ⟂ AC            perpendicular bisector: AO = CO (1 + 2), 4
+  28  D₁O ⟂ AC            perpendicular bisector: AO = CO (1 + 2), 6
+  29  DR · CD = DQ · BD   similar triangles, AA: ∡RDQ = ∡BDC (13 + ½·20 + ½·25 − 15 − ½·19 − ½·26),
+                          ∡QRD = ∡CBD (½·24 + 18 + ½·21 − ½·20 − ½·25)
+  30  QR · BD = DR · BC   similar triangles, AA: ∡RDQ = ∡BDC (13 + ½·20 + ½·25 − 15 − ½·19 − ½·26),
+                          ∡QRD = ∡CBD (½·24 + 18 + ½·21 − ½·20 − ½·25)
+  31  PQ · AD = DQ · AB   similar triangles, AA: ∡QDP = ∡ADB (11 + ½·24 + ½·21 − 13 − ½·20 − ½·25),
+                          ∡PQD = ∡BAD (½·19 + ½·26 + 17 − ½·24 − ½·21)
+  32  AB · CX = BC · AX   angle bisector theorem: 8, ∡ABX = ∡XBC (2·7 + ½·20 + 22 + 27 − ½·19 −
+                          ½·21)
+  33  AD · CX = CD · AX   angle bisector theorem: 8, ∡ADX = ∡XDC (½·20 + 23 + 28 − 2·9 − ½·24 −
+                          ½·26)
+   ∴  PQ = QR             31 + 32 − 29 − 30 − 33

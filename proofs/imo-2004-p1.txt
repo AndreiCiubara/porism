@@ -1,0 +1,40 @@
+IMO 2004, Problem 1
+
+asked: a b c = triangle a b c; o = midpoint o b c; m = on_circle m o b, on_line m a b; n = on_circle n o b, on_line n a c; r = angle_bisector r b a c, angle_bisector r m o n; o1 = circle o1 b m r; o2 = circle o2 c n r; p = on_circle p o1 r, on_circle p o2 r ? coll p b c
+
+   1  BO = CO                                  given
+   2  MO = BO                                  given
+   3  A, B, M on a line                        given
+   4  NO = BO                                  given
+   5  A, C, N on a line                        given
+   6  ∡BAR = ∡RAC                              given
+   7  ∡MOR = ∡RON                              given
+   8  BO₁ = MO₁                                given
+   9  MO₁ = O₁R                                given
+  10  CO₂ = NO₂                                given
+  11  NO₂ = O₂R                                given
+  12  O₁P = O₁R                                given
+  13  O₂P = O₂R                                given
+  14  ∡OBM = ∡BMO                              equal sides, equal base angles: 2
+  15  ∡OCM = ∡CMO                              equal sides, equal base angles: CO = MO (−1 − 2)
+  16  ∡OBN = ∡BNO                              equal sides, equal base angles: 4
+  17  ∡OCN = ∡CNO                              equal sides, equal base angles: CO = NO (−1 − 4)
+  18  ∡NCO = ∡NBC + 90°                        angle at the centre: CO = NO (−1 − 4), 1
+  19  ∡RBO₁ = ∡RMB + 90°                       angle at the centre: BO₁ = O₁R (8 + 9), 8
+  20  ∡PBO₁ = ∡PRB + 90°                       angle at the centre: BO₁ = O₁P (8 + 9 − 12), BO₁ =
+                                               O₁R (8 + 9)
+  21  ∡RCO₂ = ∡RNC + 90°                       angle at the centre: CO₂ = O₂R (10 + 11), 10
+  22  ∡PCO₂ = ∡PRC + 90°                       angle at the centre: CO₂ = O₂P (10 + 11 − 13), CO₂ =
+                                               O₂R (10 + 11)
+  23  OO₂ ⟂ CN                                 perpendicular bisector: CO = NO (−1 − 4), 10
+  24  MR = NR                                  similar triangles, SAS: 7, NO = MO (4 − 2)
+  25  ∡O₁OB = ∡MOO₁                            similar triangles, SSS: BO · MO₁ = BO₁ · MO (−2 − 8),
+                                               2
+  26  CR · NR · CO · BO₁ = MR · CO₂ · BO · BR  law of sines around a cycle: ∡CRN = ∡CO₂O (21 − 23),
+                                               ∡O₂OC = ∡NBC (18 − 23), ∡BNC = ∡BMC (½·14 + ½·17 −
+                                               ½·16 − ½·15), ∡MCB = ∡O₁OB (½·16 − ½·15 − ½·17 − 18 −
+                                               ½·25), ∡BO₁O = ∡BRM (−19 − ½·14 − ½·25), 6
+  27  ∡RCO₂ = ∡RBO₁                            similar triangles, SSS: CR · BO₁ = CO₂ · BR (1 + 24 +
+                                               26), O₂R · BR = CR · O₁R (8 + 9 − 1 − 10 − 11 − 24 −
+                                               26)
+   ∴  B, C, P on a line                        22 − 27 − 20

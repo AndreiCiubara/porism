@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.12", "3.13"]
+        include:
+          - os: macos-latest
+            python-version: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Test
+        run: pytest -q
+      - name: Check the published proofs against the original statements
+        run: porism check proofs/imo_ag_30.jsonl --statements data/imo_ag_30.txt
+
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with every warning as an error
+        run: gcc -std=gnu11 -Wall -Wextra -Werror -O2 -Iengine -Isrc/porism -c engine/*.c
+      - name: Solve with the address and undefined-behaviour sanitizers
+        run: |
+          gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover \
+            -Iengine -Isrc/porism tests/solve_all.c engine/*.c -lm -lpthread -o sanitized
+          ./sanitized data/imo_ag_30.txt 100 > sanitized.txt
+      - name: The same proofs without 128-bit integers and with another compiler
+        run: |
+          clang -std=gnu11 -O2 -ffp-contract=off -U__SIZEOF_INT128__ \
+            -Iengine -Isrc/porism tests/solve_all.c engine/*.c -lm -lpthread -o portable
+          ./portable data/imo_ag_30.txt 100 > portable.txt
+          cmp sanitized.txt portable.txt
+          test "$(grep -c '"proved"' portable.txt)" -ge 29

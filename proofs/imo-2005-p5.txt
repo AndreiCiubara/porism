@@ -1,0 +1,50 @@
+IMO 2005, Problem 5
+
+asked: a b c = triangle a b c; d = eqdistance d a b c; e = on_line e b c; f = on_line f a d, eqdistance f d e b; p = on_line p a c, on_line p b d; q = on_line q e f, on_line q b d; r = on_line r e f, on_line r a c; o1 = circle o1 a p d; o2 = circle o2 b p c; m = on_circle m o1 p, on_circle m o2 p ? cyclic p q r m
+
+   1  AD = BC                                       given
+   2  B, C, E on a line                             given
+   3  A, D, F on a line                             given
+   4  DF = BE                                       given
+   5  A, C, P on a line                             given
+   6  B, D, P on a line                             given
+   7  E, F, Q on a line                             given
+   8  B, D, Q on a line                             given
+   9  E, F, R on a line                             given
+  10  A, C, R on a line                             given
+  11  AO₁ = O₁P                                     given
+  12  O₁P = DO₁                                     given
+  13  BO₂ = O₂P                                     given
+  14  O₂P = CO₂                                     given
+  15  MO₁ = O₁P                                     given
+  16  MO₂ = O₂P                                     given
+  17  B, P, Q on a line                             parallels through one point: 6 − 8
+  18  A, P, R on a line                             parallels through one point: 5 − 10
+  19  ∡O₁AP = ∡APO₁                                 equal sides, equal base angles: 11
+  20  ∡O₂BP = ∡BPO₂                                 equal sides, equal base angles: 13
+  21  ∡O₂CP = ∡CPO₂                                 equal sides, equal base angles: 14
+  22  ∡O₁DP = ∡DPO₁                                 equal sides, equal base angles: 12
+  23  ∡O₁AM = ∡AMO₁                                 equal sides, equal base angles: AO₁ = MO₁ (11 −
+                                                    15)
+  24  ∡O₂BM = ∡BMO₂                                 equal sides, equal base angles: BO₂ = MO₂ (13 −
+                                                    16)
+  25  ∡O₂CM = ∡CMO₂                                 equal sides, equal base angles: CO₂ = MO₂ (−14 −
+                                                    16)
+  26  ∡O₁DM = ∡DMO₁                                 equal sides, equal base angles: DO₁ = MO₁ (−12 −
+                                                    15)
+  27  AD · CE = AF · BC                             ratios on a line: 3, AD · BE = DF · BC (1 − 4)
+  28  BQ · CP · ER = EQ · BP · CR                   law of sines around a cycle: ∡EBQ = ∡CBP (8 − 2
+                                                    − 6), ∡REC = ∡QEB (7 − 2 − 9)
+  29  DF · AR · CE · BP · EQ = CP · AF · ER · BE · DQ  law of sines around a cycle: 3, ∡ARF = ∡CRE
+                                                       (−9 − 10), ∡CBP = ∡EBD (2 + 6), 7
+  30  AC · BM = CM · BD                             similar triangles, AA: ∡ACM = ∡DBM (½·20 + ½·25
+                                                    − 6 − ½·24 − ½·21), ∡MAC = ∡MDB (½·19 + ½·26 − 5
+                                                    − ½·22 − ½·23)
+  31  CR · BD = AC · BQ                             ratios on a line: 8, CR · DQ = AR · BQ (4 + 27 −
+                                                    1 − 28 − 29)
+  32  ∡MRC = ∡MQB                                   similar triangles, SAS: ∡RCM = ∡QBM (8 + ½·20 +
+                                                    ½·25 − 6 − ½·24 − ½·21), CR · BM = CM · BQ (30 +
+                                                    31)
+  33  ∡RQP = ∡RMP                                   inscribed angles: ∡QPR = ∡QMR (5 + 8 + 18 + 32 −
+                                                    6 − 17)
+   ∴  ∡QRP = ∡QMP                                   5 + 8 + 18 + 32 + 33 − 6 − 17

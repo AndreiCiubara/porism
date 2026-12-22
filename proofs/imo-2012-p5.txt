@@ -1,0 +1,36 @@
+IMO 2012, Problem 5
+
+asked: c a b = r_triangle c a b; d = foot d c a b; x = on_line x c d; k = on_line k a x, on_circle k b c; l = on_line l b x, on_circle l a c; m = on_line m a l, on_line m b k ? cong m k m l
+added: x1 = on_line x1 x d, on_circle x1 b k
+
+   1  AC ⟂ BC                         given
+   2  CD ⟂ AB                         given
+   3  C, D, X on a line               given
+   4  A, K, X on a line               given
+   5  BK = BC                         given
+   6  B, L, X on a line               given
+   7  AL = AC                         given
+   8  A, L, M on a line               given
+   9  B, K, M on a line               given
+  10  D, X, X₁ on a line              given
+  11  BX₁ = BK                        given
+  12  C, X, X₁ on a line              parallels through one point: 3 − 10
+  13  ∡BCX₁ = ∡CX₁B                   equal sides, equal base angles: BC = BX₁ (−5 − 11)
+  14  ∡X₁CB = ∡X₁KC + 90°             angle at the centre: BC = BX₁ (−5 − 11), 5
+  15  KM · BX · AL = AM · BK · LX     law of sines around a cycle: 4, ∡XAL = ∡KAM (4 − 8)
+  16  LM · AK · BX = KX · AM · BL     law of sines around a cycle: 8, 4, 6
+  17  ∡X₁AC = ∡X₁BC                   inscribed angles: ∡ACX₁ = ∡ABX₁ (13 − 3 − 1 − 2 − 12)
+  18  AC = AX₁                        perpendicular bisector: BC = BX₁ (−5 − 11), AB ⟂ CX₁ (−3 − 2 −
+                                      12)
+  19  KX · AC · CX₁ = CK · AX · KX₁   law of sines around a cycle: ∡ACX = ∡CKX₁ (−1 − 12 − 14), 12
+  20  AK · CX · CX₁ = CK² · AX        law of sines around a cycle: 4, ∡ACX = ∡CKX₁ (−1 − 12 − 14),
+                                      ∡CX₁K = ∡ACK (1 + 14)
+  21  ∡X₁CA = ∡X₁LC + 90°             angle at the centre: 18, 7
+  22  AK · XX₁ · CK = KX₁ · AX₁ · KX  law of sines around a cycle: 4, ∡X₁XA = ∡CXK (3 − 10), ∡XCK =
+                                      ∡AX₁K (1 + 12 − 13 − 14 − 17)
+  23  LX · BC · CX₁ = CL · BX · LX₁   law of sines around a cycle: ∡BCX = ∡CLX₁ (1 − 12 − 21), 12
+  24  BL · XX₁ · CX₁ = LX₁² · BX      law of sines around a cycle: 6, ∡BX₁X = ∡X₁LC (10 + 13 + 21 −
+                                      3 − 1 − 12), ∡LCX₁ = ∡LX₁B (13 + 21 − 1)
+  25  BL · CX · CX₁ = CL² · BX        law of sines around a cycle: 6, ∡BCX = ∡CLX₁ (1 − 12 − 21),
+                                      ∡CX₁L = ∡BCL (21 − 1)
+   ∴  KM = LM                         5 + 15 + ½·20 + ½·22 + 23 − 7 − 16 − ½·18 − ½·19 − ½·24 − ½·25

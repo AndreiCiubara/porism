@@ -1,0 +1,39 @@
+IMO 2020, Problem 1
+
+asked: p a b = triangle p a b; x = angle_bisector p b a; y = angle_bisector p a b; z = on_aline z a p a b x; t = on_aline t p a p a z; d = on_aline d p t p b a, on_line a z; u = on_aline u b p b a y; v = on_aline v p b p b u; c = on_aline c p v p a b, on_line b u; o = angle_bisector a d p, angle_bisector p c b ? cong o a o b
+added: x1 = on_line x1 b u, on_line x1 y a
+added: x2 = on_line x2 y x1, on_line x2 c o
+
+   1  ∡PBX = ∡XBA          given
+   2  ∡PAY = ∡YAB          given
+   3  ∡ZAP = ∡ABX          given
+   4  ∡TPA = ∡PAZ          given
+   5  ∡DPT = ∡PBA          given
+   6  A, D, Z on a line    given
+   7  ∡UBP = ∡BAY          given
+   8  ∡VPB = ∡PBU          given
+   9  ∡CPV = ∡PAB          given
+  10  B, C, U on a line    given
+  11  ∡ADO = ∡ODP          given
+  12  ∡PCO = ∡OCB          given
+  13  B, U, X₁ on a line   given
+  14  A, X₁, Y on a line   given
+  15  X₁, X₂, Y on a line  given
+  16  C, O, X₂ on a line   given
+  17  B, C, X₁ on a line   parallels through one point: 13 − 10
+  18  A, X₂, Y on a line   parallels through one point: −14 − 15
+  19  ∡BAP = ∡BX₁P         inscribed angles: ∡APB = ∡AX₁B (2 + 7 − 13)
+  20  CP = CX₁             equal base angles, equal sides: ∡CPX₁ = ∡PX₁C (13 + 8 + 9 − 2 − 2·7 − 17
+                           − 2·19)
+  21  OP = OX₁             perpendicular bisector: 20, CO ⟂ PX₁ (½·10 + ½·2 + 7 + ½·12 + 19 − 13 −
+                           ½·8 − ½·9)
+  22  ∡PX₂C = ∡CX₂X₁       similar triangles, SAS: ∡X₂CP = ∡X₁CX₂ (13 + 17 − 10 − 2·16 − 12), 20
+  23  ∡X₂DP = ∡X₂OP        inscribed angles: ∡DPX₂ = ∡DOX₂ (½·6 + ½·10 + 2·16 + ½·11 + ½·4 + ½·12 +
+                           ½·5 − 14 − ½·2 − ½·8 − ½·1 − ½·9 − 3 − 22)
+  24  ∡APD = ∡AX₂D         inscribed angles: ∡PDA = ∡PX₂A (6 + 10 + 2·16 + 4 + 12 + 5 − 14 − 2 − 8 −
+                           1 − 9 − 2·3 − 18 − 22)
+  25  OP = AO              angle at the centre, converse: 21, ∡X₁PO = ∡X₁AP + 90° (½·10 + ½·2 + 7 +
+                           ½·12 + 19 + 24 − 13 − ½·8 − ½·9 − 18 − 23)
+  26  OP = BO              angle at the centre, converse: 21, ∡X₁PO = ∡X₁BP + 90° (½·10 + ½·12 + 19
+                           + 24 − ½·2 − ½·8 − ½·9 − 18 − 23)
+   ∴  AO = BO              26 − 25

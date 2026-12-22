@@ -1,0 +1,29 @@
+IMO 2017, Problem 4
+
+asked: r s = segment r s; t = mirror t r s; o = on_bline o r s; j = on_circle j o s; o1 = circle o1 j s t; a = on_tline a r o r, on_circle a o1 s; b = on_tline b r o r, on_circle b o1 s; k = on_line k j a, on_circle k o s ? perp k t o1 t
+
+   1  R, S, T on a line   given
+   2  RS = ST             given
+   3  OR = OS             given
+   4  JO = OS             given
+   5  JO₁ = O₁S           given
+   6  O₁S = O₁T           given
+   7  AR ⟂ OR             given
+   8  AO₁ = O₁S           given
+   9  BR ⟂ OR             given
+  10  BO₁ = O₁S           given
+  11  A, J, K on a line   given
+  12  KO = OS             given
+  13  ∡ORS = ∡RSO         equal sides, equal base angles: 3
+  14  ∡O₁SJ = ∡SJO₁       equal sides, equal base angles: 5
+  15  ∡O₁JA = ∡JAO₁       equal sides, equal base angles: JO₁ = AO₁ (5 − 8)
+  16  ∡O₁SB = ∡SBO₁       equal sides, equal base angles: 10
+  17  ∡KRO = ∡KSR + 90°   angle at the centre: OR = KO (3 − 12), 3
+  18  ∡KSO = ∡KJS + 90°   angle at the centre: 12, 4
+  19  ∡BTO₁ = ∡BST + 90°  angle at the centre: O₁T = BO₁ (−6 − 10), 6
+  20  ∡RBO₁ = ∡O₁AR       equal sines, equal angles: A, B, R on a line (9 − 7), AO₁ = BO₁ (8 − 10)
+  21  RS² = BS · KS       similar triangles, AA: ∡RSB = ∡KSR (11 + ½·9 + ½·15 + ½·16 + ½·7 + ½·20 −
+                          13 − ½·14 − 18), ∡BRS = ∡RKS (−9 − 17)
+  22  ∡TKS = ∡BTS         similar triangles, SAS: ∡KST = ∡TSB (13 + ½·14 + 18 − 11 − ½·9 − ½·15 −
+                          ½·16 − ½·7 − ½·20), KS · BS = ST² (2·2 − 21)
+   ∴  KT ⟂ O₁T            11 + ½·9 + ½·15 + ½·7 + ½·20 + ½·16 − 13 − ½·14 − 22 − 18 − 19

@@ -1,0 +1,61 @@
+IMO 2019, Problem 6
+
+asked: a b c = triangle a b c; d e f i = incenter2 d e f i a b c; r = on_tline r d e f, on_circle r i d; p = on_line p r a, on_circle p i d; o1 = circle o1 p c e; o2 = circle o2 p b f; q = on_circle q o1 p, on_circle q o2 p; t = on_line t p q, on_line t i d ? perp a t a i
+
+   1  ∡BAI = ∡IAC                   given
+   2  B, C, D on a line             given
+   3  DI ⟂ BC                       given
+   4  A, C, E on a line             given
+   5  EI ⟂ AC                       given
+   6  A, B, F on a line             given
+   7  FI ⟂ AB                       given
+   8  DI = EI                       given
+   9  EI = FI                       given
+  10  DR ⟂ EF                       given
+  11  IR = DI                       given
+  12  A, P, R on a line             given
+  13  IP = DI                       given
+  14  O₁P = CO₁                     given
+  15  CO₁ = EO₁                     given
+  16  O₂P = BO₂                     given
+  17  BO₂ = FO₂                     given
+  18  O₁Q = O₁P                     given
+  19  O₂Q = O₂P                     given
+  20  P, Q, T on a line             given
+  21  D, I, T on a line             given
+  22  ∡IDE = ∡DEI                   equal sides, equal base angles: 8
+  23  ∡IDF = ∡DFI                   equal sides, equal base angles: DI = FI (8 + 9)
+  24  ∡IEF = ∡EFI                   equal sides, equal base angles: 9
+  25  ∡IDR = ∡DRI                   equal sides, equal base angles: 11
+  26  ∡IER = ∡ERI                   equal sides, equal base angles: EI = IR (−8 − 11)
+  27  ∡IFR = ∡FRI                   equal sides, equal base angles: FI = IR (−8 − 9 − 11)
+  28  ∡IDP = ∡DPI                   equal sides, equal base angles: 13
+  29  ∡IEP = ∡EPI                   equal sides, equal base angles: EI = IP (−8 − 13)
+  30  ∡IFP = ∡FPI                   equal sides, equal base angles: FI = IP (−8 − 9 − 13)
+  31  ∡PEI = ∡PRE + 90°             angle at the centre: EI = IP (−8 − 13), EI = IR (−8 − 11)
+  32  ∡PEO₁ = ∡PCE + 90°            angle at the centre: EO₁ = O₁P (−14 − 15), 15
+  33  ∡PFO₂ = ∡PBF + 90°            angle at the centre: FO₂ = O₂P (−16 − 17), 17
+  34  IO₁ ⟂ EP                      perpendicular bisector: EI = IP (−8 − 13), EO₁ = O₁P (−14 − 15)
+  35  IO₂ ⟂ FP                      perpendicular bisector: FI = IP (−8 − 9 − 13), FO₂ = O₂P (−16 −
+                                    17)
+  36  O₁O₂ ⟂ PQ                     perpendicular bisector: 18, 19
+  37  FR · AP = AF · FP             similar triangles, AA: ∡RFA = ∡APF (6 + ½·26 + ½·29 + 31 − 12 −
+                                    7 − ½·27 − ½·30)
+  38  BF · FI = FP · IO₂            similar triangles, AA: ∡BFP = ∡FIO₂ (7 − 35), ∡PBF = ∡IO₂F (35 −
+                                    33)
+  39  CP · IO₁ = CE · EO₁           similar triangles, AA: ∡PCE = ∡IO₁E (34 − 32), ∡EPC = ∡O₁EI (4 +
+                                    32 − 5)
+  40  DF · EI = BF · ER             similar triangles, AA: ∡DFB = ∡IER (½·25 − 7 − 10 − ½·24 − ½·26
+                                    − ½·23), ∡BDF = ∡ERI (3 + ½·26 + ½·23 + ½·25 − 2 − 10 − ½·24)
+  41  FR · CE = FI · DE             similar triangles, AA: ∡FIR = ∡DCE (5 + 2·10 + 24 − 4 − 3 − 25),
+                                    ∡RFI = ∡CED (4 + ½·25 − 5 − 10 − ½·22 − ½·24 − ½·27)
+  42  EI · AE · CP = EO₁ · ER · AP  law of sines around a cycle: ∡O₁IE = ∡ARE (31 − 12 − 34), ∡PCA =
+                                    ∡IO₁E (34 − 4 − 32)
+  43  ∡FDA = ∡QPE                   equal angles cut in the same ratio of sines: ∡FDE = ∡FPE (½·22 +
+                                    ½·30 − ½·29 − ½·23), ∡AFD = ∡FED (7 + ½·24 + ½·23 − 6 − ½·22),
+                                    ∡DFE = ∡DEA (5 + ½·22 + ½·24 − ½·23), ∡EPQ = ∡IO₁O₂ (34 − 36),
+                                    ∡QPF = ∡O₁O₂I (36 − 35), AF · DF · IO₁ = DE · AE · IO₂ (38 + 39
+                                    + 40 + 41 − 37 − 42)
+  44  ∡PDA = ∡PTA                   inscribed angles: ∡DAP = ∡DTP (10 + ½·24 + ½·26 + 31 − 12 − 20 −
+                                    ½·23 − ½·25 − 43)
+   ∴  AT ⟂ AI                       20 + ½·5 + ½·7 + ½·29 + ½·23 + 43 − ½·1 − ½·28 − 44

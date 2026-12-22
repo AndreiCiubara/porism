@@ -1,0 +1,39 @@
+IMO 2012, Problem 1
+
+asked: a b c = triangle a b c; m l k j = excenter2 m l k j a b c; f = on_line f m l, on_line f b j; g = on_line g m k, on_line g c j; s = on_line s f a, on_line s b c; t = on_line t g a, on_line t c b ? cong m s m t
+
+   1  ∡BAJ = ∡JAC        given
+   2  ∡ACJ = ∡JCB        given
+   3  ∡CBJ = ∡JBA        given
+   4  B, C, M on a line  given
+   5  JM ⟂ BC            given
+   6  A, C, L on a line  given
+   7  JL ⟂ AC            given
+   8  A, B, K on a line  given
+   9  JK ⟂ AB            given
+  10  JM = JL            given
+  11  JL = JK            given
+  12  F, L, M on a line  given
+  13  B, F, J on a line  given
+  14  G, K, M on a line  given
+  15  C, G, J on a line  given
+  16  A, F, S on a line  given
+  17  B, C, S on a line  given
+  18  A, G, T on a line  given
+  19  B, C, T on a line  given
+  20  B, M, S on a line  parallels through one point: 4 − 17
+  21  B, M, T on a line  parallels through one point: 4
+  22  ∡JML = ∡MLJ        equal sides, equal base angles: 10
+  23  ∡JMK = ∡MKJ        equal sides, equal base angles: JM = JK (10 + 11)
+  24  ∡JLK = ∡LKJ        equal sides, equal base angles: 11
+  25  ∡MFJ = ∡JFK        similar triangles, SAS: ∡FJM = ∡KJF (5 + 9 − 3), JK = JM (−10 − 11)
+  26  ∡LGJ = ∡JGM        similar triangles, SAS: ∡GJL = ∡MJG (5 + 7 − 2), 10
+  27  ∡KLA = ∡KFA        inscribed angles: ∡LAK = ∡LFK (8 + 12 + 7 + 25 + 5 + 22 − 3)
+  28  ∡JLA = ∡JGA        inscribed angles: ∡LAJ = ∡LGJ (½·1 + ½·2 − 14 − ½·5 − ½·9 − ½·23 − 26)
+  29  ∡JLF = ∡JGF        inscribed angles: ∡LFJ = ∡LGJ (½·3 + ½·2 − 14 − 5 − ½·7 − ½·9 − ½·23 − 26 −
+                         ½·22)
+  30  MS = FG            similar triangles, AA: FG ∥ MS (½·5 + ½·2 + ½·22 − 20 − 29 − 4 − ½·7), GM ∥
+                         FS (12 + 14 + 5 + 7 + 9 + ½·23 + 25 + 27 + ½·22 + ½·24 − 16 − 3)
+  31  FG = MT            similar triangles, AA: MT ∥ FG (21 + 29 + 4 + ½·7 − ½·5 − ½·2 − ½·22), GT ∥
+                         FM (18 + ½·2 − 12 − 3/2·7 − 28 − ½·5 − ½·22)
+   ∴  MS = MT            30 + 31

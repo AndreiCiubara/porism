@@ -1,0 +1,97 @@
+IMO 2011, Problem 6
+
+asked: a b c = triangle a b c; o = circle o a b c; p = on_circle p o a; q = on_tline q p o p; pa = reflect pa p b c; pb = reflect pb p c a; pc = reflect pc p a b; qa = reflect qa q b c; qb = reflect qb q c a; qc = reflect qc q a b; a1 = on_line a1 pb qb, on_line a1 pc qc; b1 = on_line b1 pa qa, on_line b1 pc qc; c1 = on_line c1 pa qa, on_line c1 pb qb; o1 = circle o1 a1 b1 c1; x = on_circle x o a, on_circle x o1 a1 ? coll x o o1
+added: x1 = on_circum x1 pb a1 pc, on_circum x1 b pa b1
+
+   1  AO = BO                  given
+   2  BO = CO                  given
+   3  OP = AO                  given
+   4  PQ ⟂ OP                  given
+   5  BP = BPa                 given
+   6  CP = CPa                 given
+   7  CP = CPb                 given
+   8  AP = APb                 given
+   9  AP = APc                 given
+  10  BP = BPc                 given
+  11  BQ = BQa                 given
+  12  CQ = CQa                 given
+  13  CQ = CQb                 given
+  14  AQ = AQb                 given
+  15  AQ = AQc                 given
+  16  BQ = BQc                 given
+  17  A₁, Pb, Qb on a line     given
+  18  A₁, Pc, Qc on a line     given
+  19  B₁, Pa, Qa on a line     given
+  20  B₁, Pc, Qc on a line     given
+  21  C₁, Pa, Qa on a line     given
+  22  C₁, Pb, Qb on a line     given
+  23  A₁O₁ = B₁O₁              given
+  24  B₁O₁ = C₁O₁              given
+  25  OX = AO                  given
+  26  O₁X = A₁O₁               given
+  27  ∡A₁PcPb = ∡A₁X₁Pb        given
+  28  ∡PcPbA₁ = ∡PcX₁A₁        given
+  29  ∡PaB₁B = ∡PaX₁B          given
+  30  ∡B₁BPa = ∡B₁X₁Pa         given
+  31  A₁, B₁, Pc on a line     parallels through one point: 18 − 20
+  32  A₁, C₁, Pb on a line     parallels through one point: 17 − 22
+  33  B₁, C₁, Pa on a line     parallels through one point: 19 − 21
+  34  ∡OAC = ∡ACO              equal sides, equal base angles: AO = CO (1 + 2)
+  35  ∡OBC = ∡BCO              equal sides, equal base angles: 2
+  36  ∡OAP = ∡APO              equal sides, equal base angles: 3
+  37  ∡OBP = ∡BPO              equal sides, equal base angles: BO = OP (−1 − 3)
+  38  ∡OCP = ∡CPO              equal sides, equal base angles: CO = OP (−1 − 2 − 3)
+  39  ∡BPPa = ∡PPaB            equal sides, equal base angles: 5
+  40  ∡APPb = ∡PPbA            equal sides, equal base angles: 8
+  41  ∡CPPb = ∡PPbC            equal sides, equal base angles: 7
+  42  ∡APPc = ∡PPcA            equal sides, equal base angles: 9
+  43  ∡BPPc = ∡PPcB            equal sides, equal base angles: 10
+  44  ∡BPaPc = ∡PaPcB          equal sides, equal base angles: BPa = BPc (10 − 5)
+  45  ∡APbPc = ∡PbPcA          equal sides, equal base angles: APb = APc (9 − 8)
+  46  ∡BQQa = ∡QQaB            equal sides, equal base angles: 11
+  47  ∡OAX = ∡AXO              equal sides, equal base angles: 25
+  48  ∡O₁A₁X = ∡A₁XO₁          equal sides, equal base angles: 26
+  49  ∡CBO = ∡CAB + 90°        angle at the centre: 2, 1
+  50  ∡C₁A₁O₁ = ∡C₁B₁A₁ + 90°  angle at the centre: A₁O₁ = C₁O₁ (23 + 24), 23
+  51  ∡C₁B₁O₁ = ∡C₁A₁B₁ + 90°  angle at the centre: 24, 23
+  52  ∡B₁C₁O₁ = ∡B₁A₁C₁ + 90°  angle at the centre: 24, C₁O₁ = A₁O₁ (−23 − 24)
+  53  BC ⟂ PPa                 perpendicular bisector: 5, 6
+  54  BC ⟂ QQa                 perpendicular bisector: 11, 12
+  55  ∡BAP = ∡PcAB             similar triangles, SSS: 9, 10
+  56  ∡BPC = ∡CPaB             similar triangles, SSS: 6, BP · CPa = CP · BPa (5 − 6)
+  57  ∡BAQ = ∡QcAB             similar triangles, SSS: 15, 16
+  58  ∡QAC = ∡CAQb             similar triangles, SSS: 13, 14
+  59  ∡PAC = ∡CAPb             similar triangles, SSS: 7, 8
+  60  ∡PQB = ∡BQaPa            similar triangles, SAS: ∡QBP = ∡PaBQa (46 + 2·54 − 39 − 2·53), BQ ·
+                               BPa = BP · BQa (11 − 5)
+  61  ∡QbPbA = ∡APQ            similar triangles, SAS: ∡PbAQb = ∡QAP (59 − 58), APb · AQ = AQb · AP
+                               (14 − 8)
+  62  ∡QcPcA = ∡APQ            similar triangles, SAS: ∡PcAQc = ∡QAP (57 − 55), APc · AQ = AQc · AP
+                               (15 − 9)
+  63  ∡PcPbA = ∡PcX₁A          inscribed angles: ∡PbAPc = ∡PbX₁Pc (17 + 62 − 18 − 27 − 28 − 61)
+  64  ∡PcPaB = ∡PcB₁B          inscribed angles: ∡PaBPc = ∡PaB₁Pc (19 + 42 + 39 + 2·53 + 62 − 20 −
+                               43 − 46 − 2·54 − 60)
+  65  ∡X₁PcB = ∡X₁B₁B          inscribed angles: ∡PcBX₁ = ∡PcB₁X₁ (20 + 43 + 46 + 2·54 + 60 − 19 −
+                               29 − 30 − 42 − 39 − 2·53 − 62)
+  66  ∡PbPaC = ∡PbX₁C          inscribed angles: ∡PaCPb = ∡PaX₁Pb (18 + 27 + 28 + 40 + 43 + 61 + 65
+                               − 17 − 30 − 42 − 41 − 56 − 62)
+  67  ∡PbPaC₁ = ∡PbX₁C₁        inscribed angles: ∡PaC₁Pb = ∡PaX₁Pb (18 + 22 + 27 + 28 + 43 + 46 +
+                               2·54 + 60 + 65 − 17 − 21 − 30 − 42 − 39 − 2·53 − 62)
+  68  B₁O₁ = O₁X₁              angle at the centre, converse: 23, ∡X₁B₁O₁ = ∡X₁A₁B₁ + 90° (19 + 33 +
+                               ½·35 + 3/2·42 + ½·44 + ½·36 + ½·39 + 53 + ½·59 + 51 + 62 + 64 − 20 −
+                               28 − 32 − ½·34 − 3/2·43 − ½·37 − ½·45 − 46 − 2·54 − 60 − 65)
+  69  BO = OX₁                 angle at the centre, converse: 1, ∡X₁BO = ∡X₁AB + 90° (19 + 29 + 30 +
+                               3/2·42 + ½·44 + 3/2·39 + 3·53 + 49 + 62 + 64 − 20 − 3/2·43 − ½·45 −
+                               46 − 2·54 − ½·59 − 60 − 65 − 63)
+  70  ∡O₁C₁X₁ = ∡C₁X₁O₁        equal sides, equal base angles: C₁O₁ = O₁X₁ (68 − 24)
+  71  ∡OCX₁ = ∡CX₁O            equal sides, equal base angles: CO = OX₁ (69 − 2)
+  72  A, X, X₁ on a line       two curves cross once here: OX = OX₁ (1 + 25 + 69), O₁X = O₁X₁ (23 +
+                               26 + 68), O, O₁, X₁ on a line (17 + 19 + 4 + 32 + 33 + 2·35 + 46 +
+                               2·54 + 2·56 + 2·49 + 52 + 60 + 62 + 2·67 + 70 − 18 − 2·21 − 31 − 38 −
+                               2·39 − 4·53 − 55 − 59 − 61 − 2·66 − 71)
+  73  A₁, X, X₁ on a line      two curves cross once here: OX = OX₁ (1 + 25 + 69), O₁X = O₁X₁ (23 +
+                               26 + 68), O, O₁, X₁ on a line (17 + 19 + 4 + 32 + 33 + 2·35 + 46 +
+                               2·54 + 2·56 + 2·49 + 52 + 60 + 62 + 2·67 + 70 − 18 − 2·21 − 31 − 38 −
+                               2·39 − 4·53 − 55 − 59 − 61 − 2·66 − 71)
+   ∴  O, O₁, X on a line       18 + 4 + 2·28 + 31 + 32 + 2·34 + 48 + 46 + 2·54 + 55 + 50 + 60 + 61 +
+                               2·72 − 17 − 19 − 33 − 2·35 − 36 − 47 − 59 − 2·49 − 62 − 2·63 − 2·73

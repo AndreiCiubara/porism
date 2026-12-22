@@ -1,0 +1,66 @@
+IMO 2019, Problem 2
+
+asked: a b c = triangle; a1 = on_line b c; b1 = on_line a c; p = on_line a a1; q = on_line b b1, on_pline p a b; p1 = on_line p b1, eqangle3 p c a b c; q1 = on_line q a1, eqangle3 c q b c a ? cyclic p q p1 q1
+added: x1 = on_line x1 p b1, on_line x1 b a1
+added: x2 = on_line x2 a1 q, on_line x2 b1 c
+
+   1  A₁, B, C on a line                            given
+   2  A, B₁, C on a line                            given
+   3  A, A₁, P on a line                            given
+   4  B, B₁, Q on a line                            given
+   5  PQ ∥ AB                                       given
+   6  B₁, P, P₁ on a line                           given
+   7  ∡PP₁C = ∡BAC                                  given
+   8  A₁, Q, Q₁ on a line                           given
+   9  ∡CQ₁Q = ∡CBA                                  given
+  10  B₁, P, X₁ on a line                           given
+  11  A₁, B, X₁ on a line                           given
+  12  A₁, Q, X₂ on a line                           given
+  13  B₁, C, X₂ on a line                           given
+  14  B, C, X₁ on a line                            parallels through one point: −1 − 11
+  15  P, P₁, X₁ on a line                           parallels through one point: 6 − 10
+  16  A, B₁, X₂ on a line                           parallels through one point: 2 − 13
+  17  B₁Q · AB₁ · B₁C = B₁P · BB₁ · B₁P₁            law of sines around a cycle: 5, ∡BAB₁ = ∡B₁P₁C
+                                                    (2 − 6 − 7), ∡B₁CP₁ = ∡QPB₁ (5 + 6 + 7)
+  18  A₁P · A₁B · A₁C = A₁Q · AA₁ · A₁Q₁            law of sines around a cycle: 5, ∡A₁BA = ∡CQ₁A₁
+                                                    (8 − 1 − 9), ∡A₁CQ₁ = ∡PQA₁ (5 + 8 − 9)
+  19  CX₂ · AB · A₁C = A₁X₂ · AC · CQ₁              law of sines around a cycle: ∡CBA = ∡CQ₁A₁ (8 −
+                                                    9), 12
+  20  B₁P · CP₁ · BC · AA₁ = AP · B₁C · AB · A₁C    law of sines around a cycle: 2, ∡CP₁B₁ = ∡CAB
+                                                    (−6 − 7), ∡CAA₁ = ∡B₁AP (2 − 3)
+  21  A₁Q · CQ₁ · AC · BB₁ = BQ · A₁C · AB · B₁C    law of sines around a cycle: 1, ∡CQ₁A₁ = ∡CBA (9
+                                                    − 8), ∡CBB₁ = ∡A₁BQ (1 − 4)
+  22  B₁Q · BC · A₁X₂ = QX₂ · BB₁ · A₁C             law of sines around a cycle: 13, ∡CX₂A₁ = ∡B₁X₂Q
+                                                    (12 + 13)
+  23  AP · A₁B · AC · BB₁ = AB₁ · AA₁ · BC · BQ     law of sines around a cycle: ∡QPA = ∡BAA₁ (3 −
+                                                    5), 1, 2, 4, 5
+  24  BX₁ · B₁C · AB · B₁P = B₁X₁ · BC · AB₁ · PQ   law of sines around a cycle: B, C, X₁ on a line
+                                                    (1 + 11), 2, 5
+  25  A₁X₁ · AB · AC · B₁C · AP = PX₁ · AA₁ · BC · CP₁ · AB₁  law of sines around a cycle: 1, ∡BAC =
+                                                              ∡B₁P₁C (−6 − 7), 2, ∡APB₁ = ∡A₁PX₁ (−3 −
+                                                              10)
+  26  A₁Q · B₁X₂ · BC = B₁C · QX₂ · A₁B             law of sines around a cycle: 13, 1
+  27  BX₁ · A₁P · AB · AC · B₁P = PX₁ · AB₁ · AA₁ · BC · PQ  law of sines around a cycle: 11, 1, 2,
+                                                             ∡B₁BA = ∡BQP (4 − 5), 4, 10
+  28  AB₁ · PQ · CX₁ = B₁P · CP₁ · BX₁              law of sines around a cycle: 4, ∡BQP = ∡B₁BA (5
+                                                    − 4), ∡BAB₁ = ∡X₁P₁C (2 + 15 − 7), ∡CX₁P₁ =
+                                                    ∡BX₁P (1 + 6 + 11 + 15 − 10 − 14), 10
+  29  A₁X₂ · PQ · A₁B · AC = A₁C · A₁Q · AB · AX₂   law of sines around a cycle: 12, 5, 1, ∡CAA₁ =
+                                                    ∡X₂AP (2 + 16 − 3), 3
+  30  AX₂ · BC = AC · BX₁                           ratios on a line: A, C, X₂ on a line (2 + 16),
+                                                    B, C, X₁ on a line (1 + 11), AX₂ · CX₁ = CX₂ ·
+                                                    BX₁ (20 + 23 + 28 − 21 − 19 − 29)
+  31  ∡P₁X₂B₁ = ∡B₁X₁C                              similar triangles, SAS: 13, B₁X₂ · B₁C = B₁P₁ ·
+                                                    B₁X₁ (17 + 26 + 24 + 30 + 29 − 22)
+  32  P₁X₂ · B₁X₁ = B₁X₂ · CX₁                      similar triangles, SAS: 13, B₁X₂ · B₁C = B₁P₁ ·
+                                                    B₁X₁ (17 + 26 + 24 + 30 + 29 − 22)
+  33  ∡Q₁X₁A₁ = ∡A₁X₂C                              similar triangles, SAS: ∡X₁A₁Q₁ = ∡CA₁X₂ (−1 −
+                                                    12), A₁X₁ · A₁C = A₁Q₁ · A₁X₂ (18 + 20 + 25 − 30
+                                                    − 27 − 29)
+  34  Q₁X₁ · A₁X₂ = A₁X₁ · CX₂                      similar triangles, SAS: ∡X₁A₁Q₁ = ∡CA₁X₂ (−1 −
+                                                    12), A₁X₁ · A₁C = A₁Q₁ · A₁X₂ (18 + 20 + 25 − 30
+                                                    − 27 − 29)
+  35  ∡P₁QX₂ = ∡X₁PQ₁                               similar triangles, SAS: ∡QX₂P₁ = ∡Q₁X₁P (1 + 12
+                                                    + 13 − 10 − 14 − 31 − 33), QX₂ · Q₁X₁ = P₁X₂ ·
+                                                    PX₁ (19 + 21 + 25 + 34 − 26 − 23 − 32 − 24 − 28)
+   ∴  ∡QP₁P = ∡QQ₁P                                 6 + 8 + 35 − 10

@@ -28,6 +28,12 @@ static double unif(uint64_t *rng, double lo, double hi) {
   return lo + (hi - lo) * ((double)(mix64(rng) >> 11) * 0x1p-53);
 }
 static double sign(uint64_t *rng) { return (mix64(rng) & 1) ? 1.0 : -1.0; }
+/* One draw per statement: C leaves the order of arguments open, and every compiler has to draw the
+ * same diagram. */
+static vec in_square(uint64_t *rng) {
+  const double y = unif(rng, -1, 1), x = unif(rng, -1, 1);
+  return (vec){x, y};
+}
 
 typedef enum { LINE, RAY, CIRCLE, POINTS } kind;
 
@@ -116,7 +122,7 @@ static int draw(const call *q, vec *P, int nold, double scale, uint64_t *rng, lo
   switch (definitions[q->def].sketch) {
     case SK_FREE:
       for (int i = 0; i < q->narg; i++) {
-        do u = V(unif(rng, -1, 1), unif(rng, -1, 1)); while (dot(u, u) > 1);
+        do u = in_square(rng); while (dot(u, u) > 1);
         PUT(i, nold ? mul(u, scale) : u);
       }
       if (q->narg == 3) {
@@ -138,8 +144,10 @@ static int draw(const call *q, vec *P, int nold, double scale, uint64_t *rng, lo
       break;
     }
     case SK_PENTAGON:
-      for (int i = 0; i < 5; i++)
-        PUT(i, mul(polar(2 * PI * (i + unif(rng, -0.2, 0.2)) / 5), unif(rng, 0.8, 1.2)));
+      for (int i = 0; i < 5; i++) {
+        const double far = unif(rng, 0.8, 1.2), shift = unif(rng, -0.2, 0.2);
+        PUT(i, mul(polar(2 * PI * (i + shift) / 5), far));
+      }
       fresh = 1;
       break;
     case SK_ISO: PUT(0, V(0, h)), PUT(1, V(-w / 2, 0)), PUT(2, V(w / 2, 0)); fresh = 1; break;
@@ -326,7 +334,7 @@ static int draw(const call *q, vec *P, int nold, double scale, uint64_t *rng, lo
   if (fresh) {
     vec r = polar(unif(rng, 0, 2 * PI));
     const double flip = sign(rng);
-    vec at = nold ? mul(V(unif(rng, -1, 1), unif(rng, -1, 1)), scale) : V(0, 0);
+    vec at = nold ? mul(in_square(rng), scale) : V(0, 0);
     for (int i = 0; i < q->narg; i++) {
       vec p = V(A(i).x, flip * A(i).y);
       PUT(i, add(at, mul(V(p.x * r.x - p.y * r.y, p.x * r.y + p.y * r.x), nold ? scale : 1)));

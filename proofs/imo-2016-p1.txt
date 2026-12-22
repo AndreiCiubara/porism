@@ -1,0 +1,39 @@
+IMO 2016, Problem 1
+
+asked: a b z = triangle a b z; f = angle_bisector f b a z, on_bline f a b; c = on_tline c b f b, on_line c a f; d = on_line d a z, on_bline d a c; e = angle_mirror e c a d, on_bline e a d; m = midpoint m c f; x = parallelogram e a m x; y = on_line y f x, on_line y e m ? coll y b d
+
+   1  ∡BAF = ∡FAZ        given
+   2  AF = BF            given
+   3  BC ⟂ BF            given
+   4  A, C, F on a line  given
+   5  A, D, Z on a line  given
+   6  AD = CD            given
+   7  ∡CAD = ∡DAE        given
+   8  AE = DE            given
+   9  C, F, M on a line  given
+  10  CM = FM            given
+  11  AE ∥ MX            given
+  12  EX ∥ AM            given
+  13  F, X, Y on a line  given
+  14  E, M, Y on a line  given
+  15  A, F, M on a line  parallels through one point: 
+  16  ∡FAB = ∡ABF        equal sides, equal base angles: 2
+  17  ∡EAD = ∡ADE        equal sides, equal base angles: 8
+  18  CM = BM            angle at the centre, converse: 10, ∡FCM = ∡FBC + 90° (9 − 3)
+  19  D, E, X on a line  parallels through one point: 12 + 15 + 17 − 4 − 7
+  20  ∡MBC = ∡BCM        equal sides, equal base angles: 18
+  21  AD = BD            angle at the centre, converse: 6, ∡CAD = ∡CBA + 90° (5 + 3 − 4 − 1 − 16)
+  22  AD · AF = AE · AB  similar triangles, AA: ∡DAE = ∡BAF (5 − 4 − 1 − 7), ∡EDA = ∡FBA (5 + 17 − 4
+                         − 1 − 7 − 16)
+  23  ∡DAB = ∡ABD        equal sides, equal base angles: 21
+  24  DM ⟂ BC            perpendicular bisector: BD = CD (6 − 21), 18
+  25  ∡BDA = ∡FEA        similar triangles, SAS: ∡DAB = ∡EAF (5 − 4 − 1 − 7), 22
+  26  ∡DAE = ∡DME        inscribed angles: ∡AED = ∡AMD (2·4 + 2·1 + 2·7 + 15 + 16 − 2·5 − 3 − 17 −
+                         24)
+  27  ∡MEF = ∡MXF        inscribed angles: ∡EFM = ∡EXM (2·4 + 11 + 12 + 2·1 + 2·7 + 15 + 23 − 2·5 −
+                         25)
+  28  ∡XMD = ∡XYD        inscribed angles: ∡MDX = ∡MYX (11 + 12 + 3 + 15 + 19 + 23 + 24 + 27 − 16 −
+                         25 − 2·26)
+  29  ∡MFB = ∡MYB        inscribed angles: ∡FBM = ∡FYM (13 + 16 + 25 + 2·26 − 9 − 11 − 20 − 23 −
+                         2·24 − 27)
+   ∴  B, D, Y on a line  2·5 + 3 + 23 + 24 + 27 + 28 − 4 − 2·1 − 7 − 2·16 − 25 − 2·26 − 29

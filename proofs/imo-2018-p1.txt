@@ -1,0 +1,26 @@
+IMO 2018, Problem 1
+
+asked: a b c = triangle a b c; o = circle o a b c; d = on_line d a b; e = on_line e a c, on_circle e a d; f = on_bline f b d, on_circle f o a; g = on_bline g e c, on_circle g o a ? para d e f g
+
+   1  AO = BO            given
+   2  BO = CO            given
+   3  A, B, D on a line  given
+   4  A, C, E on a line  given
+   5  AE = AD            given
+   6  BF = DF            given
+   7  FO = AO            given
+   8  EG = CG            given
+   9  GO = AO            given
+  10  ∡OAC = ∡ACO        equal sides, equal base angles: AO = CO (1 + 2)
+  11  ∡FBD = ∡BDF        equal sides, equal base angles: 6
+  12  ∡GCE = ∡CEG        equal sides, equal base angles: 8
+  13  ∡ADE = ∡DEA        equal sides, equal base angles: 5
+  14  ∡OAF = ∡AFO        equal sides, equal base angles: 7
+  15  ∡OCG = ∡CGO        equal sides, equal base angles: CO = GO (−1 − 2 − 9)
+  16  ∡OFG = ∡FGO        equal sides, equal base angles: FO = GO (7 − 9)
+  17  ∡FAO = ∡FBA + 90°  angle at the centre: 7, 1
+  18  ∡GAO = ∡GFA + 90°  angle at the centre: 9, 7
+  19  ∡AGE = ∡DFA        equal sines, equal angles: ∡GEA = ∡AFG (4 + 12 + ½·15 + ½·14 − ½·10 −
+                         ½·16), ∡AGF = ∡FDA (18 − 3 − 11 − 17), 5
+   ∴  DE ∥ FG            ½·3 + ½·4 + ½·12 + ¼·15 + ½·11 + ½·13 + ¼·14 + ½·19 + ½·17 − ¼·10 − ¼·16 −
+                         ½·18

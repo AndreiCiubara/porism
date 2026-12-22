@@ -100,7 +100,7 @@ def test_audit():
 def test_olympiad_problems(tmp_path):
     """All thirty problems of IMO-AG-30, every proof verified against the original statement."""
     out = tmp_path / "run.jsonl"
-    options = {"attempts": 1000, "seed": 1}
+    options = {"attempts": 20_000, "seed": 1}
     rows = list(bench.run(DATA / "imo_ag_30.txt", options, out=out))
     solved = [row for row in rows if row["status"] == "proved"]
     assert len(solved) == 30
@@ -108,7 +108,7 @@ def test_olympiad_problems(tmp_path):
     assert sum(not row["auxiliary"] for row in solved) == 22
     again = list(bench.run(DATA / "imo_ag_30.txt", options, out=out))  # read back, not computed
     assert sorted(r["name"] for r in again) == sorted(r["name"] for r in rows)
-    assert bench.summary(rows).startswith("29/30 proved, 29 proofs verified; 22 need no")
+    assert bench.summary(rows).startswith("30/30 proved, 30 proofs verified; 22 need no")
 
 
 def test_prose():
@@ -139,7 +139,7 @@ def test_a_right_angle_is_cited():
 
 def test_a_proof_from_many_attempts_is_written_as_one():
     """Two attempts name the foot of an altitude differently, and the proof needs both."""
-    text = dict(porism.read_problems("data/imo_ag_30.txt"))["translated_imo_2008_p1b"]
+    text = dict(porism.read_problems(DATA / "imo_ag_30.txt"))["translated_imo_2008_p1b"]
     for seed in (1, 2, 3):
         result = porism.solve(text, seed=seed, squares=False, attempts=3000)
         assert result.proved

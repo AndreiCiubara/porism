@@ -1,0 +1,64 @@
+IMO 2015, Problem 3
+
+asked: a b c = triangle a b c; h = orthocenter h a b c; f = on_line f h a, on_line f b c; m = midpoint m b c; o = circle o a b c; q = on_dia q a h, on_circle q o a; k = on_dia k h q, on_circle k o a; o1 = circle o1 k q h; o2 = circle o2 f k m ? coll o1 o2 k
+
+   1  AH ⟂ BC                      given
+   2  BH ⟂ AC                      given
+   3  CH ⟂ AB                      given
+   4  A, F, H on a line            given
+   5  B, C, F on a line            given
+   6  B, C, M on a line            given
+   7  BM = CM                      given
+   8  AO = BO                      given
+   9  BO = CO                      given
+  10  AQ ⟂ HQ                      given
+  11  OQ = AO                      given
+  12  HK ⟂ KQ                      given
+  13  KO = AO                      given
+  14  KO₁ = O₁Q                    given
+  15  O₁Q = HO₁                    given
+  16  FO₂ = KO₂                    given
+  17  KO₂ = MO₂                    given
+  18  B, F, M on a line            parallels through one point: 6 − 5
+  19  ∡OAB = ∡ABO                  equal sides, equal base angles: 8
+  20  ∡OAC = ∡ACO                  equal sides, equal base angles: AO = CO (8 + 9)
+  21  ∡OBC = ∡BCO                  equal sides, equal base angles: 9
+  22  ∡OAQ = ∡AQO                  equal sides, equal base angles: 11
+  23  ∡OBQ = ∡BQO                  equal sides, equal base angles: BO = OQ (−8 − 11)
+  24  ∡OCQ = ∡CQO                  equal sides, equal base angles: CO = OQ (−8 − 9 − 11)
+  25  ∡KHO₁ = ∡KQH + 90°           angle at the centre: HO₁ = KO₁ (−14 − 15), 15
+  26  ∡KQO₁ = ∡KHQ + 90°           angle at the centre: 14, 15
+  27  ∡MKO₂ = ∡MFK + 90°           angle at the centre: 17, 16
+  28  MO ⟂ BC                      perpendicular bisector: 7, 9
+  29  ∡OKO₁ = ∡O₁QO                similar triangles, SSS: KO · O₁Q = KO₁ · OQ (13 − 11 − 14), OQ =
+                                   KO (11 − 13)
+  30  CH · BF · AC = BH · AB · CF  law of sines around a cycle: ∡HCB = ∡BAF (−1 − 3), 5, ∡CAF = ∡HBC
+                                   (1 + 2)
+  31  HO₁ · BC = HQ · BM           ratios on a line: H, O₁, Q on a line (12 + 25), 6, HO₁ · CM = O₁Q
+                                   · BM (−7 − 15)
+  32  AH · AF · BO = AC · AB · MO  law of sines around a cycle: ∡AHC = ∡FBA (5 + 3 − 1), ∡AFB = ∡OMB
+                                   (5 + 28 − 6 − 1), ∡MBO = ∡ACH (½·20 − 6 − 3 − ½·19 − ½·21)
+  33  BC · AF · BO = AC · AB · BM  law of sines around a cycle: 5, ∡AFB = ∡OMB (5 + 28 − 6 − 1),
+                                   ∡BOM = ∡BAC (½·19 + ½·21 + 28 − ½·20)
+  34  BQ · CH = BH · CQ            law of sines around a cycle: ∡AQB = ∡BHA (2 + ½·20 + ½·23 − 1 −
+                                   ½·21 − ½·22), ∡BAH = ∡HQC (1 + ½·21 + ½·22 − 10 − ½·19 − ½·24),
+                                   ∡QHC = ∡QAB (3 + 10)
+  35  ∡BAM = ∡FQC                  equal angles cut in the same ratio of sines: ∡BAC = ∡BQC (½·20 +
+                                   ½·23 − ½·19 − ½·24), 6, 5, BM · AC · CQ · BF = AB · CM · CF · BQ
+                                   (7 + 30 − 34)
+  36  ∡CAQ = ∡BHM                  equal angles cut in the same ratio of sines: ∡CAB = ∡BHC (2 − 3),
+                                   ∡CAQ = ∡CBQ (½·21 + ½·22 − ½·20 − ½·23), ∡QAB = ∡QCB (½·19 + ½·24
+                                   − ½·21 − ½·22), 6, CQ · BH · CM = BQ · BM · CH (−7 − 34)
+  37  FQ · AH = HQ · AM            similar triangles, AA: ∡FQH = ∡HAM (1 + ½·21 + ½·22 − 10 − ½·19 −
+                                   ½·24 − 35), ∡HFQ = ∡AMH (½·19 + ½·24 + 35 + 36 − 4 − 1 − 2 − ½·21
+                                   − ½·22)
+  38  ∡AOM = ∡QO₁F                 similar triangles, SAS: ∡OMA = ∡FQO₁ (10 + 12 + ½·19 + ½·24 + 35
+                                   − ½·21 − ½·22 − 28 − 26), MO · FQ = AM · O₁Q (33 + 37 − 15 − 31 −
+                                   32)
+  39  AO · O₁Q = MO · FO₁          similar triangles, SAS: ∡OMA = ∡FQO₁ (10 + 12 + ½·19 + ½·24 + 35
+                                   − ½·21 − ½·22 − 28 − 26), MO · FQ = AM · O₁Q (33 + 37 − 15 − 31 −
+                                   32)
+  40  ∡FKO₁ = ∡OMK                 similar triangles, SAS: ∡KO₁F = ∡KOM (22 + 2·26 − 2·10 − 2·12 −
+                                   29 − 38), KO₁ · KO = FO₁ · MO (13 + 14 + 39)
+  41  K, O₁, O₂ on a line          parallels through one point: 6 + 18 + 40 − 28 − 27
+   ∴  K, O₁, O₂ on a line          41

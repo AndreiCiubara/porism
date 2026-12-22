@@ -1,0 +1,47 @@
+IMO 2000, Problem 1
+
+asked: a b = segment a b; g1 = on_tline g1 a a b; g2 = on_tline g2 b b a; m = on_circle m g1 a, on_circle m g2 b; n = on_circle n g1 a, on_circle n g2 b; c = on_pline c m a b, on_circle c g1 a; d = on_pline d m a b, on_circle d g2 b; e = on_line e a c, on_line e b d; p = on_line p a n, on_line p c d; q = on_line q b n, on_line q c d ? cong e p e q
+
+   1  AG₁ ⟂ AB                               given
+   2  BG₂ ⟂ AB                               given
+   3  G₁M = AG₁                              given
+   4  G₂M = BG₂                              given
+   5  G₁N = AG₁                              given
+   6  G₂N = BG₂                              given
+   7  CM ∥ AB                                given
+   8  CG₁ = AG₁                              given
+   9  DM ∥ AB                                given
+  10  DG₂ = BG₂                              given
+  11  A, C, E on a line                      given
+  12  B, D, E on a line                      given
+  13  A, N, P on a line                      given
+  14  C, D, P on a line                      given
+  15  B, N, Q on a line                      given
+  16  C, D, Q on a line                      given
+  17  C, D, M on a line                      parallels through one point: 7 − 9
+  18  ∡NAG₁ = ∡NMA + 90°                     angle at the centre: 5, 3
+  19  ∡CAG₁ = ∡CMA + 90°                     angle at the centre: 8, 3
+  20  ∡DBG₂ = ∡DMB + 90°                     angle at the centre: 10, 4
+  21  ∡DBG₂ = ∡DNB + 90°                     angle at the centre: 10, 6
+  22  BM = BD                                perpendicular bisector: G₂M = DG₂ (4 − 10), BG₂ ⟂ DM (2
+                                             − 9)
+  23  DE · AC = BD · CE                      law of sines around a cycle: C, D, M on a line (7 − 9),
+                                             7, 7, C, D, M on a line (9 − 7)
+  24  NQ · BD · CE · AP = AC · BQ · DE · NP  law of sines around a cycle: ∡NQC = ∡BQD (15 + 16), 14,
+                                             13, C, P, Q on a line (16 − 14)
+  25  AE = AM                                similar triangles, AA: ∡BAM = ∡EAB (7 + 11 + 1 − 19),
+                                             ∡MBA = ∡ABE (20 − 9 − 12 − 2)
+  26  BM = BE                                similar triangles, AA: ∡BAM = ∡EAB (7 + 11 + 1 − 19),
+                                             ∡MBA = ∡ABE (20 − 9 − 12 − 2)
+  27  DQ · BN = BD · DN                      similar triangles, AA: ∡QDB = ∡BND (2 − 7 − 17 − 21),
+                                             ∡BQD = ∡NDB (7 + 17 + 21 − 15 − 2)
+  28  BQ · DN = DQ · BD                      similar triangles, AA: ∡QDB = ∡BND (2 − 7 − 17 − 21),
+                                             ∡BQD = ∡NDB (7 + 17 + 21 − 15 − 2)
+  29  BQ · AN = BN · AP                      ratios on a line: 15, 13, BQ · NP = NQ · AP (−23 − 24)
+  30  AP · AN = AM²                          law of sines around a cycle: ∡APD = ∡NMA (7 + 17 + 18 −
+                                             13 − 1), ∡ANM = ∡DMA (9 + 18 − 1), D, M, P on a line (9
+                                             − 7 − 17)
+  31  EN · BE = BN · EQ                      similar triangles, SAS: 15, BN · BQ = BE² (28 + 27 +
+                                             2·26 − 2·22)
+  32  EP · AN = AE · EN                      similar triangles, SAS: 13, AE² = AP · AN (2·25 − 30)
+   ∴  EP = EQ                                ½·28 + 31 + 32 + ½·27 + 25 + 26 − ½·30 − 22 − ½·29

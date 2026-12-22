@@ -82,6 +82,7 @@ def _prove(args: argparse.Namespace) -> int:
 
 def _check(args: argparse.Namespace) -> int:
     failed = 0
+    asked = dict(read_problems(args.statements)) if args.statements else None
     text = Path(args.file).read_text(encoding="utf-8")
     try:
         data = [json.loads(text)]
@@ -92,7 +93,9 @@ def _check(args: argparse.Namespace) -> int:
         if "steps" not in proof:
             continue
         try:
-            report = check(proof, seed=args.seed)
+            if asked is not None and proof.get("name") not in asked:
+                raise ProofError(f"{args.statements} has no such problem")
+            report = check(proof, asked and asked[proof["name"]], seed=args.seed)
             print(f"ok    {report.name}: {report.deductions} deductions")
         except ProofError as error:
             failed += 1
@@ -150,6 +153,9 @@ def main(argv: list[str] | None = None) -> int:
 
     verify = commands.add_parser("check", help="verify proofs with the independent checker")
     verify.add_argument("file", help="a proof (JSON) or a benchmark run (JSON lines)")
+    verify.add_argument(
+        "--statements", metavar="FILE", help="the problems that the proofs claim to solve"
+    )
     verify.add_argument("--seed", type=int, default=0)
     verify.set_defaults(run=_check)
 

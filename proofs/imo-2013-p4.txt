@@ -1,0 +1,36 @@
+IMO 2013, Problem 4
+
+asked: a b c = triangle a b c; h = orthocenter h a b c; m = on_line m h b, on_line m a c; n = on_line n h c, on_line n a b; w = on_line w b c; o1 = circle o1 b n w; o2 = circle o2 c m w; x = on_line x o1 w, on_circle x o1 w; y = on_line y o2 w, on_circle y o2 w ? coll x h y
+
+   1  AH ⟂ BC                    given
+   2  BH ⟂ AC                    given
+   3  CH ⟂ AB                    given
+   4  B, H, M on a line          given
+   5  A, C, M on a line          given
+   6  C, H, N on a line          given
+   7  A, B, N on a line          given
+   8  B, C, W on a line          given
+   9  BO₁ = NO₁                  given
+  10  NO₁ = O₁W                  given
+  11  CO₂ = MO₂                  given
+  12  MO₂ = O₂W                  given
+  13  O₁, W, X on a line         given
+  14  O₁X = O₁W                  given
+  15  O₂, W, Y on a line         given
+  16  O₂Y = O₂W                  given
+  17  ∡NWO₁ = ∡NBW + 90°         angle at the centre: 10, O₁W = BO₁ (−9 − 10)
+  18  ∡XWO₁ = ∡XNW + 90°         angle at the centre: 14, 10
+  19  AN · AB = AC · AM          similar triangles, AA: ∡ACN = ∡MBA (2 + 3), ∡NAC = ∡BAM (−5 − 7)
+  20  O₂W · WX = WY · O₁W        ratios on a line: O₂W · O₁X = O₂Y · O₁W (14 − 16)
+  21  O₁W² = NO₁²                a rational ratio: 10
+  22  O₂W² = MO₂²                a rational ratio: 12
+  23  AH · NW = AN · WX          similar triangles, AA: ∡HAN = ∡XWN (7 + 8 + 17 − 1), ∡NHA = ∡NXW (1
+                                 + 18 − 6 − 8 − 3 − 17)
+  24  HN · WX = AH · NX          similar triangles, AA: ∡HAN = ∡XWN (7 + 8 + 17 − 1), ∡NHA = ∡NXW (1
+                                 + 18 − 6 − 8 − 3 − 17)
+  25  ∡O₁O₂W = ∡XYW              similar triangles, SAS: 20
+  26  AO₂² − MO₂² = AO₁² − NO₁²  power of a point, converse: 5, 11, 7, 9, 19
+  27  ∡AWN = ∡HXN                similar triangles, SAS: ∡WNA = ∡XNH (7 + 18 − 6 − 3), NW · HN = AN
+                                 · NX (23 + 24)
+  28  AW ⟂ O₁O₂                  Pythagoras, converse: AO₁² − AO₂² = O₁W² − O₂W² (22 − 21 − 26)
+   ∴  H, X, Y on a line          18 + 28 + 27 − 25

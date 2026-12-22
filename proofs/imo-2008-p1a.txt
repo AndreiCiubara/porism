@@ -1,0 +1,32 @@
+IMO 2008, Problem 1a
+
+asked: a b c = triangle a b c; h = orthocenter h a b c; d = midpoint d b c; e = midpoint e a c; f = midpoint f a b; a1 = on_circle a1 d h, on_line a1 b c; a2 = on_circle a2 d h, on_line a2 b c; b1 = on_circle b1 e h, on_line b1 c a; b2 = on_circle b2 e h, on_line b2 c a; c1 = on_circle c1 f h, on_line c1 a b; c2 = on_circle c2 f h, on_line c2 a b ? cyclic c1 c2 b1 b2
+
+   1  BH ⟂ AC                      given
+   2  CH ⟂ AB                      given
+   3  A, C, E on a line            given
+   4  AE = CE                      given
+   5  A, B, F on a line            given
+   6  AF = BF                      given
+   7  B₁E = EH                     given
+   8  A, B₁, C on a line           given
+   9  B₂E = EH                     given
+  10  A, B₂, C on a line           given
+  11  C₁F = FH                     given
+  12  A, B, C₁ on a line           given
+  13  C₂F = FH                     given
+  14  A, B, C₂ on a line           given
+  15  B₂E² = EH²                   a rational ratio: 9
+  16  C₁F² = FH²                   a rational ratio: 11
+  17  AB² − BE² = AH² − EH²        Pythagoras, twice: BH ⟂ AE (1 − 3)
+  18  AC² − CF² = AH² − FH²        Pythagoras, twice: CH ⟂ AF (2 − 5)
+  19  4 AE² = AC²                  Stewart's theorem: 3, 4
+  20  4 BE² + AC² = 2 AB² + 2 BC²  Stewart's theorem: 3, 4
+  21  4 AF² = AB²                  Stewart's theorem: 5, 6
+  22  4 CF² + AB² = 2 AC² + 2 BC²  Stewart's theorem: 5, 6
+  23  AB₂ · AB₁ = AC₁ · AC₂        power of a point: B₂E = B₁E (9 − 7), A, C₁, C₂ on a line (12 −
+                                   14), C₁F = C₂F (11 − 13), AE² − B₂E² = AF² − C₁F² (16 + 18 + ¼·19
+                                   + ¼·22 − 15 − 17 − ¼·21 − ¼·20)
+  24  ∡C₂B₂A = ∡AC₁B₁              similar triangles, SAS: ∡B₂AC₂ = ∡B₁AC₁ (14 − 12), 23
+  25  ∡B₁C₂A = ∡AB₂C₁              similar triangles, SAS: ∡C₂AB₁ = ∡C₁AB₂ (12 − 14), 23
+   ∴  ∡C₂B₁C₁ = ∡C₂B₂C₁            12 + 25 − 14 − 24

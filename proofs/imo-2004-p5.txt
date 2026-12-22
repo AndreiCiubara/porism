@@ -1,0 +1,17 @@
+IMO 2004, Problem 5
+
+asked: a b c = triangle a b c; o = circle o a b c; d = on_circle d o a; p = on_aline p b c a b d, on_aline p d c a d b ? cong a p c p
+
+   1  AO = BO      given
+   2  BO = CO      given
+   3  DO = AO      given
+   4  ∡PBC = ∡ABD  given
+   5  ∡PDC = ∡ADB  given
+   6  ∡OAB = ∡ABO  equal sides, equal base angles: 1
+   7  ∡OBC = ∡BCO  equal sides, equal base angles: 2
+   8  ∡OAD = ∡ADO  equal sides, equal base angles: 3
+   9  ∡OBD = ∡BDO  equal sides, equal base angles: BO = DO (−1 − 3)
+  10  ∡OCD = ∡CDO  equal sides, equal base angles: CO = DO (−1 − 2 − 3)
+  11  ∡POB = ∡PDB  inscribed angles: ∡OBP = ∡ODP (5 + ½·6 + ½·7 − 4 − ½·8 − ½·10)
+  12  AP = CP      similar triangles, SAS: ∡POA = ∡COP (2·5 + 2·9 + 2·11 − 8 − 10), CO = AO (−1 − 2)
+   ∴  AP = CP      12

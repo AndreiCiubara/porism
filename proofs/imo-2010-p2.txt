@@ -1,0 +1,41 @@
+IMO 2010, Problem 2
+
+asked: a b c = triangle a b c; o = circle o a b c; i = incenter i a b c; d = on_line d a i, on_circle d o a; f = on_line f b c; e = on_aline e a c b a f, on_circle e o a; g = midpoint g i f; k = on_line k d g, on_line k e i ? cong o a o k
+added: x1 = on_line x1 d e, on_line x1 b c
+
+   1  AO = BO             given
+   2  BO = CO             given
+   3  ∡BAI = ∡IAC         given
+   4  ∡CBI = ∡IBA         given
+   5  A, D, I on a line   given
+   6  DO = AO             given
+   7  B, C, F on a line   given
+   8  ∡EAC = ∡BAF         given
+   9  EO = AO             given
+  10  F, G, I on a line   given
+  11  GI = FG             given
+  12  D, G, K on a line   given
+  13  E, I, K on a line   given
+  14  D, E, X₁ on a line  given
+  15  B, C, X₁ on a line  given
+  16  B, F, X₁ on a line  parallels through one point: 7 − 15
+  17  ∡OAC = ∡ACO         equal sides, equal base angles: AO = CO (1 + 2)
+  18  ∡OBC = ∡BCO         equal sides, equal base angles: 2
+  19  ∡OAD = ∡ADO         equal sides, equal base angles: 6
+  20  ∡OBD = ∡BDO         equal sides, equal base angles: BO = DO (−1 − 6)
+  21  ∡CAO = ∡CBA + 90°   angle at the centre: AO = CO (1 + 2), 1
+  22  ∡EAO = ∡EDA + 90°   angle at the centre: 9, 6
+  23  ∡EDO = ∡EBD + 90°   angle at the centre: DO = EO (6 − 9), DO = BO (1 + 6)
+  24  ∡FDA = ∡FX₁A        inscribed angles: ∡DAF = ∡DX₁F (14 + 22 − 7 − 8 − 16 − 21)
+  25  BD = DI             equal base angles, equal sides: ∡DBI = ∡BID (4 + ½·18 + ½·19 − 5 − 3 −
+                          ½·17 − ½·20)
+  26  BD² = DE · DX₁      similar triangles, AA: 14, ∡EBD = ∡DX₁B (2·5 + 14 + 3 − 15 − 19 − 21 − 23)
+  27  ∡IED = ∡DIX₁        similar triangles, SAS: 14, DE · DX₁ = DI² (2·25 − 26)
+  28  EI · DI = DE · IX₁  similar triangles, SAS: 14, DE · DX₁ = DI² (2·25 − 26)
+  29  ∡BX₁I = ∡GDA        equal angles cut in the same ratio of sines: ∡BX₁A = ∡FDA (7 + 16 − 15 −
+                          24), ∡BX₁I = ∡IEA (5 + 3 + 22 − 15 − 27 − 21), ∡IAE = ∡FX₁D (7 + 16 + 21 −
+                          5 − 14 − 3 − 22), ∡X₁FD = ∡X₁AI (5 − 24), 5, 10, IX₁ · DI · FG = EI · DX₁
+                          · GI (26 − 11 − 2·25 − 28)
+  30  DO = KO             angle at the centre, converse: DO = EO (6 − 9), ∡KDO = ∡KED + 90° (5 + 13
+                          + 3 − 12 − 15 − 19 − 27 − 29 − 21)
+   ∴  AO = KO             30 − 6

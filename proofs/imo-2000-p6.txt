@@ -1,0 +1,63 @@
+IMO 2000, Problem 6
+
+asked: a b c = triangle a b c; h = orthocenter h a b c; t1 t2 t3 i = incenter2 t1 t2 t3 i a b c; h1 = foot h1 a b c; h2 = foot h2 b c a; h3 = foot h3 c a b; x1 = reflect x1 h1 t1 t2; x2 = reflect x2 h2 t1 t2; y2 = reflect y2 h2 t2 t3; y3 = reflect y3 h3 t2 t3; z = on_line z x1 x2, on_line z y2 y3 ? cong i z i t1
+
+   1  ∡BAI = ∡IAC                       given
+   2  ∡CBI = ∡IBA                       given
+   3  B, C, T₁ on a line                given
+   4  IT₁ ⟂ BC                          given
+   5  A, C, T₂ on a line                given
+   6  IT₂ ⟂ AC                          given
+   7  IT₃ ⟂ AB                          given
+   8  IT₁ = IT₂                         given
+   9  IT₂ = IT₃                         given
+  10  AH₁ ⟂ BC                          given
+  11  B, C, H₁ on a line                given
+  12  BH₂ ⟂ AC                          given
+  13  A, C, H₂ on a line                given
+  14  CH₃ ⟂ AB                          given
+  15  A, B, H₃ on a line                given
+  16  H₁T₁ = T₁X₁                       given
+  17  H₁T₂ = T₂X₁                       given
+  18  H₂T₁ = T₁X₂                       given
+  19  H₂T₂ = T₂X₂                       given
+  20  H₂T₂ = T₂Y₂                       given
+  21  H₂T₃ = T₃Y₂                       given
+  22  H₃T₂ = T₂Y₃                       given
+  23  H₃T₃ = T₃Y₃                       given
+  24  X₁, X₂, Z on a line               given
+  25  Y₂, Y₃, Z on a line               given
+  26  C, H₂, T₂ on a line               parallels through one point: 5 − 13
+  27  ∡BAH₁ = ∡BH₂H₁                    inscribed angles: ∡AH₁B = ∡AH₂B (11 − 10 − 12)
+  28  ∡CBH₂ = ∡CH₃H₂                    inscribed angles: ∡BH₂C = ∡BH₃C (13 − 12 − 14)
+  29  ∡IT₁T₂ = ∡T₁T₂I                   equal sides, equal base angles: 8
+  30  ∡IT₂T₃ = ∡T₂T₃I                   equal sides, equal base angles: 9
+  31  ∡T₂H₂X₂ = ∡H₂X₂T₂                 equal sides, equal base angles: 19
+  32  T₁T₂ ⟂ H₂X₂                       perpendicular bisector: 18, 19
+  33  T₂T₃ ⟂ H₂Y₂                       perpendicular bisector: 20, 21
+  34  ∡T₁T₂H₁ = ∡X₁T₂T₁                 similar triangles, SSS: 17, 16
+  35  ∡Y₂T₂T₃ = ∡T₃T₂H₂                 similar triangles, SSS: 21, 20
+  36  ∡T₃T₂Y₃ = ∡H₃T₂T₃                 similar triangles, SSS: 22, 23
+  37  ∡X₂X₁T₂ = ∡T₂H₁H₂                 similar triangles, SAS: ∡X₁T₂X₂ = ∡H₂T₂H₁ (−31 − 2·32 − 34),
+                                        T₂X₁ · H₂T₂ = T₂X₂ · H₁T₂ (19 − 17)
+  38  ∡Y₃Y₂T₂ = ∡T₂H₂H₃                 similar triangles, SAS: ∡Y₂T₂Y₃ = ∡H₃T₂H₂ (35 + 36), T₂Y₂ ·
+                                        H₃T₂ = T₂Y₃ · H₂T₂ (22 − 20)
+  39  T₂T₃ · IT₂ · AB = IT₃ · AI · BH₂  law of sines around a cycle: ∡T₃T₂I = ∡IAT₂ (½·6 + ½·1 − ½·7
+                                        − ½·30), ∡IT₂A = ∡AH₂B (−6 − 12), ∡BAH₂ = ∡T₃IT₂ (7 − 6)
+  40  Y₂Z · H₁T₂ = H₂T₂ · T₂X₁          law of sines around a cycle: ∡X₁ZY₂ = ∡T₂H₂H₁ (25 + 7 + 30 +
+                                        28 + 37 + 5 + 26 − 24 − 4 − 12 − 14 − 29 − 38 − 34 − 35),
+                                        ∡H₂H₁T₂ = ∡X₁T₂Y₂ (4 + 29 + 27 + 5 + 26 + 34 + 35 − 7 − 10 −
+                                        12 − 30), X₁Z ∥ T₂Y₂ (24 + 4 + 29 + 27 + 5 + 26 + 34 + 35 −
+                                        7 − 10 − 12 − 30 − 37)
+  41  B, I, Y₂ on a line                equal angles cut in the same ratio of sines: BH₂ ∥ IT₂ (12 −
+                                        6), ∡BH₂T₂ = ∡IT₁B (4 + 5 + 26 − 3 − 12), ∡IBA = ∡T₁BI (3 −
+                                        2), AB ∥ T₂Y₂ (5 + 26 + 35 − 6 − 7 − 30), IT₂ · H₂T₂ = T₂Y₂
+                                        · IT₁ (20 − 8)
+  42  B, I, Y₂ on a line                equal angles cut in the same ratio of sines: T₂Y₂ ∥ AB (6 +
+                                        7 + 30 − 5 − 26 − 35), H₂Y₂ ∥ AI (½·6 + ½·7 + ½·30 − ½·1 −
+                                        33), ∡Y₂H₂A = ∡T₃T₂I (33 − 6), ∡T₂IT₃ = ∡H₂AB (7 − 6), ∡H₂BA
+                                        = ∡IT₂Y₂ (5 + 26 + 35 − 7 − 12 − 30), 39
+  43  IT₂ = IZ                          similar triangles, SAS: ∡IY₂T₂ = ∡ZY₂I (25 + 2·6 + 2·7 +
+                                        2·30 + 28 + 2·41 + 2·42 − 2 − 12 − 14 − 38 − 5 − 26 − 2·35),
+                                        Y₂Z = T₂Y₂ (20 + 40 − 17)
+   ∴  IZ = IT₁                          −8 − 43

@@ -1,0 +1,16 @@
+IMO 2002, Problem 2b
+
+asked: b c = segment b c; o = midpoint o b c; a = on_circle a o b; d = on_circle d o b, on_bline d a b; e = on_bline e o a, on_circle e o b; f = on_bline f o a, on_circle f o b; j = on_pline j o a d, on_line j a c ? eqangle c e c j c j c f
+
+   1  BO = CO            given
+   2  AO = BO            given
+   3  EO = AE            given
+   4  EO = BO            given
+   5  FO = AF            given
+   6  FO = BO            given
+   7  A, C, J on a line  given
+   8  ∡OCA = ∡CAO        equal sides, equal base angles: CO = AO (−1 − 2)
+   9  ∡OCE = ∡CEO        equal sides, equal base angles: CO = EO (−1 − 4)
+  10  ∡OCF = ∡CFO        equal sides, equal base angles: CO = FO (−1 − 6)
+  11  ∡AOE = ∡FOA        similar triangles, SSS: FO = EO (6 − 4), AE = AF (4 + 5 − 3 − 6)
+   ∴  ∡ECJ = ∡JCF        8 − ½·9 − ½·10 − ½·11

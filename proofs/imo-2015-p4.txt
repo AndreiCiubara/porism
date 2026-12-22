@@ -1,0 +1,43 @@
+IMO 2015, Problem 4
+
+asked: a b c = triangle a b c; o = circle o a b c; d = on_line d b c; e = on_line e b c, on_circle e a d; f = on_circle f o a, on_circle f a d; g = on_circle g o a, on_circle g a d; o1 = circle o1 f b d; o2 = circle o2 g c e; k = on_circle k o1 b, on_line k a b; l = on_circle l o2 c, on_line l a c; x = on_line x f k, on_line x l g ? coll x o a
+
+   1  AO = BO            given
+   2  BO = CO            given
+   3  B, C, D on a line  given
+   4  B, C, E on a line  given
+   5  AE = AD            given
+   6  FO = AO            given
+   7  AF = AD            given
+   8  GO = AO            given
+   9  AG = AD            given
+  10  FO₁ = BO₁          given
+  11  BO₁ = DO₁          given
+  12  GO₂ = CO₂          given
+  13  CO₂ = EO₂          given
+  14  KO₁ = BO₁          given
+  15  A, B, K on a line  given
+  16  LO₂ = CO₂          given
+  17  A, C, L on a line  given
+  18  F, K, X on a line  given
+  19  G, L, X on a line  given
+  20  ∡O₁BD = ∡BDO₁      equal sides, equal base angles: 11
+  21  ∡O₂CE = ∡CEO₂      equal sides, equal base angles: 13
+  22  ∡AFG = ∡FGA        equal sides, equal base angles: AF = AG (7 − 9)
+  23  ∡OFG = ∡FGO        equal sides, equal base angles: FO = GO (6 − 8)
+  24  ∡O₁BK = ∡BKO₁      equal sides, equal base angles: 14
+  25  ∡O₁FK = ∡FKO₁      equal sides, equal base angles: FO₁ = KO₁ (10 − 14)
+  26  ∡O₂CL = ∡CLO₂      equal sides, equal base angles: 16
+  27  ∡O₂GL = ∡GLO₂      equal sides, equal base angles: GO₂ = LO₂ (12 − 16)
+  28  ∡CAO = ∡CBA + 90°  angle at the centre: AO = CO (1 + 2), 1
+  29  AO ⟂ FG            perpendicular bisector: AF = AG (7 − 9), FO = GO (6 − 8)
+  30  ∡O₁FA = ∡ADO₁      similar triangles, SSS: 7, FO₁ · AD = AF · DO₁ (10 + 11 − 7)
+  31  ∡O₂EA = ∡AGO₂      similar triangles, SSS: AE = AG (5 − 9), EO₂ · AG = AE · GO₂ (9 − 5 − 12 −
+                         13)
+  32  ∡AEB = ∡BDA        equal sines, equal angles: B, D, E on a line (3 − 4), 5
+  33  ∡OXG = ∡FXO        equal sines, equal angles: ∡XGO = ∡OFX (½·24 + ½·26 + ½·22 + 28 + ½·30 +
+                         ½·31 + ½·3 + ½·32 − ½·4 − 18 − 23 − ½·25 − ½·20 − ½·21 − ½·27 − 29), GO =
+                         FO (8 − 6)
+  34  A, O, X on a line  parallels through one point: ¼·4 + ½·18 + ¼·25 + ¼·20 + ¼·21 + ¼·27 − ¼·24
+                         − ¼·26 − ¼·22 − ½·33 − ½·28 − ½·29 − ¼·30 − ¼·31 − ¼·3 − ¼·32
+   ∴  A, O, X on a line  34

@@ -1,0 +1,29 @@
+IMO 2010, Problem 4
+
+asked: s c p = iso_triangle s c p; o = on_tline o c s c; a = on_circle a o c; b = on_circle b o c, on_line b s a; m = on_line m c p, on_circle m o c; l = on_line l b p, on_circle l o c; k = on_line k a p, on_circle k o c ? cong m k m l
+
+   1  CS = PS            given
+   2  CO ⟂ CS            given
+   3  AO = CO            given
+   4  BO = CO            given
+   5  A, B, S on a line  given
+   6  C, M, P on a line  given
+   7  MO = CO            given
+   8  B, L, P on a line  given
+   9  LO = CO            given
+  10  A, K, P on a line  given
+  11  KO = CO            given
+  12  ∡OCA = ∡CAO        equal sides, equal base angles: 3
+  13  ∡OCB = ∡CBO        equal sides, equal base angles: 4
+  14  ∡OCM = ∡CMO        equal sides, equal base angles: 7
+  15  ∡OBL = ∡BLO        equal sides, equal base angles: BO = LO (4 − 9)
+  16  ∡OML = ∡MLO        equal sides, equal base angles: MO = LO (7 − 9)
+  17  ∡OAK = ∡AKO        equal sides, equal base angles: AO = KO (3 − 11)
+  18  ∡OMK = ∡MKO        equal sides, equal base angles: MO = KO (7 − 11)
+  19  ∡BCO = ∡BAC + 90°  angle at the centre: 4, 3
+  20  AS · BS = CS²      similar triangles, AA: 5, ∡CAS = ∡SCB (19 − 2)
+  21  AC · MP = AP · KM  similar triangles, AA: ∡CAP = ∡PMK (½·14 + ½·17 − 6 − 10 − ½·12 − ½·18)
+  22  BC · MP = BP · LM  similar triangles, AA: ∡CBP = ∡PML (½·14 + ½·15 − 6 − 8 − ½·16 − ½·13)
+  23  BS · AC = CS · BC  law of sines around a cycle: 5, ∡BAC = ∡BCS (2 − 19)
+  24  BP · PS = BS · AP  similar triangles, SAS: 5, BS · AS = PS² (2·1 + 20)
+   ∴  KM = LM            1 + 22 + 24 + 23 − 21

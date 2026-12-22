@@ -1,0 +1,32 @@
+IMO 2009, Problem 2
+
+asked: m l k = triangle m l k; w = circle w m l k; q = on_tline q m w m; p = mirror p q m; b = mirror b p k; c = mirror c q l; a = on_line a b q, on_line a c p; o = circle o a b c ? cong o p o q
+
+   1  MW = LW                                       given
+   2  LW = KW                                       given
+   3  MQ ⟂ MW                                       given
+   4  M, P, Q on a line                             given
+   5  MQ = MP                                       given
+   6  B, K, P on a line                             given
+   7  KP = BK                                       given
+   8  C, L, Q on a line                             given
+   9  LQ = CL                                       given
+  10  A, B, Q on a line                             given
+  11  A, C, P on a line                             given
+  12  AO = BO                                       given
+  13  BO = CO                                       given
+  14  ∡KMW = ∡KLM + 90°                             angle at the centre: MW = KW (1 + 2), 1
+  15  KP · PQ = BP · MP                             ratios on a line: 6, 4, KP · MQ = BK · MP (5 +
+                                                    7)
+  16  LQ · PQ = CQ · MQ                             ratios on a line: 8, 4, LQ · MP = CL · MQ (9 −
+                                                    5)
+  17  KM · PQ = MP · BQ                             similar triangles, SAS: ∡MPK = ∡QPB (4 − 6), 15
+  18  LM · CQ = LQ · CP                             similar triangles, SAS: ∡LQM = ∡CQP (8 − 4), 16
+  19  AQ · BP · KM² · LQ · CP = AP · BQ · KP · LM² · CQ  law of sines around a cycle: ∡BPQ = ∡KPM (4
+                                                         − 6), ∡KMP = ∡KLM (3 + 14), ∡MKL = ∡QML (3
+                                                         + 14), ∡MQL = ∡PQC (4 − 8)
+  20  OP² = OQ²                                     power of a point, converse: AO = CO (12 + 13),
+                                                    12, AP · CP = AQ · BQ (2·17 − 5 − 15 − 16 − 2·18
+                                                    − 19)
+  21  OP = OQ                                       a rational ratio: 20
+   ∴  OP = OQ                                       21

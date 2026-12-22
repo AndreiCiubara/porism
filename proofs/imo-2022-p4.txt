@@ -1,0 +1,25 @@
+IMO 2022, Problem 4
+
+asked: b c = segment; d = free; e = eqdistance d b c; t = on_bline b d, on_bline c e; a = eqangle2 b t e; p = on_line a b, on_line c d; q = on_line a b, on_line c t; r = on_line a e, on_line c d; s = on_line a e, on_line d t ? cyclic p q r s
+
+   1  DE = BC            given
+   2  BT = DT            given
+   3  CT = ET            given
+   4  ∡TBA = ∡AET        given
+   5  A, B, P on a line  given
+   6  C, D, P on a line  given
+   7  A, B, Q on a line  given
+   8  C, Q, T on a line  given
+   9  A, E, R on a line  given
+  10  C, D, R on a line  given
+  11  A, E, S on a line  given
+  12  D, S, T on a line  given
+  13  A, P, Q on a line  parallels through one point: 5 − 7
+  14  C, P, R on a line  parallels through one point: 6 − 10
+  15  A, R, S on a line  parallels through one point: 11 − 9
+  16  ∡CTB = ∡ETD        similar triangles, SSS: BT · DE = BC · DT (1 + 2), CT · DT = BT · ET (3 −
+                         2)
+  17  ET · QT = BT · ST  law of sines around a cycle: 4, ∡BQT = ∡TSA (−11 − 4 − 16), 11
+  18  ∡DCT = ∡TSQ        similar triangles, SAS: CT · QT = DT · ST (2 + 3 + 17)
+  19  ∡RQP = ∡RSP        inscribed angles: ∡QPR = ∡QSR (6 + 14 − 11 − 4 − 16 − 18 − 15 − 5 − 13)
+   ∴  ∡QRP = ∡QSP        6 + 14 + 19 − 11 − 4 − 16 − 18 − 15 − 5 − 13

@@ -1,0 +1,192 @@
+IMO 2008, Problem 6
+
+asked: x@4.96_-0.13 y@-1.0068968328888160_-1.2534881080682770 z@-2.8402847238575120_-4.9117762734006830 = triangle x y z; o = circle o x y z; w@6.9090049230038776_-1.3884003936987552 = on_circle w o x; a = on_tline a z o z, on_tline a x o x; b = on_tline b z o z, on_tline b w o w; c = on_tline c y o y, on_tline c w o w; d = on_tline d x o x, on_tline d y o y; i1 = incenter i1 a b c; i2 = incenter i2 a c d; f1 = foot f1 i1 a c; f2 = foot f2 i2 a c; q t p s = cc_tangent q t p s i1 f1 i2 f2; k = on_line k q t, on_line k p s ? cong o k o x
+added: x1 = on_line x1 a c, on_line x1 k i1
+added: x2 = mirror x2 c f1
+added: x3 = on_pline x3 o f2 i2, on_line x3 x1 x2
+
+   1  OX = OY                                       given
+   2  OY = OZ                                       given
+   3  OW = OX                                       given
+   4  AZ ⟂ OZ                                       given
+   5  AX ⟂ OX                                       given
+   6  BZ ⟂ OZ                                       given
+   7  BW ⟂ OW                                       given
+   8  CY ⟂ OY                                       given
+   9  CW ⟂ OW                                       given
+  10  DX ⟂ OX                                       given
+  11  DY ⟂ OY                                       given
+  12  ∡BAI₁ = ∡I₁AC                                 given
+  13  ∡ACI₁ = ∡I₁CB                                 given
+  14  ∡CBI₁ = ∡I₁BA                                 given
+  15  ∡CAI₂ = ∡I₂AD                                 given
+  16  ∡ADI₂ = ∡I₂DC                                 given
+  17  ∡DCI₂ = ∡I₂CA                                 given
+  18  F₁I₁ ⟂ AC                                     given
+  19  A, C, F₁ on a line                            given
+  20  F₂I₂ ⟂ AC                                     given
+  21  A, C, F₂ on a line                            given
+  22  I₁Q = F₁I₁                                    given
+  23  I₂T = F₂I₂                                    given
+  24  I₁Q ⟂ QT                                      given
+  25  I₂T ⟂ QT                                      given
+  26  I₁P = F₁I₁                                    given
+  27  I₂S = F₂I₂                                    given
+  28  I₁P ⟂ PS                                      given
+  29  I₂S ⟂ PS                                      given
+  30  K, Q, T on a line                             given
+  31  K, P, S on a line                             given
+  32  A, C, X₁ on a line                            given
+  33  C, F₁, X₂ on a line                           given
+  34  CF₁ = F₁X₂                                    given
+  35  OX₃ ∥ F₂I₂                                    given
+  36  X₁, X₂, X₃ on a line                          given
+  37  A, B, Z on a line                             parallels through one point: 4 − 6
+  38  B, C, W on a line                             parallels through one point: 9 − 7
+  39  A, D, X on a line                             parallels through one point: 10 − 5
+  40  C, D, Y on a line                             parallels through one point: 11 − 8
+  41  A, F₁, F₂ on a line                           parallels through one point: 19 − 21
+  42  C, F₁, X₁ on a line                           parallels through one point: 
+  43  A, F₂, X₁ on a line                           parallels through one point: 32 − 21
+  44  A, C, X₂ on a line                            parallels through one point: 33
+  45  C, X₁, X₂ on a line                           parallels through one point: 33
+  46  ∡ZXO = ∡ZAO                                   inscribed angles: ∡XOZ = ∡XAZ (5 − 4)
+  47  ∡BOZ = ∡BWZ                                   inscribed angles: ∡OZB = ∡OWB (6 − 7)
+  48  ∡COY = ∡CWY                                   inscribed angles: ∡OYC = ∡OWC (8 − 9)
+  49  ∡YXO = ∡YDO                                   inscribed angles: ∡XOY = ∡XDY (10 − 11)
+  50  ∡OXY = ∡XYO                                   equal sides, equal base angles: 1
+  51  ∡OXZ = ∡XZO                                   equal sides, equal base angles: OX = OZ (1 + 2)
+  52  ∡OZW = ∡ZWO                                   equal sides, equal base angles: OZ = OW (−1 − 2
+                                                    − 3)
+  53  ∡ZYO = ∡ZXY + 90°                             angle at the centre: 2, 1
+  54  ∡WYO = ∡WXY + 90°                             angle at the centre: OY = OW (−1 − 3), 1
+  55  ∡WZO = ∡WXZ + 90°                             angle at the centre: OZ = OW (−1 − 2 − 3), OZ =
+                                                    OX (−1 − 2)
+  56  CI₁ = I₁X₂                                    perpendicular bisector: 34, F₁I₁ ⟂ CX₂ (18 − 33)
+  57  ∡I₁CF₁ = ∡F₁X₂I₁                              similar triangles, SAS: ∡CF₁I₁ = ∡I₁F₁X₂ (2·18),
+                                                    34
+  58  ∡I₁KP = ∡QKI₁                                 equal sines, equal angles: ∡KPI₁ = ∡KQI₁ (30 +
+                                                    28 − 31 − 24), I₁P = I₁Q (26 − 22)
+  59  ∡I₂KS = ∡TKI₂                                 equal sines, equal angles: ∡KSI₂ = ∡KTI₂ (29 −
+                                                    25), I₂S = I₂T (27 − 23)
+  60  B, I₁, O on a line                            parallels through one point: ½·4 + ½·9 + ½·14 +
+                                                    ½·37 + ½·38 + ½·52 + 47 − 7
+  61  D, I₂, O on a line                            parallels through one point: ½·11 − ½·10 − ½·16
+                                                    − ½·39 − ½·40 − 49 − ½·50
+  62  I₁, I₂, K on a line                           parallels through one point: ½·58 − ½·30 − ½·31
+                                                    − ½·59
+  63  A, X₁, X₃ on a line                           parallels through one point: 32 − 36 − 45
+  64  C, X₁, X₃ on a line                           parallels through one point: −36 − 45
+  65  F₁, X₁, X₃ on a line                          parallels through one point: 42 − 36 − 45
+  66  F₂, X₁, X₃ on a line                          parallels through one point: 32 + 43 − 36 − 45
+  67  I₁P · I₂K = I₁K · I₂S                         similar triangles, AA: ∡I₁KP = ∡I₂KS (½·31 +
+                                                    ½·58 − ½·30 − ½·59), ∡PI₁K = ∡SI₂K (½·30 + ½·31
+                                                    + 29 + ½·59 − 28 − ½·58)
+  68  WY · BZ · CO = WZ · BO · CY                   law of sines around a cycle: ∡ZYW = ∡ZOB (52 +
+                                                    47 + 53 + 55 − 7 − 54), ∡OZB = ∡OYC (6 − 8),
+                                                    ∡COY = ∡WZY (52 + 48 + 53 + 55 − 9 − 54)
+  69  XY · AX · DO = XZ · AO · DX                   law of sines around a cycle: ∡ZYX = ∡AOX (4 + 50
+                                                    + 53 − 51 − 46), A, D, X on a line (5 − 10),
+                                                    ∡DOX = ∡YZX (49 − 11 − 53)
+  70  XY · CY · DO = WY · CO · DX                   law of sines around a cycle: ∡YXW = ∡YOC (52 +
+                                                    48 + 51 + 2·55 − 9 − 50 − 54), ∡OYC = ∡OXD (8 −
+                                                    10), ∡DOX = ∡YWX (49 − 11 − 54)
+  71  CI₁ · BZ · AI₁ = AC · BO · F₁I₁               law of sines around a cycle: ∡AI₁C = ∡ZOB (½·9 +
+                                                    ½·13 + ½·38 + ½·52 + 47 − ½·4 − 7 − ½·12 −
+                                                    ½·37), ∡OZB = ∡AF₁I₁ (19 + 6 − 18), 19
+  72  AB · OZ · CI₁ = AI₁ · BO · CF₁                law of sines around a cycle: ∡I₁BA = ∡OBZ (½·4 +
+                                                    7 + ½·37 − 6 − ½·9 − ½·14 − ½·38 − ½·52 − 47),
+                                                    ∡OZB = ∡CF₁I₁ (6 − 18), ∡F₁I₁C = ∡AI₁B (½·13 +
+                                                    ½·12 − ½·14 − 18)
+  73  CI₂ · DX · AI₂ = AC · DO · F₂I₂               law of sines around a cycle: ∡AI₂C = ∡XOD (½·17
+                                                    + ½·40 + 49 + ½·50 − ½·10 − ½·11 − ½·15 − ½·39),
+                                                    ∡OXD = ∡AF₂I₂ (21 + 10 − 20), 21
+  74  CD · OX · AI₂ = CI₂ · DO · AF₂                law of sines around a cycle: ∡I₂DC = ∡XDO (½·10
+                                                    + ½·40 + 49 + ½·50 − ½·11 − ½·16 − ½·39), ∡OXD =
+                                                    ∡AF₂I₂ (21 + 10 − 20), ∡F₂I₂A = ∡CI₂D (½·15 +
+                                                    ½·17 − 20 − ½·16)
+  75  BC · OZ · AO · XZ = CO · BO · AX · YZ         law of sines around a cycle: ∡CBO = ∡OBZ (2·7 −
+                                                    6 − 9 − 38 − 52 − 2·47), ∡OZB = ∡OXA (6 − 5),
+                                                    ∡AOX = ∡ZYX (51 + 46 − 4 − 50 − 53), ∡YXZ = ∡COB
+                                                    (9 + 47 + 54 − 7 − 48 − 55)
+  76  AB · OX · XZ = BO · AX · WX                   law of sines around a cycle: ∡BAO = ∡OAX (4 − 5
+                                                    − 37 − 51 − 2·46), ∡AOX = ∡ZWX (46 − 4 − 55),
+                                                    ∡WZX = ∡BOA (7 + 51 + 46 − 4 − 52 − 47)
+  77  CD · OY · AO · XZ = DO · CO · AX · WX         law of sines around a cycle: C, D, Y on a line
+                                                    (8 − 11 − 40), ∡OYC = ∡OXA (8 − 5), ∡AOX = ∡ZWX
+                                                    (46 − 4 − 55), ∡WZX = ∡COD (9 + 49 + 50 + 54 −
+                                                    11 − 52 − 48 − 55)
+  78  ∡X₃WO = ∡X₃CO                                 inscribed angles: ∡WOX₃ = ∡WCX₃ (35 + 9 + 20 −
+                                                    64)
+  79  ∡COY = ∡CX₃Y                                  inscribed angles: ∡OYC = ∡OX₃C (35 + 8 + 20 −
+                                                    64)
+  80  ∡AOZ = ∡AX₃Z                                  inscribed angles: ∡OZA = ∡OX₃A (35 + 4 + 20 − 32
+                                                    − 63)
+  81  ∡AOX = ∡AX₃X                                  inscribed angles: ∡OXA = ∡OX₃A (35 + 5 + 20 − 32
+                                                    − 63)
+  82  AI₁ · CO = I₁O · CI₂                          similar triangles, AA: ∡I₁OA = ∡COI₂ (½·4 + ½·9
+                                                    + 49 + 50 + 54 − 11 − ½·14 − ½·37 − ½·38 − ½·52
+                                                    − 48 − 51 − 46 − 55 − 60 − 61), ∡AI₁O = ∡I₂CO
+                                                    (½·11 + ½·14 + ½·17 + ½·38 + ½·40 + ½·52 + 48 +
+                                                    ½·51 + 55 + 60 − ½·9 − ½·12 − ½·50 − 54)
+  83  AI₂ · I₁O = AO · CI₁                          similar triangles, AA: ∡AOI₂ = ∡I₁OC (11 + ½·14
+                                                    + ½·37 + ½·38 + ½·52 + 48 + 51 + 46 + 55 + 60 +
+                                                    61 − ½·4 − ½·9 − 49 − 50 − 54), ∡I₂AO = ∡CI₁O
+                                                    (½·4 + ½·13 − ½·10 − ½·14 − ½·15 − ½·37 − ½·39 −
+                                                    ½·51 − 46 − 60)
+  84  AI₂ · CO = I₂O · CI₁                          law of sines around a cycle: ∡I₂AO = ∡CI₁O (½·4
+                                                    + ½·13 − ½·10 − ½·14 − ½·15 − ½·37 − ½·39 − ½·51
+                                                    − 46 − 60), ∡COI₁ = ∡I₂OA (11 + ½·14 + ½·37 +
+                                                    ½·38 + ½·52 + 48 + 51 + 46 + 55 + 60 + 61 − ½·4
+                                                    − ½·9 − 49 − 50 − 54)
+  85  F₁X₃ · AI₁ · I₁X₂ = I₁O · F₁I₁ · AX₂          law of sines around a cycle: F₁I₁ ∥ OX₃ (18 − 35
+                                                    − 20), ∡OX₃F₁ = ∡AF₁I₁ (19 + 42 + 65 − 35 − 18 −
+                                                    20), A, F₁, X₂ on a line (19 − 44), ∡X₂I₁A =
+                                                    ∡F₁I₁O (½·13 + 18 + ½·12 + 57 − ½·14 − 60)
+  86  XY · X₃Z = X₃Y · WZ                           similar triangles, AA: ∡XYX₃ = ∡WZX₃ (4 + 52 +
+                                                    48 + 55 + 64 + 80 − 32 − 9 − 50 − 46 − 54 − 63 −
+                                                    79), ∡X₃XY = ∡X₃WZ (4 + 48 + 55 + 64 + 81 − 32 −
+                                                    9 − 46 − 54 − 63 − 78)
+  87  F₁F₂ = AX₂                                    ratios on a line: A, F₁, X₂ on a line (19 − 44),
+                                                    41, AF₂ = F₁X₂ (2·1 + 2 + 34 + 72 + 77 + 82 + 83
+                                                    − 74 − 76)
+  88  AC · X₃Z · BO · OW = BC · OZ · AO · WZ        law of sines around a cycle: ∡BAC = ∡ZOX₃ (−35 −
+                                                    4 − 20 − 37), ∡ZX₃O = ∡BAO (35 + 4 + 20 + 37 +
+                                                    80 − 32 − 63), ∡OBA = ∡WZO (4 + 37 + 52 + 47 −
+                                                    7), ∡WOZ = ∡CBA (9 + 38 − 4 − 37)
+  89  X₃Y · AX₂ · F₁I₁ · I₂O = X₃Z · I₁X₂ · AI₁ · F₂X₃  law of sines around a cycle: ∡ZYX₃ = ∡AI₁X₂
+                                                        (½·4 + ½·13 + ½·12 + ½·37 + ½·38 + ½·52 + 48
+                                                        + 57 + 53 + 55 + 64 − ½·9 − 54 − 79), A, F₁,
+                                                        X₂ on a line (44 − 19), ∡AF₁I₁ = ∡OX₃F₂ (35
+                                                        + 18 + 20 − 19 − 32 − 43 − 66), 35, ∡F₂I₂O =
+                                                        ∡X₃ZY (32 + 11 + 46 + 53 + 61 + 63 − 4 − 20
+                                                        − 49 − 80)
+  90  ∡I₁X₃F₁ = ∡F₂X₃I₂                             similar triangles, SAS: ∡X₃F₁I₁ = ∡I₂F₂X₃ (18 +
+                                                    20 − 32 − 42 − 43 − 65 − 66), F₁X₃ · F₂I₂ = F₁I₁
+                                                    · F₂X₃ (71 + 84 + 85 + 86 + 89 − 68 − 70 − 73 −
+                                                    82)
+  91  I₁X₃ · F₂X₃ = F₁X₃ · I₂X₃                     similar triangles, SAS: ∡X₃F₁I₁ = ∡I₂F₂X₃ (18 +
+                                                    20 − 32 − 42 − 43 − 65 − 66), F₁X₃ · F₂I₂ = F₁I₁
+                                                    · F₂X₃ (71 + 84 + 85 + 86 + 89 − 68 − 70 − 73 −
+                                                    82)
+  92  F₂X₃ · I₁I₂ = F₁F₂ · I₂K                      ratios on a line: F₁, F₂, X₃ on a line (32 + 43
+                                                    + 66 − 19 − 41), 62, F₂X₃ · I₁K = F₁X₃ · I₂K (26
+                                                    + 68 + 70 + 73 + 82 − 27 − 67 − 71 − 84 − 85 −
+                                                    86 − 89)
+  93  ∡I₁X₃K = ∡KX₃I₂                               angle bisector theorem, converse: I₁, I₂, K on a
+                                                    line (½·30 + ½·31 + ½·59 − ½·58), I₁X₃ · I₂K =
+                                                    I₂X₃ · I₁K (27 + 67 + 71 + 84 + 85 + 86 + 89 +
+                                                    91 − 26 − 68 − 70 − 73 − 82)
+  94  K, O, X₃ on a line                            parallels through one point: ½·32 + ½·42 + ½·43
+                                                    + ½·65 + ½·66 + ½·93 − 35 − 20 − ½·90
+  95  I₁I₂ · KO · X₃Z = I₂O · I₁K · YZ              law of sines around a cycle: I₁, I₂, K on a line
+                                                    (½·30 + ½·31 + ½·59 − ½·58 − 62), ∡I₁OK = ∡ZYX₃
+                                                    (½·32 + ½·9 + ½·42 + ½·43 + 54 + ½·65 + ½·66 +
+                                                    79 + ½·93 + 94 − ½·4 − ½·14 − ½·37 − ½·38 − ½·52
+                                                    − 48 − 53 − 55 − 60 − 64 − ½·90), ∡YX₃Z = ∡I₂OI₁
+                                                    (32 + ½·9 + 11 + 46 + 54 + 61 + 63 + 79 − 3/2·4
+                                                    − ½·14 − ½·37 − ½·38 − ½·52 − 48 − 49 − 55 − 60
+                                                    − 64 − 80)
+   ∴  KO = OX                                       3 + 26 + 56 + 2·68 + 2·70 + 73 + 82 + 83 + 95 −
+                                                    27 − 67 − 69 − 2·71 − 75 − 2·84 − 86 − 87 − 88 −
+                                                    89 − 92

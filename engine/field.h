@@ -26,8 +26,8 @@ static inline fe fe_sub(fe a, fe b) { return a >= b ? a - b : a + FE_P - b; }
 static inline fe fe_neg(fe a) { return a ? FE_P - a : 0; }
 
 static inline fe fe_mul(fe a, fe b) {
-#if defined(__wasm__)
-  /* No 128-bit product in wasm: split into 32-bit halves and use 2^61 = 1 (mod p). */
+#ifndef __SIZEOF_INT128__
+  /* No 128-bit product here: split into 32-bit halves and use 2^61 = 1 (mod p). */
   uint64_t a0 = (uint32_t)a, a1 = a >> 32, b0 = (uint32_t)b, b1 = b >> 32;
   uint64_t lo = a0 * b0, mid = a1 * b0 + (lo >> 32), mid2 = a0 * b1 + (uint32_t)mid;
   uint64_t low = (mid2 << 32) | (uint32_t)lo;
