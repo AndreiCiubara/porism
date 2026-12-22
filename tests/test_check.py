@@ -130,3 +130,45 @@ def test_rejects_a_diagram_that_is_not_one():
     proof = copy.deepcopy(PROOFS["simson"])
     proof["points"]["x"][0] += 0.1
     assert rejected(proof)
+
+
+def relation(system: str, *terms) -> dict:
+    return {"sys": system, "terms": [list(term) for term in terms]}
+
+
+def test_rejects_equal_sines_at_a_right_angle():
+    """Two angles with equal sines are equal or supplementary; at 90 degrees nobody can see which.
+
+    XP = XQ and the angles at P and Q are equal, so by the law of sines the angles PDX and QDX have
+    the same sine. Here D is the midpoint of PQ and both are right. The step concludes that they
+    are supplementary, which is true, but D could also be anywhere on the bisector of PQ.
+    """
+    equal = relation("log", (1, "p", "x"), (-1, "q", "x"))
+    dp = relation("dir", (1, "d", "p"), (-1, "p", "q"))
+    dq = relation("dir", (1, "d", "q"), (-1, "p", "q"))
+    base = relation("dir", (2, "p", "q"), (-1, "p", "x"), (-1, "q", "x"))
+    angles = relation("dir", (1, "d", "p"), (1, "d", "q"), (-1, "p", "x"), (-1, "q", "x"))
+    line = relation("dir", (1, "d", "p"), (-1, "d", "q"))
+    given = {"rule": "given", "premises": []}
+    proof = {
+        "name": "a right angle",
+        "problem": "p q = segment p q; d = midpoint d p q; x = on_bline x p q ? coll d p q",
+        "points": {"p": [-1, 0], "q": [1, 0], "d": [0, 0], "x": [0, 3]},
+        "steps": [
+            given | {"claim": equal},
+            given | {"claim": dp},
+            given | {"claim": dq},
+            {"rule": "any", "claim": base, "premises": [{"claim": equal, "from": [[0, 1, 1]]}]},
+        ],
+        "goal": [{"claim": line, "from": [[1, 1, 1], [2, -1, 1]]}],
+    }
+    check(proof)  # so far nothing is wrong
+    premises = [
+        {"claim": angles, "from": [[1, 1, 1], [2, 1, 1], [3, 1, 1]]},
+        {"claim": equal, "from": [[0, 1, 1]]},
+    ]
+    proof["steps"].append({"rule": "any", "claim": line, "premises": premises})
+    proof["goal"] = [{"claim": line, "from": [[4, 1, 1]]}]
+    for seed in range(5):
+        with pytest.raises(ProofError, match="step 4 does not follow"):
+            check(proof, seed=seed)

@@ -785,9 +785,12 @@ static void add_cycle(figure *f, sinegraph *w, int c, int t, int e) {
   figure_add(f, &r, R_SINES, pt, np, prem, nl);
 }
 
-/* Classes a and b have the same sine. */
+/* Classes a and b have the same sine, so the angles are equal or supplementary, and the diagram
+ * tells which. It does not if they are right angles: then one of them must be known to be right. */
 static void add_arcsine(figure *f, sinegraph *w, int a, int b) {
   visit p[MAXPATH];
+  const int right = fabs(w->size[b] - 90) < 1e-4;
+  if (right && b >= NSPECIAL) return;
   const int n = path(f, w, a, b, p, MAXPATH);
   if (n < 1) return;
   rel r;
@@ -799,6 +802,7 @@ static void add_arcsine(figure *f, sinegraph *w, int a, int b) {
   rel prem[MAXPATH + 1];
   uint8_t pt[MAXPT];
   int nl = put_links(f, w, p, n, 0, prem);
+  if (right && p[n - 1].t >= 0) nl += same_angle(f, w, p[n - 1].t, p[n - 1].out, -1, 90, 1, &prem[nl]);
   prem[nl] = rel_new(LOG);
   put_path(w, &prem[nl++], p, n, 1, has_special(p, n) ? 2 : 1);
   figure_add(f, &r, R_ARCSINE, pt, put_points(w, pt, p, n), prem, nl);

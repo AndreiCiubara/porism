@@ -34,13 +34,13 @@ from porism.language import Fact, Problem, definitions, parse
 MAX_POINTS = 40
 MAX_NEW = 8
 MARKS = ("pad", ":", ",", ";", "?", "=>", "end", "#")
-PREDICATES = ("coll para perp cong eqangle eqratio cyclic midp simtri contri rconst aconst").split()
+PREDICATES = "coll para perp cong eqangle eqratio cyclic midp simtri contri rconst aconst".split()
 # what the engine's own search can write, with the number of old points each one takes
 ANSWERS = {
     name: len(definitions()[name].params) - 1
     for name in (
-        "on_line on_circum on_circle on_bline on_pline on_tline foot midpoint circle reflect mirror "
-        "parallelogram incenter excenter orthocenter angle_bisector on_dia"
+        "on_line on_circum on_circle on_bline on_pline on_tline foot midpoint circle reflect "
+        "mirror parallelogram incenter excenter orthocenter angle_bisector on_dia"
     ).split()
 }
 WORDS = [

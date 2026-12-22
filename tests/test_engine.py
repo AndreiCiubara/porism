@@ -98,12 +98,12 @@ def test_audit():
 
 
 def test_olympiad_problems(tmp_path):
-    """All but the hardest of the 30, every proof verified against the original statement."""
+    """All thirty problems of IMO-AG-30, every proof verified against the original statement."""
     out = tmp_path / "run.jsonl"
     options = {"attempts": 1000, "seed": 1}
     rows = list(bench.run(DATA / "imo_ag_30.txt", options, out=out))
     solved = [row for row in rows if row["status"] == "proved"]
-    assert len(solved) == 29
+    assert len(solved) == 30
     assert all(row["verified"] for row in solved)
     assert sum(not row["auxiliary"] for row in solved) == 22
     again = list(bench.run(DATA / "imo_ag_30.txt", options, out=out))  # read back, not computed
@@ -123,3 +123,24 @@ def test_every_rule_has_words():
     names = re.findall(r'\[R_[A-Z_]+\] = "([A-Za-z-]+)"', source)
     assert len(names) > 20
     assert set(names) - {"given"} <= set(prose.RULES)
+
+
+def test_a_right_angle_is_cited():
+    """Equal sines give equal angles at 90 degrees only if one of them is known to be right."""
+    text = (
+        "a b c = triangle a b c; d = circle d a b c; e = foot e a b d; "
+        "f = on_pline f c b a, on_line f d e; g = midpoint g d a; h = circle h a b d; "
+        "i = on_line i f b, on_circle i h g ? cong d g d i"
+    )
+    result = porism.solve(text, seed=4)
+    assert result.proved
+    assert porism.check(result.proof, text).deductions > 5
+
+
+def test_a_proof_from_many_attempts_is_written_as_one():
+    """Two attempts name the foot of an altitude differently, and the proof needs both."""
+    text = dict(porism.read_problems("data/imo_ag_30.txt"))["translated_imo_2008_p1b"]
+    for seed in (1, 2, 3):
+        result = porism.solve(text, seed=seed, squares=False, attempts=3000)
+        assert result.proved
+        porism.check(result.proof, text)

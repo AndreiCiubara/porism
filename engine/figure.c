@@ -558,6 +558,7 @@ void figure_place(figure *f, const vec *pts, int n) {
       const double x = f->pt[j].x - f->pt[i].x, y = f->pt[j].y - f->pt[i].y, q = x * x + y * y;
       if (q < 1e-16) { /* no rule may use this pair */
         if (f->loc[j] == j) f->loc[j] = f->loc[i], f->phantoms++;
+        f->pt[j] = f->pt[i]; /* exactly, or a triangle on both would not look flat */
         for (int s = 0; s < NSYS; s++) f->val[s][v] = NAN;
         continue;
       }

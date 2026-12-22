@@ -38,6 +38,7 @@ TOLERANCE = mp.mpf(10) ** -40
 SLOW = mp.mpf(10) ** -18  # where the premises have a double root and Newton converges linearly
 DEPENDENT = (mp.mpf(10) ** -25, mp.mpf(10) ** -3)  # gradients this close to a span add nothing
 MOVES = (0.05, 0.02, 0.01, 0.004, 0.001, 0.0002, 0.00002, 0.000002)
+CROSSING = 20  # random diagrams that must agree where several families of solutions may cross
 PRIMES = (2, 3, 5, 7)
 
 Pair = tuple[str, str]
@@ -251,13 +252,22 @@ def correct(
 
 def _least_step(measured: list, dependent: mp.mpf) -> dict[str, tuple[mp.mpf, mp.mpf]]:
     """Solve J J^T w = v by elimination, skipping dependent rows, and return J^T w."""
+    step: dict[str, list[mp.mpf]] = {}
+    for row, target in _independent(measured, dependent):
+        for (name, i), g in row.items():
+            step.setdefault(name, [mp.mpf(0), mp.mpf(0)])[i] += g * target
+    return {n: (d[0], d[1]) for n, d in step.items()}
+
+
+def _independent(measured: list, dependent: mp.mpf) -> list:
+    """An orthonormal basis of the gradients, each with the value it should take."""
     rows: list[tuple[dict[tuple[str, int], mp.mpf], mp.mpf]] = []
     for value, gradient in measured:
         row = {(n, i): g[i] for n, g in gradient.items() for i in (0, 1) if g[i]}
         size = mp.sqrt(sum(g * g for g in row.values()))
         if not size:
             continue
-        for other, target in rows:  # orthogonal and normalised (Gram-Schmidt)
+        for other, target in rows:  # Gram-Schmidt
             dot = sum(g * other[k] for k, g in row.items() if k in other)
             if dot:
                 for k, g in other.items():
@@ -266,11 +276,7 @@ def _least_step(measured: list, dependent: mp.mpf) -> dict[str, tuple[mp.mpf, mp
         length = mp.sqrt(sum(g * g for g in row.values()))
         if length > size * dependent:
             rows.append(({k: g / length for k, g in row.items()}, value / length))
-    step: dict[str, list[mp.mpf]] = {}
-    for row, target in rows:
-        for (name, i), g in row.items():
-            step.setdefault(name, [mp.mpf(0), mp.mpf(0)])[i] += g * target
-    return {n: (d[0], d[1]) for n, d in step.items()}
+    return rows
 
 
 def shake(at: Diagram, size: float, rng: random.Random) -> Diagram:
@@ -388,21 +394,42 @@ def _combination(target: Relation, parts: list, claims: list[Relation], where: s
 def _theorem(
     premises: list[Relation], claim: Relation, base: Diagram, rng: random.Random, number: int
 ) -> int:
-    """Test that the premises alone imply the conclusion near the diagram."""
+    """Test that the premises alone imply the conclusion near the diagram.
+
+    Where the premises have constant rank, the diagrams that satisfy them form one smooth family,
+    and a random member decides. If the rank at the given diagram is lower than next to it, several
+    families may cross there: two angles with equal sines are equal in one and supplementary in the
+    other, and at 90 degrees they meet. Then many random diagrams in a row have to agree.
+    """
     names = set().union(claim.points(), *(p.points() for p in premises))
     start = {n: base[n] for n in names}
     trials = 0
-    for move in MOVES:
-        for _ in range(3):
+    rank = None
+    for move in MOVES:  # a large move can lead to another configuration, where the claim may fail
+        agreed, wanted = 0, 2
+        for _ in range(3 * CROSSING):
             trials += 1
             found = correct(shake(start, move, rng), premises)
-            if (
-                found
-                and not _collapsed(start, found[0])
-                and abs(measure(claim, found[0])[0]) < found[1]
-            ):
+            if not found or _collapsed(start, found[0]):
+                if trials % 3 == 0 and not agreed:
+                    break
+                continue
+            if abs(measure(claim, found[0])[0]) >= found[1]:
+                break
+            agreed += 1
+            if agreed == 1:
+                rank = _rank(premises, start) if rank is None else rank
+                if found[1] == SLOW or rank < _rank(premises, found[0]):
+                    wanted = CROSSING
+            if agreed == wanted:
                 return trials
     raise ProofError(f"step {number} does not follow from its premises")
+
+
+def _rank(relations: list[Relation], at: Diagram) -> int:
+    """The number of independent gradients."""
+    measured = [(mp.mpf(0), measure(r, at, at.keys())[1]) for r in relations]
+    return len(_independent(measured, mp.mpf(10) ** -10))
 
 
 def _closest(forms: list[Relation], base: Diagram) -> Relation:

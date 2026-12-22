@@ -14,7 +14,8 @@ SIMSON = (
 
 CEVA = (
     "a b c = triangle a b c; d = on_line d b c; e = on_line e c a; "
-    "p = on_line p a d, on_line p b e; f = on_line f c p, on_line f a b; q = on_line q d e, on_line q a b ? eqratio a f b f a q b q"
+    "p = on_line p a d, on_line p b e; f = on_line f c p, on_line f a b; "
+    "q = on_line q d e, on_line q a b ? eqratio a f b f a q b q"
 )
 
 IMO_2000_P1 = (

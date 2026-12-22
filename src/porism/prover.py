@@ -19,8 +19,8 @@ class Result:
     """What the search found.
 
     ``status`` is ``"proved"``, ``"open"`` (the budget ran out), ``"false"`` (the statement does not
-    hold on the diagrams) or ``"no diagram"`` (the figure could not be drawn). ``attempts`` is 0 when
-    the statement follows from the figure as given.
+    hold on the diagrams) or ``"no diagram"`` (the figure could not be drawn). ``attempts`` is 0
+    when the statement follows from the figure as given.
     """
 
     name: str
