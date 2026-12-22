@@ -103,7 +103,7 @@ def hero() -> None:
             (
                 f"{imo} of {thirty}",
                 "IMO problems of AlphaGeometry's",
-                "benchmark, in 2 s on one core",
+                "benchmark, in 3 s on one core",
             ),
             (
                 f"{latest} of {problems}",

@@ -5,12 +5,12 @@
 ![License](https://img.shields.io/badge/license-MIT-0B1B3F)
 
 A theorem prover for olympiad geometry, written from scratch, that asks how much of
-[AlphaGeometry](https://www.nature.com/articles/s41586-023-06747-5) is the language model and how
-much is the engine. It needs **no neural network**. It proves **all 30** problems of AlphaGeometry's
-IMO benchmark in two seconds on one CPU core; AlphaGeometry proves 25, and the average gold medallist
+[AlphaGeometry](https://www.nature.com/articles/s41586-023-06747-5) is the language model and how much
+is the engine. It needs **no neural network**. It proves **all 30** problems of AlphaGeometry's IMO
+benchmark in three seconds on one CPU core; AlphaGeometry proves 25, and the average gold medallist
 25.9. On a harder benchmark that it was not developed on, it proves **385 of 409**; the best published
-result I know of is 293. Every proof is verified by a second program that does not know the first
-one's theorems.
+result I know of is 293. Every proof is verified by a second program that does not know the first one's
+theorems.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
@@ -263,7 +263,7 @@ porism generalize data/imo_ag_30.txt:2004_p1
 # let the small language model suggest the points (first: pip install torch numpy)
 porism prove --model --no-sines --no-squares
 
-# the benchmarks: two seconds, and an hour and a half divided by the number of cores
+# the benchmarks: 16 seconds and an hour and a half, divided by the number of cores
 porism bench data/imo_ag_30.txt
 python scripts/fetch_benchmarks.py && porism bench data/held_out/hageo_409.txt
 ```
