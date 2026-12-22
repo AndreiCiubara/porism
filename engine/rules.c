@@ -477,6 +477,9 @@ typedef struct {
   int32_t hash[NHASH];
   int32_t used[NCLS + NTRI + 8];
   int nused;
+  int32_t at[MAXP][MAXP][MAXP]; /* class of the angle at i between j and k */
+  int32_t order[NCLS];
+  double size[NCLS];
 } sinegraph;
 
 static _Thread_local sinegraph *W;
@@ -520,7 +523,7 @@ static void build(figure *f, sinegraph *w) {
     const fe k = fe_int(special[i]), s = fe_sub(turns(1), k);
     w->key[w->nc] = k < s ? k : s;
     lookup(w, w->key[w->nc], w->key, w->nc);
-    w->nc++;
+    w->size[w->nc++] = special[i];
   }
   for (int k = 2; k < n; k++)
     for (int j = 1; j < k; j++)
@@ -534,8 +537,11 @@ static void build(figure *f, sinegraph *w) {
           w->opp[t][e] = L(b, c);
           w->key[w->nc] = corner_key(f, a, b, c);
           const int id = lookup(w, w->key[w->nc], w->key, w->nc);
-          if (id == w->nc) w->nc++;
-          w->cls[t][e] = id;
+          if (id == w->nc) {
+            const double x = fabs(f->val[DIR][VAR(a, c)] - f->val[DIR][VAR(a, b)]);
+            w->size[w->nc++] = x < 90 ? x : 180 - x;
+          }
+          w->cls[t][e] = w->at[a][b][c] = w->at[a][c][b] = id;
         }
       }
   clear_hash(w);
@@ -773,79 +779,126 @@ static void rule_sines(figure *f) {
   clear_hash(w);
 }
 
-/* X and Y on the same side of an angle at P, with sin APX : sin BPX = sin APY : sin BPY, are on one
- * ray. Needs the potentials of the last search, so it runs when nothing else applies. */
-static int class_at(const figure *f, sinegraph *w, int p, int a, int b) {
-  return figure_turn(f, p, a, b) ? lookup(w, corner_key(f, p, a, b), w->key, -1) : -1;
+/* Two equal angles, cut in the same ratio of sines, are cut at the same place: if APB = A'P'B' and
+ * sin APX : sin XPB = sin A'P'X' : sin X'P'B', then APX = A'P'X'. With both angles at one vertex
+ * this is Ceva's theorem and its relatives, such as isogonal conjugates. */
+
+typedef struct {
+  uint8_t p, y, z;
+} angle;
+
+/* the angle a, which is in the class of corner e of triangle t, up to supplement */
+static int tie(const figure *f, const sinegraph *w, int t, int e, angle a, rel *r) {
+  for (int s = 1; s >= -1; s -= 2) {
+    if (t < 0) {
+      *r = rel_new(DIR);
+      rel_put(r, VAR(a.p, a.z), 1);
+      rel_put(r, VAR(a.p, a.y), -1);
+      if (rel_angle(f, r, s * e) && figure_implies(f, r)) return 1;
+      continue;
+    }
+    const uint8_t *v = w->v[t];
+    *r = rel_corner(f, a.p, a.y, a.z, v[e], v[(e + 1) % 3], v[(e + 2) % 3], s);
+    if (rel_error(f, r) < 1e-4 && figure_implies(f, r)) return r->n > 0;
+  }
+  return 0;
 }
 
+static int cut_alike(figure *f, sinegraph *w, int p, int a, int x, int b, int q, int c, int y, int d) {
+  const int k[4] = {w->at[p][a][x], w->at[p][x][b], w->at[q][c][y], w->at[q][y][d]};
+  for (int i = 0; i < 4; i++)
+    if (w->ccomp[k[i]] < 0) return 0;
+  if (fe_add(w->cpot[k[0]], w->cpot[k[3]]) != fe_add(w->cpot[k[1]], w->cpot[k[2]])) return 0;
+  const int across = w->ccomp[k[0]] != w->ccomp[k[1]]; /* which classes are joined by paths */
+  const int from[2] = {0, across ? 1 : 2}, to[2] = {across ? 2 : 1, 3};
+  if (w->ccomp[k[from[0]]] != w->ccomp[k[to[0]]] || w->ccomp[k[from[1]]] != w->ccomp[k[to[1]]]) return 0;
+  rel r, whole_;
+  int sign = 0;
+  for (int s = 1; s >= -1 && !sign; s -= 2) {
+    whole_ = rel_corner(f, p, a, b, q, c, d, s);
+    r = rel_corner(f, p, a, x, q, c, y, s);
+    if (rel_error(f, &whole_) < 1e-4 && figure_implies(f, &whole_) && rel_error(f, &r) < 1e-4) sign = s;
+  }
+  if (!sign || figure_implies(f, &r)) return 0;
+  visit path_[2][MAXPATH];
+  int n[2];
+  for (int i = 0; i < 2; i++) {
+    n[i] = path(w, k[from[i]], k[to[i]], path_[i], 6);
+    if (n[i] < 1) return 0;
+  }
+  if (!f->recording) return figure_add(f, &r, R_CEVA, NULL, 0, NULL, 0);
+
+  const angle part[4] = {{(uint8_t)p, (uint8_t)a, (uint8_t)x}, {(uint8_t)p, (uint8_t)x, (uint8_t)b},
+                         {(uint8_t)q, (uint8_t)c, (uint8_t)y}, {(uint8_t)q, (uint8_t)y, (uint8_t)d}};
+  uint8_t pt[48] = {(uint8_t)p, (uint8_t)a, (uint8_t)x, (uint8_t)b, (uint8_t)q, (uint8_t)c, (uint8_t)y, (uint8_t)d, (uint8_t)n[0]};
+  rel prem[2 * MAXPATH + 8], length = rel_new(LOG);
+  int nprem = 0, npt = 9;
+  if (whole_.n) prem[nprem++] = whole_;
+  const int twice = has_special(path_[0], n[0]) || has_special(path_[1], n[1]) ? 2 : 1;
+  for (int i = 0; i < 2; i++) {
+    const visit *v = path_[i], *end = &v[n[i] - 1];
+    if (tie(f, w, v->t, v->in, part[from[i]], &prem[nprem])) nprem++;
+    nprem += put_links(f, w, v, n[i], 0, prem + nprem);
+    if (tie(f, w, end->t, end->out, part[to[i]], &prem[nprem])) nprem++;
+    npt += put_points(w, pt + npt, v, n[i]);
+    put_path(w, &length, v, n[i], i ? -1 : 1, twice);
+  }
+  if (length.n) prem[nprem++] = length;
+  return figure_add(f, &r, R_CEVA, pt, npt, prem, nprem);
+}
+
+static _Thread_local const double *size_of;
+static int by_size(const void *a, const void *b) {
+  const double x = size_of[*(const int32_t *)a], y = size_of[*(const int32_t *)b];
+  return x != y ? (x > y) - (x < y) : *(const int32_t *)a - *(const int32_t *)b;
+}
+
+/* One corner per pair of rays: larger triangles on the same rays say the same thing. */
+static int rays(const figure *f, const sinegraph *w, int c, angle *out, int max) {
+  int n = 0;
+  for (int i = w->start[c]; i < w->start[c + 1] && n < max; i++) {
+    const uint8_t *v = w->v[w->edge[i] / 3];
+    const int e = w->edge[i] % 3;
+    const angle a = {v[e], v[(e + 1) % 3], v[(e + 2) % 3]};
+    int seen = 0;
+    for (int j = 0; j < n && !seen; j++)
+      seen = out[j].p == a.p && ((D(a.p, a.y) == D(a.p, out[j].y) && D(a.p, a.z) == D(a.p, out[j].z)) ||
+                                 (D(a.p, a.y) == D(a.p, out[j].z) && D(a.p, a.z) == D(a.p, out[j].y)));
+    if (!seen) out[n++] = a;
+  }
+  return n;
+}
+
+/* Classes that look equal on the diagram, but are not known to be. Uses the graph and the
+ * potentials of the last search, so it runs when nothing else applies. */
 static void rule_ceva(figure *f) {
   sinegraph *w = W;
-  if (!w) return;
-  build(f, w); /* the search overwrote the keys; the classes come out in the same order */
-  for (int c = 0; c < w->nc; c++) lookup(w, w->key[c], w->key, c);
-  for (int i = 0; i < f->triples.n; i++) {
-    const triple t = f->triples.v[i];
-    if (t.ok) continue;
-    const uint8_t v[3] = {t.a, t.m, t.b};
-    int done = 0;
-    for (int e = 0; e < 3 && !done; e++) {
-      const uint8_t p = v[e], x = v[(e + 1) % 3], y = v[(e + 2) % 3];
-      for (int b = 1; b < f->n && !done; b++) {
-        if (b == p || b == x || b == y) continue;
-        const int bx = class_at(f, w, p, b, x), by = class_at(f, w, p, b, y);
-        if (bx < 0 || by < 0 || w->ccomp[bx] < 0 || w->ccomp[by] < 0) continue;
-        for (int a = 0; a < b && !done; a++) {
-          if (a == p || a == x || a == y || !figure_turn(f, p, a, b)) continue;
-          const int ax = class_at(f, w, p, a, x), ay = class_at(f, w, p, a, y);
-          if (ax < 0 || ay < 0 || w->ccomp[ax] != w->ccomp[bx] || w->ccomp[ay] != w->ccomp[by]) continue;
-          if (fe_sub(w->cpot[ax], w->cpot[bx]) != fe_sub(w->cpot[ay], w->cpot[by])) continue;
-          visit q[2][MAXPATH];
-          const int m = path(w, ax, bx, q[0], 6), n = path(w, ay, by, q[1], 6);
-          if (m < 1 || n < 1) continue;
-          rel r = coll(f, p, x, y), prem[2 * MAXPATH + 6];
-          uint8_t pt[42] = {p, (uint8_t)a, (uint8_t)b, x, y, (uint8_t)m};
-          int nl = 0, np = 6;
-          for (int s = 0; s < 2; s++) {
-            const int k = s ? n : m;
-            const uint8_t z = s ? y : x;
-            np += put_points(w, pt + np, q[s], k);
-            nl += put_links(f, w, q[s], k, 0, prem + nl);
-            /* the ends of the path are the angles at P */
-            const uint8_t ends[2] = {(uint8_t)a, (uint8_t)b};
-            for (int g = 0; g < 2; g++) {
-              const visit *u = g ? &q[s][k - 1] : &q[s][0];
-              const int corner = g ? u->out : u->in;
-              rel link;
-              int ok = 0;
-              if (u->t < 0) {
-                for (int h = 0; h < 2 && !ok; h++) {
-                  link = rel_new(DIR);
-                  rel_put(&link, VAR(p, z), 1);
-                  rel_put(&link, VAR(p, ends[g]), -1);
-                  ok = rel_angle(f, &link, h ? -corner : corner) && figure_implies(f, &link);
-                }
-              } else {
-                const uint8_t *vv = w->v[u->t];
-                for (int h = 0; h < 2 && !ok; h++) {
-                  link = rel_corner(f, p, ends[g], z, vv[corner], vv[(corner + 1) % 3], vv[(corner + 2) % 3],
-                                    h ? -1 : 1);
-                  ok = rel_error(f, &link) < 1e-4 && figure_implies(f, &link);
-                }
-              }
-              if (ok && link.n) prem[nl++] = link;
-            }
+  enum { NRAY = 12 };
+  int m = 0;
+  for (int c = NSPECIAL; c < w->nc; c++)
+    if (w->ccomp[c] >= 0) w->order[m++] = c;
+  size_of = w->size;
+  qsort(w->order, (size_t)m, sizeof(int32_t), by_size);
+  for (int i = 0; i < m; i++)
+    for (int j = i + 1; j < m && w->size[w->order[j]] - w->size[w->order[i]] < 1e-5; j++) {
+      angle s[NRAY], t[NRAY];
+      const int ns = rays(f, w, w->order[i], s, NRAY), nt = rays(f, w, w->order[j], t, NRAY);
+      int done = 0;
+      for (int k = 0; k < ns * nt * 4 && !done; k++) {
+        angle a = s[k / 4 / nt], c = t[k / 4 % nt];
+        if (k & 1) a = (angle){a.p, a.z, a.y};
+        if (k & 2) c = (angle){c.p, c.z, c.y};
+        /* y is the common side, z the cut; look for the other sides */
+        for (int b = 0; b < f->n && !done; b++) {
+          if (b == a.p || !figure_turn(f, a.p, a.y, b) || !figure_turn(f, a.p, a.z, b)) continue;
+          const int whole_ = w->at[a.p][a.y][b];
+          for (int d = 0; d < f->n && !done; d++) {
+            if (d == c.p || !figure_turn(f, c.p, c.y, d) || !figure_turn(f, c.p, c.z, d)) continue;
+            if (w->at[c.p][c.y][d] == whole_) done = cut_alike(f, w, a.p, a.y, a.z, b, c.p, c.y, c.z, d);
           }
-          const int k = has_special(q[0], m) || has_special(q[1], n) ? 2 : 1;
-          prem[nl] = rel_new(LOG);
-          put_path(w, &prem[nl], q[0], m, 1, k);
-          put_path(w, &prem[nl++], q[1], n, -1, k);
-          done = figure_add(f, &r, R_CEVA, pt, np, prem, nl);
         }
       }
     }
-  }
-  clear_hash(w);
 }
 
 /* ---------- closure ---------- */

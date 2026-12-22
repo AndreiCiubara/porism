@@ -59,19 +59,12 @@ fe sys_eval(const linsys *s, const rel *r) {
   return sum;
 }
 
-void sys_add(linsys *s, const rel *r, fe value) {
+/* Intersect the solution space with the hyperplane whose gradient along each direction is g and on
+ * which x is off by `value`. */
+static void cut(linsys *s, const fe *g, fe value) {
   const size_t cap = (size_t)s->cap;
   const int nf = s->nf;
-  fe g[MAXP * MAXP / 2 + NCONST];
-  int16_t idx[MAXP * MAXP / 2 + NCONST];
-  /* gradient of the relation along each direction */
-  memset(g, 0, (size_t)nf * sizeof(fe));
-  for (int i = 0; i < r->n; i++) {
-    const fe *row = s->basis + (size_t)r->t[i].v * cap;
-    const int c = r->t[i].c;
-    for (int k = 0; k < nf; k++)
-      if (row[k]) g[k] = fe_add(g[k], fe_scale(row[k], c));
-  }
+  int16_t idx[MAXV];
   int m = 0, piv = -1;
   for (int k = 0; k < nf; k++)
     if (g[k]) {
@@ -103,4 +96,92 @@ void sys_add(linsys *s, const rel *r, fe value) {
     s->nz[piv] = s->nz[last];
   }
   s->nf = last;
+}
+
+void sys_add(linsys *s, const rel *r, fe value) {
+  fe g[MAXV];
+  memset(g, 0, (size_t)s->nf * sizeof(fe));
+  for (int i = 0; i < r->n; i++) {
+    const fe *row = s->basis + (size_t)r->t[i].v * (size_t)s->cap;
+    const int c = r->t[i].c;
+    for (int k = 0; k < s->nf; k++)
+      if (row[k]) g[k] = fe_add(g[k], fe_scale(row[k], c));
+  }
+  cut(s, g, value);
+}
+
+/* ---------- comparing a system with a larger one ---------- */
+
+/* Reduce `row` by the rows already in echelon form; returns its pivot column, or -1. */
+static int echelon(const fe *rows, const int16_t *lead, int n, int width, fe *row, int tail) {
+  for (int i = 0; i < n; i++) {
+    const fe c = row[lead[i]];
+    if (!c) continue;
+    const fe *r = rows + (size_t)i * (size_t)(width + tail);
+    for (int k = 0; k < width + tail; k++)
+      if (r[k]) row[k] = fe_sub(row[k], fe_mul(c, r[k]));
+  }
+  for (int k = 0; k < width; k++)
+    if (row[k]) {
+      const fe inv = fe_inv(row[k]);
+      for (int j = 0; j < width + tail; j++)
+        if (row[j]) row[j] = fe_mul(row[j], inv);
+      return k;
+    }
+  return -1;
+}
+
+/* Variables whose values determine a solution, one per direction of the basis. */
+int sys_frame(const linsys *s, int16_t *frame) {
+  int n = 0;
+  fe *rows = malloc((size_t)(s->nf + 1) * (size_t)(s->nf + 1) * sizeof(fe));
+  int16_t lead[MAXV];
+  for (int v = 0; v < s->nv && n < s->nf; v++) {
+    fe *row = rows + (size_t)n * (size_t)s->nf;
+    memcpy(row, s->basis + (size_t)v * (size_t)s->cap, (size_t)s->nf * sizeof(fe));
+    const int k = echelon(rows, lead, n, s->nf, row, 0);
+    if (k < 0) continue;
+    lead[n] = (int16_t)k;
+    frame[n++] = (int16_t)v;
+  }
+  free(rows);
+  return n;
+}
+
+/* `big` knows everything `s` knows and has more variables. How many independent relations does it
+ * hold between the variables of `s` that do not follow from `s`? With `learn`, add them. */
+int sys_gain(linsys *s, const int16_t *frame, const linsys *big, int learn) {
+  const int n = s->nf, width = big->nf, tail = learn ? n : 0;
+  if (!n) return 0;
+  const size_t stride = (size_t)(width + tail);
+  fe *rows = calloc((size_t)(n + 1) * (stride + 1), sizeof(fe));
+  int16_t lead[MAXV];
+  int rank = 0, gain = 0;
+  for (int i = 0; i < n; i++) {
+    fe *row = rows + (size_t)rank * stride;
+    memset(row, 0, stride * sizeof(fe));
+    memcpy(row, big->basis + (size_t)frame[i] * (size_t)big->cap, (size_t)width * sizeof(fe));
+    if (learn) row[width + i] = 1;
+    const int k = echelon(rows, lead, rank, width, row, tail);
+    if (k >= 0) {
+      lead[rank++] = (int16_t)k;
+      continue;
+    }
+    gain++;
+    if (!learn) continue;
+    /* a combination w of the frame that is constant on every solution of `big` */
+    fe g[MAXV], value = 0;
+    memset(g, 0, (size_t)s->nf * sizeof(fe));
+    for (int j = 0; j < n; j++) {
+      const fe w = row[width + j];
+      if (!w) continue;
+      const fe *b = s->basis + (size_t)frame[j] * (size_t)s->cap;
+      for (int c = 0; c < s->nf; c++)
+        if (b[c]) g[c] = fe_add(g[c], fe_mul(w, b[c]));
+      value = fe_add(value, fe_mul(w, fe_sub(s->x[frame[j]], big->x[frame[j]])));
+    }
+    cut(s, g, value);
+  }
+  free(rows);
+  return gain;
 }

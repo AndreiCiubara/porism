@@ -19,9 +19,10 @@
 #include "field.h"
 
 enum {
-  MAXP = 56,   /* points in a figure */
+  MAXP = 64,   /* points in a figure */
   MAXT = 28,   /* terms in one relation */
   NCONST = 4,  /* leading variables of every system that stand for constants */
+  MAXV = NCONST + MAXP * (MAXP - 1) / 2,
   NAMELEN = 12
 };
 
@@ -66,6 +67,8 @@ void sys_copy(linsys *dst, const linsys *src);
 void sys_grow(linsys *s, int nv, uint64_t *rng);
 fe sys_eval(const linsys *s, const rel *r);
 void sys_add(linsys *s, const rel *r, fe value);
+int sys_frame(const linsys *s, int16_t *frame);
+int sys_gain(linsys *s, const int16_t *frame, const linsys *big, int learn);
 
 /* ---------- rules ---------- */
 
@@ -97,7 +100,7 @@ typedef enum {
   R_RADICAL,    /* converse */
   R_SINES,      /* law of sines around a cycle of triangles */
   R_ARCSINE,    /* equal sines: equal or supplementary angles */
-  R_CEVA,       /* two rays that cut an angle in the same ratio of sines coincide */
+  R_CEVA,       /* equal angles cut in the same ratio of sines are cut at the same place */
   NRULE
 } rule_id;
 
@@ -201,7 +204,7 @@ typedef struct { uint8_t i[4], j[4]; int8_t s; } power;            /* two equal 
 
 typedef struct {
   rel concl;
-  uint8_t rule, npt, pt[42];
+  uint8_t rule, npt, pt[48];
   uint8_t nprem;
   rel *prem;
   int level;
@@ -305,6 +308,7 @@ typedef struct {
   int use;          /* USE_* */
   int points;       /* auxiliary points per attempt */
   int contest;      /* candidates compared for each point; 1 means uniform choice */
+  int forget;       /* throw away what failed attempts prove about the original figure */
   long attempts;    /* budget */
   double seconds;   /* budget, 0 for none */
   int threads;
@@ -318,6 +322,8 @@ typedef struct {
   problem extended;  /* the problem with the auxiliary points that are needed */
   vec pts[MAXP];     /* its diagram */
   int extra;         /* how many were added */
+  int porisms;       /* attempts that failed but taught something */
+  int episodes;
 } search_result;
 
 int propose(problem *p, vec *pts, uint64_t *rng, int contest, int recent);

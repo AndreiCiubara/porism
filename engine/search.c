@@ -8,9 +8,11 @@
  * circles pass is worth a name. Each point is the winner of a small contest between random
  * constructions, scored by the coincidences they create.
  */
+#include <limits.h>
 #include <math.h>
 #include <pthread.h>
 #include <stdatomic.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -61,7 +63,8 @@ static void menu_init(void) {
   menu_total = total;
 }
 
-/* Lines and circles through x that meet the figure in more points than any generic point would. */
+/* How conspicuous x is: lines and circles through x that already pass through two or three points,
+ * circles through x centred at one, points of the figure at the same distance from x. */
 static int coincidences(const vec *P, int n, vec x) {
   double dir[MAXP], d2[MAXP];
   vec inv[MAXP];
@@ -85,6 +88,12 @@ static int coincidences(const vec *P, int n, vec x) {
     }
     if (line > 0) score += 2 * line;
     score += equal;
+    int circle = 0; /* centred at i */
+    for (int j = 0; j < n && !circle; j++) {
+      const double ux = P[i].x - P[j].x, uy = P[i].y - P[j].y;
+      circle = j != i && fabs(ux * ux + uy * uy - d2[i]) < 1e-9 * d2[i];
+    }
+    score += 2 * circle;
   }
   /* an inversion centred at x turns circles through x into lines */
   for (int k = 2; k < n; k++)
@@ -143,6 +152,15 @@ static int random_clause(problem *p, vec *pts, uint64_t *rng, int recent, clause
   return 1;
 }
 
+/* x1, x2, ... skipping names that are taken */
+static void name_point(problem *p, int n) {
+  for (int id = 1, used = 1; used; id++) {
+    snprintf(p->pt[n], NAMELEN, "x%d", id % 100000);
+    used = 0;
+    for (int i = 0; i < n; i++) used |= !strcmp(p->pt[i], p->pt[n]);
+  }
+}
+
 /* Append one auxiliary point to a problem and its diagram: the best of `contest` candidates. */
 int propose(problem *p, vec *pts, uint64_t *rng, int contest, int recent) {
   menu_init();
@@ -158,18 +176,7 @@ int propose(problem *p, vec *pts, uint64_t *rng, int contest, int recent) {
   }
   if (top < 0) return 0;
   const int n = p->npt;
-  int id = 1;
-  for (int used = 1; used; id++) {
-    p->pt[n][0] = 'x';
-    int v = id, len = 1;
-    char d[8];
-    int nd = 0;
-    while (v) d[nd++] = (char)('0' + v % 10), v /= 10;
-    while (nd) p->pt[n][len++] = d[--nd];
-    p->pt[n][len] = 0;
-    used = 0;
-    for (int i = 0; i < n; i++) used |= !strcmp(p->pt[i], p->pt[n]);
-  }
+  name_point(p, n);
   p->owner[n] = (uint8_t)p->nclause;
   p->cl[p->nclause++] = best;
   p->npt++;
@@ -209,96 +216,440 @@ static int remove_point(problem *p, vec *pts, int k) {
   return 1;
 }
 
+/* ---------- by-products ----------
+ *
+ * An attempt that misses the goal may still prove something new about the points of the original
+ * figure. The auxiliary points are gone, the fact stays: later attempts start from it. The final
+ * proof contains the auxiliary points of every by-product it relies on.
+ */
+
 typedef struct {
-  const problem *p;
+  int n[NSYS];
+  int16_t *v[NSYS]; /* sys_frame of each system of the base figure */
+} frames;
+
+static void frames_set(frames *w, const figure *base) {
+  for (int s = 0; s < NSYS; s++) {
+    w->v[s] = realloc(w->v[s], (size_t)base->sys[s].nv * sizeof(int16_t));
+    w->n[s] = sys_frame(&base->sys[s], w->v[s]);
+  }
+}
+
+static void frames_free(frames *w) {
+  for (int s = 0; s < NSYS; s++) free(w->v[s]);
+}
+
+/* independent facts about the points of `base` that `f` knows and `base` does not */
+static int gain(figure *base, const frames *w, const figure *f, int learn) {
+  int g = 0;
+  for (int s = 0; s < NSYS; s++) {
+    if (s == SQR && !(base->use & USE_SQUARES)) continue;
+    g += sys_gain(&base->sys[s], w->v[s], &f->sys[s], learn);
+  }
+  return g;
+}
+
+enum {
+  BATCH = 64,    /* attempts between two updates of the base figure */
+  EPISODE = 512, /* attempts per episode, and per extension of a fruitful one */
+  STAY = 4       /* extensions of one episode */
+};
+
+typedef struct {
+  problem p;
+  vec pts[MAXP];
+} drawing;
+
+typedef struct {
   const search_options *o;
-  const figure *base;
-  const vec *pts;
+  drawing from;             /* the figure that attempts extend */
+  figure *base;             /* what is known about it */
+  frames frame;
   double start;
-  atomic_long next, found; /* next attempt to run, smallest attempt that succeeded */
+  long first, last;         /* the batch */
+  atomic_long next, found;  /* next attempt to run, smallest attempt that succeeded */
+  figure *useful[BATCH];    /* closed figures that know more than the base */
+  drawing **kept;           /* the drawings that taught something */
+  int nkept;
 } job;
 
-static void setup(const job *j, long attempt, problem *q, vec *pts) {
-  uint64_t rng = j->o->seed * 0x2545F4914F6CDD1Dull + (uint64_t)attempt * 0x9E3779B97F4A7C15ull;
-  *q = *j->p;
-  memcpy(pts, j->pts, (size_t)q->npt * sizeof(vec));
+static uint64_t stream(uint64_t seed, uint64_t kind, uint64_t i) {
+  uint64_t s = seed * 0x2545F4914F6CDD1Dull + kind;
+  return mix64(&s) + i * 0x9E3779B97F4A7C15ull;
+}
+
+/* The figure of one attempt: the base and its auxiliary points. */
+static void setup(const job *j, long attempt, drawing *d) {
+  uint64_t rng = stream(j->o->seed, 0, (uint64_t)attempt);
+  const int n = j->from.p.npt;
+  d->p = j->from.p;
+  memcpy(d->pts, j->from.pts, (size_t)n * sizeof(vec));
   for (int i = 0; i < j->o->points; i++)
-    if (!propose(q, pts, &rng, j->o->contest, i > 0)) break;
+    if (!propose(&d->p, d->pts, &rng, j->o->contest, i > 0)) break;
+}
+
+/* Add the points and clauses of d beyond the first n points to a copy of f. */
+static figure *extend(const figure *f, const drawing *d) {
+  const int n = f->n;
+  figure *g = figure_copy(f, d->p.npt);
+  if (d->p.npt == n) return g;
+  figure_place(g, d->pts + n, d->p.npt - n);
+  for (int k = d->p.owner[n]; k < d->p.nclause; k++) {
+    fact h[16];
+    const int m = clause_facts(&d->p, k, h, 16);
+    for (int a = 0; a < m; a++) figure_given(g, &h[a]);
+  }
+  return g;
 }
 
 static void *work(void *arg) {
   job *j = arg;
-  const int n = j->p->npt;
-  problem *q = malloc(sizeof *q);
-  vec pts[MAXP];
+  drawing *d = malloc(sizeof *d);
   for (;;) {
     const long i = atomic_fetch_add(&j->next, 1);
-    if (i >= j->o->attempts || i > atomic_load(&j->found)) break;
+    if (i >= j->last || i > atomic_load(&j->found)) break;
     if (j->o->seconds > 0 && now() - j->start > j->o->seconds) break;
-    setup(j, i, q, pts);
-    if (q->npt == n) continue;
-    figure *f = figure_copy(j->base, q->npt);
-    figure_place(f, pts + n, q->npt - n);
-    for (int k = j->p->nclause; k < q->nclause; k++) {
-      fact h[16];
-      const int m = clause_facts(q, k, h, 16);
-      for (int a = 0; a < m; a++) figure_given(f, &h[a]);
-    }
-    if (figure_close(f, &q->goal, 200) && !f->bad) {
+    setup(j, i, d);
+    if (d->p.npt == j->from.p.npt) continue;
+    figure *f = extend(j->base, d);
+    if (figure_close(f, &d->p.goal, 200) && !f->bad) {
       long old = atomic_load(&j->found);
       while (i < old && !atomic_compare_exchange_weak(&j->found, &old, i)) {}
+    } else if (!j->o->forget && !f->bad && gain(j->base, &j->frame, f, 0)) {
+      j->useful[i - j->first] = f;
+      continue;
     }
     figure_free(f);
   }
-  free(q);
+  free(d);
   return NULL;
 }
 
+/* Run the attempts first..last-1; returns the first that succeeded, or -1. */
+static long run_batch(job *j) {
+  pthread_t th[64];
+  const int nt = j->o->threads < 1 ? 1 : j->o->threads > 64 ? 64 : j->o->threads;
+  atomic_init(&j->next, j->first);
+  atomic_init(&j->found, LONG_MAX);
+  for (int i = 1; i < nt; i++) pthread_create(&th[i], NULL, work, j);
+  work(j);
+  for (int i = 1; i < nt; i++) pthread_join(th[i], NULL);
+  const long hit = atomic_load(&j->found);
+  return hit == LONG_MAX ? -1 : hit;
+}
+
+static drawing *keep(job *j) {
+  j->kept = realloc(j->kept, (size_t)(j->nkept + 1) * sizeof *j->kept);
+  return j->kept[j->nkept++] = malloc(sizeof(drawing));
+}
+
+static void forget(job *j) {
+  for (int i = 0; i < j->nkept; i++) free(j->kept[i]);
+  j->nkept = 0;
+}
+
+/* Remove the points without which the drawing still teaches the base as much. */
+static void trim(const job *j, drawing *d, int worth) {
+  drawing *e = malloc(sizeof *e);
+  for (int k = d->p.npt - 1; k >= j->from.p.npt; k--) {
+    *e = *d;
+    if (!remove_point(&e->p, e->pts, k)) continue;
+    figure *f = extend(j->base, e);
+    figure_close(f, NULL, 200);
+    if (!f->bad && gain(j->base, &j->frame, f, 0) >= worth) *d = *e;
+    figure_free(f);
+  }
+  free(e);
+}
+
+/* Teach the base what the useful attempts of the batch found. */
+static int learn(job *j) {
+  int learned = 0;
+  for (int i = 0; i < BATCH; i++) {
+    figure *f = j->useful[i];
+    j->useful[i] = NULL;
+    if (!f) continue;
+    const int worth = gain(j->base, &j->frame, f, 0);
+    if (worth) {
+      drawing *d = keep(j);
+      setup(j, j->first + i, d);
+      trim(j, d, worth);
+      gain(j->base, &j->frame, f, 1);
+      frames_set(&j->frame, j->base);
+      learned++;
+    }
+    figure_free(f);
+  }
+  if (learned) {
+    figure_close(j->base, NULL, 200);
+    frames_set(&j->frame, j->base);
+  }
+  return learned;
+}
+
+/* Append the points of q beyond the first n to r. Points that r already has are not repeated. */
+static int append_points(drawing *r, const drawing *q, int n) {
+  uint8_t to[MAXP];
+  for (int i = 0; i < n; i++) to[i] = (uint8_t)i;
+  if (q->p.npt == n) return 1;
+  for (int k = q->p.owner[n]; k < q->p.nclause; k++) {
+    clause c = q->p.cl[k];
+    const int x = c.pt[0];
+    int same = -1;
+    for (int i = 0; i < r->p.npt; i++)
+      if (hypot(r->pts[i].x - q->pts[x].x, r->pts[i].y - q->pts[x].y) < 1e-6) same = i;
+    if (same >= 0) {
+      to[x] = (uint8_t)same;
+      continue;
+    }
+    if (r->p.npt >= MAXP || r->p.nclause >= MAXP) return 0;
+    const int m = r->p.npt;
+    to[x] = (uint8_t)m;
+    c.pt[0] = (uint8_t)m;
+    for (int i = 0; i < c.ncall; i++)
+      for (int a = 0; a < c.calls[i].narg; a++) c.calls[i].arg[a] = to[c.calls[i].arg[a]];
+    r->pts[m] = q->pts[x];
+    name_point(&r->p, m);
+    r->p.owner[m] = (uint8_t)r->p.nclause;
+    r->p.cl[r->p.nclause++] = c;
+    r->p.npt++;
+  }
+  return 1;
+}
+
+/* The smallest union of the drawings (dropping whole drawings, then points) that still works:
+ * proves the goal, or, with `j`, teaches the base as much as `worth`. */
+static int works(const drawing *d, int use, const job *j, int worth) {
+  if (!j) return closes(&d->p, d->pts, use);
+  figure *f = extend(j->base, d);
+  figure_close(f, NULL, 200);
+  const int ok = !f->bad && gain(j->base, &j->frame, f, 0) >= worth;
+  figure_free(f);
+  return ok;
+}
+
+static int distil(const drawing *from, drawing **kept, int nkept, int use, const job *j, int worth, drawing *out) {
+  const int n = from->p.npt;
+  uint8_t *on = malloc((size_t)nkept + 1);
+  memset(on, 1, (size_t)nkept + 1);
+  drawing *d = malloc(sizeof *d);
+  int solved = 0;
+  for (int i = nkept; i >= 0; i--) { /* first with everything, then without drawing i */
+    if (i < nkept) on[i] = 0;
+    *d = *from;
+    int ok = 1;
+    for (int k = 0; k < nkept && ok; k++)
+      if (on[k]) ok = append_points(d, kept[k], n);
+    if (ok && works(d, use, j, worth)) *out = *d, solved = 1;
+    else if (i < nkept) on[i] = 1;
+  }
+  for (int k = out->p.npt - 1; solved && k >= n; k--) {
+    *d = *out;
+    if (remove_point(&d->p, d->pts, k) && works(d, use, j, worth)) *out = *d;
+  }
+  free(d);
+  free(on);
+  return solved;
+}
+
+/* ---------- the points that open an episode ---------- */
+
+typedef struct {
+  vec x;
+  int score, ndef;
+  clause def[8]; /* different constructions of the same point give different facts to start from */
+} nominee;
+
+typedef struct {
+  int n, cap;
+  struct { vec x; clause def; } *v;
+} ballot;
+
+static int by_score(const void *a, const void *b) {
+  const nominee *x = a, *y = b;
+  if (x->score != y->score) return y->score - x->score;
+  return x->x.x != y->x.x ? (x->x.x > y->x.x) - (x->x.x < y->x.x) : (x->x.y > y->x.y) - (x->x.y < y->x.y);
+}
+
+static void put_point(drawing *d, vec x, const clause *c) {
+  const int n = d->p.npt;
+  d->pts[n] = x;
+  name_point(&d->p, n);
+  d->p.owner[n] = (uint8_t)d->p.nclause;
+  d->p.cl[d->p.nclause++] = *c;
+  d->p.npt++;
+}
+
+/* The most conspicuous points among a few thousand random constructions, in order. Two
+ * constructions of one point are both listed if each knows something the other does not. */
+static ballot *nominate(const drawing *d, const figure *base, uint64_t rng) {
+  enum { TRIES = 8192, POINTS = 256 };
+  problem p = d->p;
+  vec pts[MAXP];
+  memcpy(pts, d->pts, sizeof pts);
+  int n = 0;
+  nominee *all = malloc(TRIES * sizeof *all);
+  int32_t *cell = malloc(65536 * sizeof(int32_t));
+  memset(cell, 0xff, 65536 * sizeof(int32_t));
+  for (int i = 0; i < TRIES && p.npt < MAXP && p.nclause < MAXP; i++) {
+    clause c;
+    if (!random_clause(&p, pts, &rng, 0, &c)) continue;
+    const vec x = pts[p.npt];
+    uint64_t key = (uint64_t)(int64_t)llround(x.x * 1e6) * 0x9E3779B97F4A7C15ull + (uint64_t)(int64_t)llround(x.y * 1e6);
+    uint32_t h = (uint32_t)(mix64(&key) & 65535);
+    while (cell[h] >= 0 && hypot(all[cell[h]].x.x - x.x, all[cell[h]].x.y - x.y) > 1e-6) h = (h + 1) & 65535;
+    if (cell[h] < 0) {
+      cell[h] = n;
+      all[n++] = (nominee){.x = x, .score = coincidences(pts, p.npt, x)};
+    }
+    nominee *m = &all[cell[h]];
+    if (m->ndef < 8) m->def[m->ndef++] = c;
+  }
+  if (n) qsort(all, (size_t)n, sizeof *all, by_score);
+
+  ballot *b = calloc(1, sizeof *b);
+  drawing *e = malloc(sizeof *e);
+  for (int i = 0; i < n && i < POINTS; i++) {
+    figure *f[8];
+    frames w[8];
+    memset(w, 0, sizeof w);
+    for (int k = 0; k < all[i].ndef; k++) {
+      *e = *d;
+      put_point(e, all[i].x, &all[i].def[k]);
+      f[k] = extend(base, e);
+      figure_close(f[k], NULL, 200);
+      frames_set(&w[k], f[k]);
+      int covered = f[k]->bad;
+      for (int g = 0; g < k && !covered; g++) covered = f[g] && !gain(f[g], &w[g], f[k], 0);
+      if (covered) {
+        figure_free(f[k]);
+        f[k] = NULL;
+        continue;
+      }
+      for (int g = 0; g < k; g++)
+        if (f[g] && !gain(f[k], &w[k], f[g], 0)) figure_free(f[g]), f[g] = NULL;
+    }
+    for (int k = 0; k < all[i].ndef; k++) {
+      frames_free(&w[k]);
+      if (!f[k]) continue;
+      figure_free(f[k]);
+      if (b->n == b->cap) b->v = realloc(b->v, (size_t)(b->cap = 2 * b->cap + 64) * sizeof *b->v);
+      b->v[b->n].x = all[i].x;
+      b->v[b->n++].def = all[i].def[k];
+    }
+  }
+  free(e);
+  free(cell);
+  free(all);
+  return b;
+}
+
 /* Returns 1 if the goal was proved, possibly with auxiliary points. The answer depends on the seed
- * but not on the number of threads. */
+ * but not on the number of threads.
+ *
+ * The search is a sequence of episodes. The first works on the figure as given. Each of the others
+ * adds one conspicuous point for good and collects by-products about the enlarged figure; it lasts
+ * as long as they keep coming. What it learns about the original figure outlives it. */
 int search_solve(const problem *p, const search_options *o, search_result *r) {
   memset(r, 0, sizeof *r);
   menu_init();
   r->extended = *p;
   uint64_t rng = o->seed;
   if (!sketch_problem(p, r->pts, &rng, 5000, 20)) return 0;
-  job j = {.p = p, .o = o, .pts = r->pts, .start = now()};
-  figure *base = figure_new(p->npt, o->use, o->seed);
-  figure_load(base, p, r->pts);
-  r->solved = figure_close(base, &p->goal, 200) && !base->bad;
-  if (r->solved || o->attempts <= 0) {
-    r->seconds = now() - j.start;
-    figure_free(base);
-    return r->solved;
-  }
-  j.base = base;
-  atomic_init(&j.next, 0);
-  atomic_init(&j.found, o->attempts);
-  pthread_t th[64];
-  const int nt = o->threads < 1 ? 1 : o->threads > 64 ? 64 : o->threads;
-  for (int i = 1; i < nt; i++) pthread_create(&th[i], NULL, work, &j);
-  work(&j);
-  for (int i = 1; i < nt; i++) pthread_join(th[i], NULL);
-  const long hit = atomic_load(&j.found);
-  r->solved = hit < o->attempts;
-  if (r->solved) {
-    r->attempts = hit + 1;
-    setup(&j, hit, &r->extended, r->pts);
-    for (int k = r->extended.npt - 1; k >= p->npt; k--) {
-      problem q = r->extended;
-      vec pts[MAXP];
-      memcpy(pts, r->pts, sizeof pts);
-      if (remove_point(&q, pts, k) && closes(&q, pts, o->use)) {
-        r->extended = q;
-        memcpy(r->pts, pts, sizeof pts);
+  job *all = calloc(1, sizeof *all), *j = calloc(1, sizeof *j); /* the whole search, one episode */
+  all->o = j->o = o;
+  all->start = j->start = now();
+  all->from.p = *p;
+  memcpy(all->from.pts, r->pts, sizeof r->pts);
+  all->base = figure_new(p->npt, o->use, o->seed);
+  figure_load(all->base, p, r->pts);
+  r->solved = figure_close(all->base, &p->goal, 200) && !all->base->bad;
+  if (!r->solved && o->attempts > 0) frames_set(&all->frame, all->base);
+
+  drawing *out = malloc(sizeof *out);
+  ballot *list = NULL;
+  int over = 0;
+  for (int episode = 0; !r->solved && !over && r->attempts < o->attempts; episode++) {
+    j->from = all->from;
+    if (episode && p->npt + 1 < MAXP) {
+      if (!list) list = nominate(&all->from, all->base, stream(o->seed, 1, 0));
+      if (episode <= list->n) {
+        put_point(&j->from, list->v[episode - 1].x, &list->v[episode - 1].def);
+      } else {
+        uint64_t draw = stream(o->seed, 2, (uint64_t)episode);
+        propose(&j->from.p, j->from.pts, &draw, 8 * o->contest, 0);
       }
     }
-    r->extra = r->extended.npt - p->npt;
-  } else {
-    const long made = atomic_load(&j.next);
-    r->attempts = made < o->attempts ? made : o->attempts;
+    j->base = extend(all->base, &j->from);
+    r->solved = figure_close(j->base, &p->goal, 200) && !j->base->bad;
+    frames_set(&j->frame, j->base);
+    long left = EPISODE;
+    const long began = r->attempts;
+    if (getenv("TRACE")) { char t[200] = ""; if (episode) clause_print(&j->from.p, j->from.p.nclause - 1, t, 200); fprintf(stderr, "\n%d %s |", episode, t); }
+    int quiet = 0;
+    for (int stay = 0; !r->solved && !over && left > 0;) {
+      j->first = r->attempts;
+      j->last = j->first + BATCH < o->attempts ? j->first + BATCH : o->attempts;
+      const long hit = run_batch(j);
+      if (hit >= 0) {
+        r->attempts = hit + 1;
+        r->solved = 1;
+        setup(j, hit, keep(j));
+        for (int i = 0; i < BATCH; i++) figure_free(j->useful[i]), j->useful[i] = NULL;
+        break;
+      }
+      r->attempts = j->last;
+      left -= BATCH;
+      const int learned = learn(j);
+      r->porisms += learned;
+      if (learned && getenv("TRACE")) fprintf(stderr, " %ld:%d", j->last - began, learned);
+      quiet = learned ? 0 : quiet + 1;
+      if (learned) r->solved = figure_knows(j->base, &p->goal) && !j->base->bad;
+      if (left <= 0 && stay < STAY && quiet < EPISODE / BATCH / 2) stay++, left += EPISODE;
+      over = r->attempts >= o->attempts || (o->seconds > 0 && now() - j->start > o->seconds);
+    }
+    if (episode && (r->solved || j->nkept)) { /* the episode's own point comes first */
+      drawing *d = keep(j);
+      memmove(j->kept + 1, j->kept, (size_t)(j->nkept - 1) * sizeof *j->kept);
+      j->kept[0] = d;
+      *d = j->from;
+    }
+    if (r->solved) {
+      for (int i = 0; i < j->nkept; i++) *keep(all) = *j->kept[i];
+    } else if (j->nkept) {
+      const int worth = gain(all->base, &all->frame, j->base, 0);
+      if (worth && distil(&all->from, j->kept, j->nkept, o->use, all, worth, out)) {
+        *keep(all) = *out;
+        gain(all->base, &all->frame, j->base, 1);
+        figure_close(all->base, NULL, 200);
+        frames_set(&all->frame, all->base);
+        r->solved = figure_knows(all->base, &p->goal);
+      }
+    }
+    forget(j);
+    figure_free(j->base);
+    j->base = NULL;
+    r->episodes = episode + 1;
   }
-  r->seconds = now() - j.start;
-  figure_free(base);
+  if (r->solved && all->nkept) {
+    r->solved = distil(&all->from, all->kept, all->nkept, o->use, NULL, 0, out);
+    if (r->solved) {
+      r->extended = out->p;
+      memcpy(r->pts, out->pts, sizeof r->pts);
+      r->extra = out->p.npt - p->npt;
+    }
+  }
+  r->seconds = now() - all->start;
+  forget(all);
+  figure_free(all->base);
+  frames_free(&all->frame);
+  frames_free(&j->frame);
+  free(all->kept);
+  free(j->kept);
+  free(all);
+  free(j);
+  free(out);
+  if (list) free(list->v);
+  free(list);
   return r->solved;
 }
