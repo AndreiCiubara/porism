@@ -184,6 +184,95 @@ int propose(problem *p, vec *pts, uint64_t *rng, int contest, int recent) {
   return 1;
 }
 
+typedef struct {
+  int type; /* 0: line ab; 1: circle around a through b; 2: circle abc */
+  uint8_t a, b, c;
+  double u, v; /* direction, or centre */
+} curve;
+
+static int put_curve(curve *list, int n, int max, curve c) {
+  for (int i = 0; i < n; i++)
+    if ((list[i].type == 0) == (c.type == 0) &&
+        (c.type ? hypot(list[i].u - c.u, list[i].v - c.v) < 1e-7
+                : fabs(remainder(list[i].u - c.u, 3.14159265358979323846)) < 1e-9))
+      return n;
+  if (n < max) list[n++] = c;
+  return n;
+}
+
+/* The lines and circles of the figure that pass through point g. */
+static int curves_through(const vec *P, int n, int g, uint64_t *rng, curve *list, int max) {
+  int m = 0, order[MAXP], k = 0;
+  const vec x = P[g];
+  for (int i = 0; i < n; i++)
+    if (hypot(P[i].x - x.x, P[i].y - x.y) > 1e-8) order[k++] = i;
+  for (int i = k - 1; i > 0; i--) { /* so that the names of a curve vary */
+    const int j = below(rng, i + 1), t = order[i];
+    order[i] = order[j];
+    order[j] = t;
+  }
+  vec inv[MAXP];
+  for (int i = 0; i < k; i++) {
+    const vec p = P[order[i]];
+    const double ux = p.x - x.x, uy = p.y - x.y, d = ux * ux + uy * uy;
+    inv[i] = (vec){ux / d, uy / d};
+    for (int j = 0; j < k; j++) {
+      const vec q = P[order[j]];
+      const double vx = q.x - x.x, vy = q.y - x.y, pq = hypot(p.x - q.x, p.y - q.y);
+      if (j == i || pq < 1e-8) continue;
+      if (j < i && fabs(ux * vy - uy * vx) < 1e-9 * (fabs(ux * vy) + fabs(uy * vx)))
+        m = put_curve(list, m, max, (curve){0, (uint8_t)order[i], (uint8_t)order[j], 0, atan2(uy, ux), 0});
+      if (fabs(pq * pq - d) < 1e-9 * d)
+        m = put_curve(list, m, max, (curve){1, (uint8_t)order[i], (uint8_t)order[j], 0, p.x, p.y});
+    }
+  }
+  for (int c = 2; c < k; c++)
+    for (int b = 1; b < c; b++) {
+      const double ax = inv[c].x - inv[b].x, ay = inv[c].y - inv[b].y, l = fabs(ax) + fabs(ay);
+      for (int a = 0; a < b; a++) {
+        const double bx = inv[a].x - inv[b].x, by = inv[a].y - inv[b].y, h = ax * by - ay * bx;
+        if (fabs(h) > 1e-9 * l * (fabs(bx) + fabs(by))) continue;
+        /* the image of a circle is the line q . inv = 1 with q the diameter from g */
+        const double w = inv[b].x * ay - inv[b].y * ax;
+        if (fabs(w) < 1e-7 * l) continue; /* a line, not a circle */
+        m = put_curve(list, m, max, (curve){2, (uint8_t)order[a], (uint8_t)order[b], (uint8_t)order[c],
+                                            x.x + ay / w / 2, x.y - ax / w / 2});
+      }
+    }
+  return m;
+}
+
+/* A phantom: a point of the goal, constructed again from two curves that seem to pass through it.
+ * If the new point can be shown to have the property, and to be the old one, that is a proof. */
+static int phantom(problem *p, vec *pts, uint64_t *rng) {
+  static const char *const name[3] = {"on_line", "on_circle", "on_circum"};
+  if (p->npt >= MAXP || p->nclause >= MAXP) return 0;
+  const int g = p->goal.p[below(rng, p->goal.n)], n = p->npt;
+  if (p->cl[p->owner[g]].npt != 1 || p->cl[p->owner[g]].calls[0].narg < 3) return 0; /* a free point */
+  curve list[64];
+  const int m = curves_through(pts, n, g, rng, list, 64);
+  if (m < 2) return 0;
+  const int i = below(rng, m), j = (i + 1 + below(rng, m - 1)) % m;
+  clause *c = &p->cl[p->nclause];
+  memset(c, 0, sizeof *c);
+  c->npt = 1;
+  c->pt[0] = (uint8_t)n;
+  for (int e = 0; e < 2; e++) {
+    const curve *u = &list[e ? j : i];
+    call *q = &c->calls[c->ncall++];
+    q->def = (uint8_t)definition_find(name[u->type], strlen(name[u->type]));
+    q->arg[q->narg++] = (uint8_t)n;
+    q->arg[q->narg++] = u->a;
+    q->arg[q->narg++] = u->b;
+    if (u->type == 2) q->arg[q->narg++] = u->c;
+  }
+  name_point(p, n);
+  pts[n] = pts[g];
+  p->owner[n] = (uint8_t)p->nclause++;
+  p->npt++;
+  return 1;
+}
+
 static int closes(const problem *p, const vec *pts, int use) {
   figure *f = figure_new(p->npt, use, 1);
   figure_load(f, p, pts);
@@ -284,8 +373,11 @@ static void setup(const job *j, long attempt, drawing *d) {
   const int n = j->from.p.npt;
   d->p = j->from.p;
   memcpy(d->pts, j->from.pts, (size_t)n * sizeof(vec));
+  /* one attempt in eight rebuilds a point of the goal, first or last */
+  const int ghost = attempt % 8 != 7 || j->o->forget ? -1 : mix64(&rng) & 1 ? 0 : j->o->points - 1;
   for (int i = 0; i < j->o->points; i++)
-    if (!propose(&d->p, d->pts, &rng, j->o->contest, i > 0)) break;
+    if (!(i == ghost && phantom(&d->p, d->pts, &rng)) && !propose(&d->p, d->pts, &rng, j->o->contest, i > 0))
+      break;
 }
 
 /* Add the points and clauses of d beyond the first n points to a copy of f. */
@@ -387,6 +479,17 @@ static int learn(job *j) {
   return learned;
 }
 
+static int same_construction(const clause *c, const clause *d, int i, int j) {
+  if (c->ncall != d->ncall) return 0;
+  for (int k = 0; k < c->ncall; k++) {
+    const call *q = &c->calls[k], *r = &d->calls[k];
+    if (q->def != r->def || q->narg != r->narg || q->num != r->num) return 0;
+    for (int a = 0; a < q->narg; a++)
+      if (q->arg[a] != r->arg[a] && !(q->arg[a] == i && r->arg[a] == j)) return 0;
+  }
+  return 1;
+}
+
 /* Append the points of q beyond the first n to r. Points that r already has are not repeated. */
 static int append_points(drawing *r, const drawing *q, int n) {
   uint8_t to[MAXP];
@@ -394,20 +497,21 @@ static int append_points(drawing *r, const drawing *q, int n) {
   if (q->p.npt == n) return 1;
   for (int k = q->p.owner[n]; k < q->p.nclause; k++) {
     clause c = q->p.cl[k];
-    const int x = c.pt[0];
-    int same = -1;
-    for (int i = 0; i < r->p.npt; i++)
-      if (hypot(r->pts[i].x - q->pts[x].x, r->pts[i].y - q->pts[x].y) < 1e-6) same = i;
-    if (same >= 0) {
-      to[x] = (uint8_t)same;
-      continue;
-    }
-    if (r->p.npt >= MAXP || r->p.nclause >= MAXP) return 0;
-    const int m = r->p.npt;
+    const int x = c.pt[0], m = r->p.npt;
+    if (m >= MAXP || r->p.nclause >= MAXP) return 0;
     to[x] = (uint8_t)m;
     c.pt[0] = (uint8_t)m;
     for (int i = 0; i < c.ncall; i++)
       for (int a = 0; a < c.calls[i].narg; a++) c.calls[i].arg[a] = to[c.calls[i].arg[a]];
+    int same = -1;
+    for (int i = n; i < m && same < 0; i++)
+      if (hypot(r->pts[i].x - q->pts[x].x, r->pts[i].y - q->pts[x].y) < 1e-8 &&
+          same_construction(&r->p.cl[r->p.owner[i]], &c, i, m))
+        same = i;
+    if (same >= 0) {
+      to[x] = (uint8_t)same;
+      continue;
+    }
     r->pts[m] = q->pts[x];
     name_point(&r->p, m);
     r->p.owner[m] = (uint8_t)r->p.nclause;
@@ -555,14 +659,19 @@ int search_solve(const problem *p, const search_options *o, search_result *r) {
   menu_init();
   r->extended = *p;
   uint64_t rng = o->seed;
-  if (!sketch_problem(p, r->pts, &rng, 5000, 20)) return 0;
+  figure *first = NULL;
+  for (int tries = 0; tries < 10 && !first; tries++) {
+    if (!sketch_problem(p, r->pts, &rng, 5000, 20)) return 0;
+    first = figure_new(p->npt, o->use, o->seed);
+    if (!figure_load(first, p, r->pts)) figure_free(first), first = NULL;
+  }
+  if (!first) return 0;
   job *all = calloc(1, sizeof *all), *j = calloc(1, sizeof *j); /* the whole search, one episode */
   all->o = j->o = o;
   all->start = j->start = now();
   all->from.p = *p;
   memcpy(all->from.pts, r->pts, sizeof r->pts);
-  all->base = figure_new(p->npt, o->use, o->seed);
-  figure_load(all->base, p, r->pts);
+  all->base = first;
   r->solved = figure_close(all->base, &p->goal, 200) && !all->base->bad;
   if (!r->solved && o->attempts > 0) frames_set(&all->frame, all->base);
 
@@ -584,8 +693,6 @@ int search_solve(const problem *p, const search_options *o, search_result *r) {
     r->solved = figure_close(j->base, &p->goal, 200) && !j->base->bad;
     frames_set(&j->frame, j->base);
     long left = EPISODE;
-    const long began = r->attempts;
-    if (getenv("TRACE")) { char t[200] = ""; if (episode) clause_print(&j->from.p, j->from.p.nclause - 1, t, 200); fprintf(stderr, "\n%d %s |", episode, t); }
     int quiet = 0;
     for (int stay = 0; !r->solved && !over && left > 0;) {
       j->first = r->attempts;
@@ -602,7 +709,6 @@ int search_solve(const problem *p, const search_options *o, search_result *r) {
       left -= BATCH;
       const int learned = learn(j);
       r->porisms += learned;
-      if (learned && getenv("TRACE")) fprintf(stderr, " %ld:%d", j->last - began, learned);
       quiet = learned ? 0 : quiet + 1;
       if (learned) r->solved = figure_knows(j->base, &p->goal) && !j->base->bad;
       if (left <= 0 && stay < STAY && quiet < EPISODE / BATCH / 2) stay++, left += EPISODE;

@@ -100,6 +100,7 @@ typedef enum {
   R_RADICAL,    /* converse */
   R_SINES,      /* law of sines around a cycle of triangles */
   R_ARCSINE,    /* equal sines: equal or supplementary angles */
+  R_SAME,       /* two names for the intersection of two curves */
   R_CEVA,       /* equal angles cut in the same ratio of sines are cut at the same place */
   NRULE
 } rule_id;
@@ -222,6 +223,8 @@ typedef struct {
   int recording; /* keep steps, and apply them level by level */
   uint64_t rng;
   vec pt[MAXP];
+  uint8_t loc[MAXP]; /* first point at the same place; two names for one place are allowed */
+  int phantoms;      /* points that share their place with an earlier one */
   double *val[NSYS]; /* the unknowns, measured on the diagram; directions in degrees */
   linsys sys[NSYS];
   LIST(triple) triples;

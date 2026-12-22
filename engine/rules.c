@@ -34,6 +34,7 @@ const char *const rule_name[NRULE] = {
     [R_RADICAL] = "power-converse",
     [R_SINES] = "sines",
     [R_ARCSINE] = "arcsine",
+    [R_SAME] = "same-point",
     [R_CEVA] = "ceva",
 };
 
@@ -901,6 +902,60 @@ static void rule_ceva(figure *f) {
     }
 }
 
+/* ---------- one place, two names ----------
+ *
+ * X and K are at the same place on the diagram. If both lie on a line through A, or on a circle
+ * around A, and the same for B, they are the same point, because the two curves cross there. Curves
+ * that touch need more care: that they touch must be known. */
+static void rule_same(figure *f) {
+  for (int k = 1; k < f->n; k++) {
+    if (f->loc[k] == k) continue;
+    for (int x = 0; x < k; x++) {
+      if (f->loc[x] != f->loc[k]) continue;
+      int news = 0;
+      for (int i = 0; i < f->n && !news; i++)
+        news = f->loc[i] != f->loc[k] && (D(i, x) != D(i, k) || L(i, x) != L(i, k) || X(LEN, i, x) != X(LEN, i, k) || X(SQR, i, x) != X(SQR, i, k));
+      if (!news) continue;
+      rel prem[3];
+      int found = 0, how = 0, a = 0, b = 0;
+      for (b = 0; b < f->n && !found; b++)
+        for (a = 0; a <= b && !found; a++) {
+          if (f->loc[a] == f->loc[k] || f->loc[b] == f->loc[k]) continue;
+          for (how = 0; how < 4 && !found; how++) { /* bit 0: line through a; bit 1: line through b */
+            const int la = how & 1, lb = how >> 1;
+            if (a == b && how != 1) continue;
+            if ((la ? D(a, x) != D(a, k) : L(a, x) != L(a, k)) || (lb ? D(b, x) != D(b, k) : L(b, x) != L(b, k))) continue;
+            int np = 2;
+            prem[0] = la ? rel_parallel(f, a, x, a, k) : rel_equal(a, x, a, k);
+            prem[1] = lb ? rel_parallel(f, b, x, b, k) : rel_equal(b, x, b, k);
+            if (a != b) {
+              /* do the curves touch? */
+              const double t = fabs(remainder(f->val[DIR][VAR(a, k)] - f->val[DIR][VAR(b, k)] - (la != lb ? 90 : 0), 180));
+              if (t < 1e-5) {
+                prem[2] = la != lb ? rel_perp(f, a, k, b, k) : rel_parallel(f, a, k, b, k);
+                if (la && lb) continue; /* one line */
+                if (!figure_implies(f, &prem[2])) continue;
+                np = 3;
+              }
+            }
+            found = np;
+          }
+        }
+      if (!found) continue;
+      a--, b--, how--;
+      for (int i = 0; i < f->n; i++) {
+        if (f->loc[i] == f->loc[k]) continue;
+        for (int s = 0; s < NSYS; s++) {
+          rel r = rel_new(s);
+          rel_put(&r, VAR(i, x), 1);
+          rel_put(&r, VAR(i, k), -1);
+          figure_add(f, &r, R_SAME, PTS((uint8_t)x, (uint8_t)k, (uint8_t)a, (uint8_t)b, (uint8_t)i, (uint8_t)how), prem, found);
+        }
+      }
+    }
+  }
+}
+
 /* ---------- closure ---------- */
 
 static void apply_level(figure *f) {
@@ -934,6 +989,7 @@ int figure_close(figure *f, const fact *goal, int max_rounds) {
       rule_stewart(f);
       rule_power(f);
     }
+    if (f->phantoms) rule_same(f);
     if (f->use & USE_SINES) rule_sines(f);
     if (f->added == before && (f->use & USE_SINES)) rule_ceva(f);
     if (f->recording) apply_level(f);

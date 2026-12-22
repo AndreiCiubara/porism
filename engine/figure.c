@@ -143,6 +143,7 @@ double rel_error(const figure *f, const rel *r) {
 }
 
 #define VAR(i, j) pair_var[i][j]
+#define VOID(i, j) (f->loc[i] == f->loc[j])
 
 rel rel_parallel(const figure *f, int a, int b, int c, int d) {
   rel r = rel_new(DIR);
@@ -221,7 +222,7 @@ int figure_add(figure *f, const rel *r, int rule, const uint8_t *pt, int npt, co
                int nprem) {
   const fe value = sys_eval(&f->sys[r->sys], r);
   if (!value) return 0;
-  if (rel_error(f, r) > 1e-5) {
+  if (!(rel_error(f, r) <= 1e-5)) {
     f->bad++;
     return 0;
   }
@@ -246,11 +247,16 @@ int figure_add(figure *f, const rel *r, int rule, const uint8_t *pt, int npt, co
 
 /* ---------- reading the diagram ---------- */
 
-int figure_turn(const figure *f, int i, int j, int k) {
+static double flatness(const figure *f, int i, int j, int k) {
   const double ax = f->pt[j].x - f->pt[i].x, ay = f->pt[j].y - f->pt[i].y;
   const double bx = f->pt[k].x - f->pt[i].x, by = f->pt[k].y - f->pt[i].y;
   const double c = ax * by - ay * bx, m = fabs(ax * by) + fabs(ay * bx);
-  return fabs(c) <= EPS * m ? 0 : c > 0 ? 1 : -1;
+  return m > 0 ? c / m : 0;
+}
+
+int figure_turn(const figure *f, int i, int j, int k) {
+  const double c = flatness(f, i, j, k);
+  return fabs(c) <= EPS ? 0 : c > 0 ? 1 : -1;
 }
 
 static double dirv(const figure *f, int i, int j) { return f->val[DIR][VAR(i, j)]; }
@@ -343,7 +349,12 @@ static void scan(figure *f, int first) {
   for (int k = first; k < n; k++) /* k is the largest index */
     for (int j = 1; j < k; j++)
       for (int i = 0; i < j; i++) {
-        if (figure_turn(f, i, j, k)) continue;
+        const double flat = fabs(flatness(f, i, j, k));
+        if (flat > EPS || VOID(i, j) || VOID(j, k) || VOID(i, k)) {
+          f->bad += flat > EPS && flat < 10 * EPS; /* a line or a thin triangle? do not guess */
+          continue;
+        }
+        f->bad += flat > EPS / 100;
         const double ij = lenv(f, i, j), jk = lenv(f, j, k), ik = lenv(f, i, k);
         triple t = {(uint8_t)i, (uint8_t)j, (uint8_t)k, 0};
         if (ij > ik && ij > jk) t = (triple){(uint8_t)i, (uint8_t)k, (uint8_t)j, 0};
@@ -370,10 +381,11 @@ static void scan(figure *f, int first) {
     for (int a = 0; a < b; a++) {
       uint8_t apex[MAXP];
       int m = 0;
+      if (VOID(a, b)) continue;
       for (int o = 0; o < n; o++) {
         if (o == a || o == b || !same(lenv(f, o, a), lenv(f, o, b))) continue;
         for (int i = 0; i < m; i++)
-          if (o >= first || b >= first)
+          if ((o >= first || b >= first) && !VOID(apex[i], o))
             PUSH(f->kites, (kite){apex[i], (uint8_t)o, (uint8_t)a, (uint8_t)b});
         apex[m++] = (uint8_t)o;
         if (o < first && b < first) continue;
@@ -393,6 +405,7 @@ static void scan(figure *f, int first) {
         for (int i = 0; i < m; i++) {
           const int c = eq[i];
           if (o < first && a < first && b < first && c < first) continue;
+          if (VOID(a, b) || VOID(a, c) || VOID(b, c)) continue;
           hub h = {(uint8_t)o, (uint8_t)a, (uint8_t)b, (uint8_t)c, !figure_turn(f, o, b, c), 0};
           whole(dirv(f, o, a) + dirv(f, b, c) - dirv(f, a, b) - dirv(f, a, c) - 90, &h.k);
           PUSH(f->hubs, h);
@@ -407,6 +420,9 @@ static void scan(figure *f, int first) {
         for (int p = 0; p < q; p++) {
           if (q == b && p >= a) break;
           const double d = dirv(f, p, q) - dirv(f, a, b);
+          if (f->phantoms && ((p != a && VOID(p, a)) || (p != b && VOID(p, b)) || (q != a && VOID(q, a)) ||
+                              (q != b && VOID(q, b))))
+            continue;
           if (fabs(fabs(d) - 90) < 1e-5)
             PUSH(f->crosses, (cross){(uint8_t)p, (uint8_t)q, (uint8_t)a, (uint8_t)b, d > 0 ? 1 : -1});
         }
@@ -460,7 +476,7 @@ static void scan(figure *f, int first) {
         if (!same(r, flip ? 1 / s : s)) continue;
         trip2 w = {{t.a, t.m, t.b}, {ua, u.m, ub}};
         if (t_new) PUSH(f->splits, w);
-        if (!t_new || t.a == ua || t.m == u.m || t.b == ub) continue;
+        if (!t_new || VOID(t.a, ua) || VOID(t.m, u.m) || VOID(t.b, ub)) continue;
         if (!figure_turn(f, t.a, t.b, ua) && !figure_turn(f, t.a, t.b, ub)) continue;
         int8_t k;
         if (whole(dirv(f, t.a, ua) - dirv(f, t.b, ub), &k) &&
@@ -501,14 +517,15 @@ static void scan(figure *f, int first) {
     LIST(item) it = {0};
     for (int b = 1; b < n; b++)
       for (int a = 0; a < b; a++)
-        PUSH(it, (item){f->val[SQR][VAR(a, b)], {(uint8_t)a, (uint8_t)b, 255, 255}, 1, b >= first});
+        if (!VOID(a, b))
+          PUSH(it, (item){f->val[SQR][VAR(a, b)], {(uint8_t)a, (uint8_t)b, 255, 255}, 1, b >= first});
     for (int i = 0; i < f->triples.n; i++) {
       const triple t = f->triples.v[i];
       const uint8_t e[3][3] = {{t.m, t.a, t.b}, {t.a, t.m, t.b}, {t.b, t.a, t.m}};
       for (int j = 0; j < 3; j++)
         for (int o = 0; o < n; o++) {
           const int p = e[j][0], a = e[j][1], b = e[j][2];
-          if (o == a || o == b || o == p || !same(lenv(f, o, a), lenv(f, o, b))) continue;
+          if (o == a || o == b || o == p || VOID(o, p) || !same(lenv(f, o, a), lenv(f, o, b))) continue;
           const double w = lenv(f, p, a) * lenv(f, p, b);
           PUSH(it, (item){w, {(uint8_t)p, (uint8_t)a, (uint8_t)b, (uint8_t)o}, j == 0 ? -1 : 1,
                           i >= old_triples || o >= first});
@@ -534,10 +551,16 @@ void figure_place(figure *f, const vec *pts, int n) {
   const int first = f->n;
   for (int k = 0; k < n; k++) f->pt[first + k] = pts[k];
   f->n = first + n;
-  for (int j = first; j < f->n; j++)
+  for (int j = first; j < f->n; j++) {
+    f->loc[j] = (uint8_t)j;
     for (int i = 0; i < j; i++) {
       const int v = VAR(i, j);
       const double x = f->pt[j].x - f->pt[i].x, y = f->pt[j].y - f->pt[i].y, q = x * x + y * y;
+      if (q < 1e-16) { /* no rule may use this pair */
+        if (f->loc[j] == j) f->loc[j] = f->loc[i], f->phantoms++;
+        for (int s = 0; s < NSYS; s++) f->val[s][v] = NAN;
+        continue;
+      }
       double d = atan2(y, x) * DEG;
       if (d < 0) d += 180;
       if (d >= 180) d -= 180;
@@ -546,6 +569,7 @@ void figure_place(figure *f, const vec *pts, int n) {
       f->val[LEN][v] = sqrt(q);
       f->val[LOG][v] = 0.5 * log(q);
     }
+  }
   for (int s = 0; s < NSYS; s++) sys_grow(&f->sys[s], nvars(f->n), &f->rng);
   scan(f, first);
 }

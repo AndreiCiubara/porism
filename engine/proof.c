@@ -415,7 +415,7 @@ void proof_json(strbuf *b, const problem *p, const figure *f, const proof *r) {
     for (int j = 0; j < s->npt; j++) {
       const int q = s->pt[j];
       const int number = (s->rule == R_SCALE && j >= 4) || (s->rule == R_STEWART && j >= 4) ||
-                         (s->rule == R_CEVA && j == 8) || q >= f->n;
+                         (s->rule == R_CEVA && j == 8) || (s->rule == R_SAME && j == 5) || q >= f->n;
       int special = 0; /* the constants of the law of sines follow a 255 */
       if (s->rule == R_SINES || s->rule == R_ARCSINE || (s->rule == R_CEVA && j > 8))
         special = s->pt[j - j % 3] == 255;

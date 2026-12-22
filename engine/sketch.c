@@ -13,6 +13,10 @@ static vec sub(vec a, vec b) { return V(a.x - b.x, a.y - b.y); }
 static vec mul(vec a, double k) { return V(a.x * k, a.y * k); }
 static double dot(vec a, vec b) { return a.x * b.x + a.y * b.y; }
 static double cross_(vec a, vec b) { return a.x * b.y - a.y * b.x; }
+/* Curves this close to touching do touch. The square root would turn a rounding error of 1e-16 in
+ * the discriminant into an error of 1e-8 in the point. */
+#define TOUCH 1e-10
+
 static double norm(vec a) { return sqrt(dot(a, a)); }
 static double dist(vec a, vec b) { return norm(sub(a, b)); }
 static vec turn90(vec a) { return V(-a.y, a.x); }
@@ -61,8 +65,8 @@ static int meet(const locus *a, const locus *b, vec *out) {
   if (a->k != CIRCLE) {
     vec f = foot(b->p, a->p, add(a->p, a->u));
     double h2 = b->r * b->r - dot(sub(f, b->p), sub(f, b->p));
-    if (h2 < -1e-9 * b->r * b->r) return 0;
-    vec w = mul(a->u, sqrt(h2 > 0 ? h2 : 0) / norm(a->u));
+    if (h2 < -TOUCH * b->r * b->r) return 0;
+    vec w = mul(a->u, h2 > TOUCH * b->r * b->r ? sqrt(h2) / norm(a->u) : 0);
     int n = 0;
     vec c[2] = {add(f, w), sub(f, w)};
     for (int i = 0; i < 2; i++)
@@ -73,8 +77,8 @@ static int meet(const locus *a, const locus *b, vec *out) {
   double D = norm(d);
   if (D < 1e-9) return 0;
   double t = (D * D + a->r * a->r - b->r * b->r) / (2 * D), h2 = a->r * a->r - t * t;
-  if (h2 < -1e-9 * a->r * a->r) return 0;
-  vec m = add(a->p, mul(d, t / D)), w = mul(turn90(d), sqrt(h2 > 0 ? h2 : 0) / D);
+  if (h2 < -TOUCH * a->r * a->r) return 0;
+  vec m = add(a->p, mul(d, t / D)), w = mul(turn90(d), h2 > TOUCH * a->r * a->r ? sqrt(h2) / D : 0);
   out[0] = add(m, w);
   out[1] = sub(m, w);
   return 2;

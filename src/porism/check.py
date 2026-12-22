@@ -22,7 +22,9 @@ false claim would then be off by about that much, not by 10^-40.
 from __future__ import annotations
 
 import json
+import math
 import random
+from collections.abc import Container, Iterable
 from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import combinations
@@ -179,8 +181,8 @@ def statements(fact: Fact) -> list[list[Relation]]:
 # ---------- measuring relations on a diagram ----------
 
 
-def measure(relation: Relation, at: Diagram) -> tuple[mp.mpf, dict[str, list[mp.mpf]]]:
-    """How far a diagram is from satisfying a relation, and the gradient of that number."""
+def measure(relation: Relation, at: Diagram, movable: Container[str] = ()) -> tuple[mp.mpf, dict[str, list[mp.mpf]]]:
+    """How far a diagram is from satisfying a relation, and the gradient over the movable points."""
     value = mp.mpf(0)
     gradient: dict[str, list[mp.mpf]] = {}
     for key, c in relation.terms:
@@ -205,6 +207,8 @@ def measure(relation: Relation, at: Diagram) -> tuple[mp.mpf, dict[str, list[mp.
             value += k * square
             gx, gy = 2 * x, 2 * y
         for name, sign in ((key[0], -1), (key[1], 1)):
+            if name not in movable:
+                continue
             row = gradient.setdefault(name, [mp.mpf(0), mp.mpf(0)])
             row[0] += sign * k * gx
             row[1] += sign * k * gy
@@ -213,14 +217,15 @@ def measure(relation: Relation, at: Diagram) -> tuple[mp.mpf, dict[str, list[mp.
     return value, gradient
 
 
-def correct(at: Diagram, relations: list[Relation]) -> tuple[Diagram, mp.mpf] | None:
-    """Move a diagram as little as possible until the relations hold (Gauss-Newton).
+def correct(at: Diagram, relations: list[Relation], movable: Iterable[str] | None = None) -> tuple[Diagram, mp.mpf] | None:
+    """Move some points as little as possible until the relations hold (Gauss-Newton).
 
     Returns the diagram and the precision that can be expected of its consequences.
     """
     at = dict(at)
+    movable = set(at if movable is None else movable)
     for round_ in range(90):
-        measured = [measure(r, at) for r in relations]
+        measured = [measure(r, at, movable) for r in relations]
         size = max((abs(v) for v, _ in measured), default=mp.mpf(0))
         if size < TOLERANCE / 1000:
             return at, TOLERANCE if round_ < 15 else SLOW
@@ -322,10 +327,13 @@ def _check(proof: dict, rng: random.Random, diagrams: int) -> Report:
         if not any(r.same_as(form) for form in forms for r in proved):
             raise ProofError(f"the proof does not end with {problem.goal}")
 
-    hypotheses = [_closest(forms, base) for forms in given]
-    base = _refine(base, hypotheses)
+    clauses = [
+        (clause.points, [_closest(forms, base) for fact in clause.facts() for forms in statements(fact)])
+        for clause in problem.clauses
+    ]
+    base = _refine(base, clauses)
     for _ in range(diagrams):
-        report.move = min(report.move, _elsewhere(base, hypotheses, claims + proved, rng))
+        report.move = min(report.move, _elsewhere(base, clauses, claims + proved, rng))
         report.diagrams += 1
     return report
 
@@ -353,7 +361,7 @@ def _theorem(premises: list[Relation], claim: Relation, base: Diagram, rng: rand
         for _ in range(3):
             trials += 1
             found = correct(shake(start, move, rng), premises)
-            if found and abs(measure(claim, found[0])[0]) < found[1]:
+            if found and not _collapsed(start, found[0]) and abs(measure(claim, found[0])[0]) < found[1]:
                 return trials
     raise ProofError(f"step {number} does not follow from its premises")
 
@@ -363,28 +371,55 @@ def _closest(forms: list[Relation], base: Diagram) -> Relation:
     return min(forms, key=lambda r: abs(measure(r, base)[0]))
 
 
-def _refine(base: Diagram, hypotheses: list[Relation]) -> Diagram:
+def _draw(guess: Diagram, clauses: list) -> tuple[Diagram, mp.mpf] | None:
+    """Construct the diagram clause by clause; only the new points of a clause move."""
+    at: Diagram = {}
+    precision = TOLERANCE
+    for points, relations in clauses:
+        at.update({name: guess[name] for name in points})
+        found = correct(at, relations, points)
+        if not found:
+            return None
+        at, precision = found[0], max(precision, found[1])
+    return at, precision
+
+
+def _refine(base: Diagram, clauses: list) -> Diagram:
     """The same diagram to full precision."""
-    found = correct(base, hypotheses)
+    found = _draw(base, clauses)
     if not found or any(abs(found[0][n][i] - base[n][i]) > 1e-5 for n in base for i in (0, 1)):
         raise ProofError("the diagram does not satisfy the hypotheses")
     return found[0]
 
 
-def _elsewhere(base: Diagram, hypotheses: list[Relation], claims: list[Relation], rng: random.Random) -> float:
+def _elsewhere(base: Diagram, clauses: list, claims: list[Relation], rng: random.Random) -> float:
     """Find another diagram of the problem on which every claim holds; returns how far it moved."""
     shape = _orientations(base)
     failed = "no other diagram was found"
     for move in MOVES:
         for _ in range(3):
-            found = correct(shake(base, move, rng), hypotheses)
-            if not found or _orientations(found[0]) != shape:
+            found = _draw(shake(base, move, rng), clauses)
+            if not found or _orientations(found[0]) != shape or _collapsed(base, found[0]):
                 continue
             errors = [abs(measure(claim, found[0])[0]) for claim in claims]
             if max(errors) < found[1]:
                 return move
             failed = f"claim {errors.index(max(errors))} fails"
     raise ProofError(f"on fresh diagrams of the problem, {failed}")
+
+
+def _collapsed(before: Diagram, after: Diagram) -> bool:
+    """Whether two points came much closer: a claim about them would then hold for no reason."""
+    for a, b in combinations(before, 2):
+        was = _distance(before, a, b)
+        if was > 1e-12 and _distance(after, a, b) < was / 3:
+            return True
+    return False
+
+
+def _distance(at: Diagram, a: str, b: str) -> float:
+    (ax, ay), (bx, by) = at[a], at[b]
+    return math.hypot(float(bx - ax), float(by - ay))
 
 
 def _orientations(at: Diagram) -> list[int]:
