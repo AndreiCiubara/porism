@@ -22,3 +22,18 @@ python scripts/fetch_benchmarks.py
 porism bench data/held_out/hageo_409.txt --attempts 20000 --seed 1 --out results/hageo_409.jsonl
 porism bench data/held_out/imo_95.txt --attempts 20000 --seed 1 --out results/imo_95.jsonl
 ```
+
+## What came out
+
+First run, 22 December 2026, one 2.1 GHz Xeon core per problem, engine and checker as tagged:
+
+| | proved and verified | no auxiliary point | core time |
+|---|---|---|---|
+| HAGeo-409 | **365 / 409** | 218 | 40 min |
+| IMO-95 | **88 / 95** | 40 | 12 min |
+
+The tables with one row per problem are `results/hageo_409.csv` and `results/imo_95.csv`.
+
+On HAGeo-409 the engine wrote four more proofs, and the checker did not confirm them: it found no
+second diagram for `2009G6`, `2021CzechAPSlovakp6` and `2022USATSTSTp6`, and could not test step 56
+of `2016G6`. They count as unsolved above.
