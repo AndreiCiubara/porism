@@ -1,0 +1,485 @@
+/* Numerical diagrams: one random picture that satisfies the constructions of a problem. */
+#include <math.h>
+#include <string.h>
+
+#include "porism.h"
+#include "sketch.h"
+
+#define PI 3.14159265358979323846
+
+static vec V(double x, double y) { return (vec){x, y}; }
+static vec add(vec a, vec b) { return V(a.x + b.x, a.y + b.y); }
+static vec sub(vec a, vec b) { return V(a.x - b.x, a.y - b.y); }
+static vec mul(vec a, double k) { return V(a.x * k, a.y * k); }
+static double dot(vec a, vec b) { return a.x * b.x + a.y * b.y; }
+static double cross_(vec a, vec b) { return a.x * b.y - a.y * b.x; }
+static double norm(vec a) { return sqrt(dot(a, a)); }
+static double dist(vec a, vec b) { return norm(sub(a, b)); }
+static vec turn90(vec a) { return V(-a.y, a.x); }
+static double arg_(vec a) { return atan2(a.y, a.x); }
+static vec polar(double t) { return V(cos(t), sin(t)); }
+static vec mid(vec a, vec b) { return mul(add(a, b), 0.5); }
+
+static double unif(uint64_t *rng, double lo, double hi) {
+  return lo + (hi - lo) * ((double)(mix64(rng) >> 11) * 0x1p-53);
+}
+static double sign(uint64_t *rng) { return (mix64(rng) & 1) ? 1.0 : -1.0; }
+
+typedef enum { LINE, RAY, CIRCLE, POINTS } kind;
+
+typedef struct {
+  kind k;
+  vec p, u;  /* line or ray: a point and a direction; circle: the centre */
+  double r;
+  int n;     /* POINTS: candidates */
+  vec c[2];
+} locus;
+
+static locus line(vec p, vec u) { return (locus){LINE, p, u, 0, 0, {{0, 0}, {0, 0}}}; }
+static locus ray(vec p, vec u) { return (locus){RAY, p, u, 0, 0, {{0, 0}, {0, 0}}}; }
+static locus circle(vec c, double r) { return (locus){CIRCLE, c, {0, 0}, r, 0, {{0, 0}, {0, 0}}}; }
+
+static int meet_ll(vec p, vec u, vec q, vec v, vec *out) {
+  double d = cross_(u, v);
+  if (fabs(d) < 1e-9 * norm(u) * norm(v)) return 0;
+  *out = add(p, mul(u, cross_(sub(q, p), v) / d));
+  return isfinite(out->x) && isfinite(out->y);
+}
+
+static vec foot(vec p, vec a, vec b) {
+  vec u = sub(b, a);
+  return add(a, mul(u, dot(sub(p, a), u) / dot(u, u)));
+}
+
+static int circumcentre(vec a, vec b, vec c, vec *o) {
+  return meet_ll(mid(a, b), turn90(sub(b, a)), mid(a, c), turn90(sub(c, a)), o);
+}
+
+static int meet(const locus *a, const locus *b, vec *out) {
+  if (a->k == CIRCLE && b->k != CIRCLE) return meet(b, a, out);
+  if (a->k != CIRCLE && b->k != CIRCLE) return meet_ll(a->p, a->u, b->p, b->u, out);
+  if (a->k != CIRCLE) {
+    vec f = foot(b->p, a->p, add(a->p, a->u));
+    double h2 = b->r * b->r - dot(sub(f, b->p), sub(f, b->p));
+    if (h2 < -1e-9 * b->r * b->r) return 0;
+    vec w = mul(a->u, sqrt(h2 > 0 ? h2 : 0) / norm(a->u));
+    int n = 0;
+    vec c[2] = {add(f, w), sub(f, w)};
+    for (int i = 0; i < 2; i++)
+      if (a->k == LINE || dot(sub(c[i], a->p), a->u) > 0) out[n++] = c[i];
+    return n;
+  }
+  vec d = sub(b->p, a->p);
+  double D = norm(d);
+  if (D < 1e-9) return 0;
+  double t = (D * D + a->r * a->r - b->r * b->r) / (2 * D), h2 = a->r * a->r - t * t;
+  if (h2 < -1e-9 * a->r * a->r) return 0;
+  vec m = add(a->p, mul(d, t / D)), w = mul(turn90(d), sqrt(h2 > 0 ? h2 : 0) / D);
+  out[0] = add(m, w);
+  out[1] = sub(m, w);
+  return 2;
+}
+
+/* The circle of points that see ab under the directed angle phi. */
+static int arc(vec a, vec b, double phi, locus *l) {
+  vec o;
+  if (!meet_ll(mid(a, b), turn90(sub(b, a)), a, polar(arg_(sub(b, a)) - phi + PI / 2), &o)) return 0;
+  *l = circle(o, dist(o, a));
+  return 1;
+}
+
+static vec incentre(vec a, vec b, vec c, double sa) {
+  double la = sa * dist(b, c), lb = dist(c, a), lc = dist(a, b);
+  return mul(add(add(mul(a, la), mul(b, lb)), mul(c, lc)), 1 / (la + lb + lc));
+}
+
+static vec orthocentre(vec a, vec b, vec c) {
+  vec h = a;
+  meet_ll(a, turn90(sub(c, b)), b, turn90(sub(a, c)), &h);
+  return h;
+}
+
+/* Draw one construction. Returns 0 on failure, 1 if `l` holds a locus or candidate points for the
+ * single new point, 2 if the new points were placed directly. */
+static int draw(const call *q, vec *P, int nold, double scale, uint64_t *rng, locus *l) {
+  const uint8_t *g = q->arg;
+#define A(i) P[g[i]]
+#define PUT(i, value) (P[g[i]] = (value))
+#define ONE(value) (l->k = POINTS, l->n = 1, l->c[0] = (value), 1)
+  double w = unif(rng, 0.5, 1.5), h = unif(rng, 0.6, 1.6), s = unif(rng, 0.3, 1.0), t;
+  vec u, v, o;
+  int fresh = 0;
+  switch (definitions[q->def].sketch) {
+    case SK_FREE:
+      for (int i = 0; i < q->narg; i++) {
+        do u = V(unif(rng, -1, 1), unif(rng, -1, 1)); while (dot(u, u) > 1);
+        PUT(i, nold ? mul(u, scale) : u);
+      }
+      if (q->narg == 3) {
+        double area = fabs(cross_(sub(A(1), A(0)), sub(A(2), A(0))));
+        double m = fmax(dist(A(0), A(1)), fmax(dist(A(1), A(2)), dist(A(2), A(0))));
+        if (area < 0.35 * m * m) return 0;
+      }
+      return 2;
+    case SK_QUADRANGLE:
+    case SK_EQDIA: {
+      double l1 = 2, l2 = definitions[q->def].sketch == SK_EQDIA ? 2 : unif(rng, 1.4, 2.6);
+      double p = unif(rng, 0.3, 0.7), r = unif(rng, 0.3, 0.7);
+      v = polar(unif(rng, 0.25, 0.75) * PI);
+      PUT(0, V(-p * l1, 0));
+      PUT(2, V((1 - p) * l1, 0));
+      PUT(1, mul(v, -r * l2));
+      PUT(3, mul(v, (1 - r) * l2));
+      fresh = 1;
+      break;
+    }
+    case SK_PENTAGON:
+      for (int i = 0; i < 5; i++)
+        PUT(i, mul(polar(2 * PI * (i + unif(rng, -0.2, 0.2)) / 5), unif(rng, 0.8, 1.2)));
+      fresh = 1;
+      break;
+    case SK_ISO: PUT(0, V(0, h)), PUT(1, V(-w / 2, 0)), PUT(2, V(w / 2, 0)); fresh = 1; break;
+    case SK_RIGHT: PUT(0, V(0, 0)), PUT(1, V(w, 0)), PUT(2, V(0, h)); fresh = 1; break;
+    case SK_RISOS: PUT(0, V(0, 0)), PUT(1, V(1, 0)), PUT(2, V(0, sign(rng))); fresh = 1; break;
+    case SK_EQUILATERAL:
+      PUT(0, V(0, 0)), PUT(1, V(1, 0)), PUT(2, mul(polar(sign(rng) * PI / 3), 1)); fresh = 1; break;
+    case SK_TRIANGLE12:
+      PUT(0, V(0, 0)), PUT(1, V(1, 0)), PUT(2, mul(polar(unif(rng, 0.2, 0.8) * PI), 2)); fresh = 1; break;
+    case SK_TRAPEZOID:
+      PUT(0, V(unif(rng, -0.4, 0.6), h)), PUT(1, add(A(0), V(s, 0)));
+      PUT(2, V(w + 0.3, 0)), PUT(3, V(0, 0)); fresh = 1; break;
+    case SK_EQTRAPEZOID:
+      PUT(0, V(-s / 2, h)), PUT(1, V(s / 2, h)), PUT(2, V(w, 0)), PUT(3, V(-w, 0)); fresh = 1; break;
+    case SK_RTRAPEZOID:
+      PUT(0, V(0, h)), PUT(1, V(s, h)), PUT(2, V(w + 0.3, 0)), PUT(3, V(0, 0)); fresh = 1; break;
+    case SK_EQQUADRANGLE:
+      PUT(0, V(0, 0)), PUT(1, V(w, 0));
+      PUT(2, add(A(1), mul(polar(unif(rng, 0.3, 0.7) * PI), h)));
+      PUT(3, mul(polar(unif(rng, 0.3, 0.7) * PI), h)); fresh = 1; break;
+    case SK_RECTANGLE: h *= 0.8; w += 0.2; goto rectangle;
+    case SK_ISQUARE: h = w;
+    rectangle:
+      PUT(0, V(0, 0)), PUT(1, V(w, 0)), PUT(2, V(w, h)), PUT(3, V(0, h)); fresh = 1; break;
+    case SK_SQUARE:
+      v = mul(turn90(sub(A(1), A(0))), sign(rng));
+      PUT(2, add(A(1), v)), PUT(3, add(A(0), v));
+      return 2;
+    case SK_PARALLELOGRAM: PUT(3, sub(add(A(0), A(2)), A(1))); return 2;
+    case SK_SHIFT: PUT(0, sub(add(A(1), A(2)), A(3))); return 2;
+    case SK_EQTRIANGLE:
+      v = mul(turn90(sub(A(2), A(1))), sqrt(3) / 2);
+      l->k = POINTS, l->n = 2;
+      l->c[0] = add(mid(A(1), A(2)), v), l->c[1] = sub(mid(A(1), A(2)), v);
+      return 1;
+    case SK_NSQUARE: return ONE(sub(A(1), turn90(sub(A(2), A(1)))));
+    case SK_PSQUARE: return ONE(add(A(1), turn90(sub(A(2), A(1)))));
+
+    case SK_LINE: *l = line(A(1), sub(A(2), A(1))); return 1;
+    case SK_OPLINE: *l = ray(A(1), sub(A(1), A(2))); return 1;
+    case SK_PLINE: *l = line(A(1), sub(A(3), A(2))); return 1;
+    case SK_TLINE: *l = line(A(1), turn90(sub(A(3), A(2)))); return 1;
+    case SK_TANGENT_AT: *l = line(A(1), turn90(sub(A(2), A(1)))); return 1;
+    case SK_BLINE: *l = line(mid(A(1), A(2)), turn90(sub(A(2), A(1)))); return 1;
+    case SK_ALINE:
+      t = arg_(sub(A(2), A(1))) - (arg_(sub(A(5), A(4))) - arg_(sub(A(3), A(4))));
+      *l = ray(A(1), mul(polar(t), scale));
+      return 1;
+    case SK_BISECTOR:
+      u = sub(A(1), A(2)), v = sub(A(3), A(2));
+      *l = ray(A(2), mul(add(mul(u, 1 / norm(u)), mul(v, 1 / norm(v))), scale / 2));
+      return 1;
+    case SK_AMIRROR:
+      t = 2 * arg_(sub(A(3), A(2))) - arg_(sub(A(1), A(2)));
+      *l = ray(A(2), mul(polar(t), scale));
+      return 1;
+    case SK_SANGLE:
+      *l = ray(A(1), mul(polar(arg_(sub(A(0), A(1))) + q->num * PI / 180), scale));
+      return 1;
+    case SK_CIRCLE: *l = circle(A(1), dist(A(1), A(2))); return 1;
+    case SK_DIA: *l = circle(mid(A(1), A(2)), dist(A(1), A(2)) / 2); return 1;
+    case SK_CIRCUM:
+      if (!circumcentre(A(1), A(2), A(3), &o)) return 0;
+      *l = circle(o, dist(o, A(1)));
+      return 1;
+    case SK_EQDISTANCE: *l = circle(A(1), dist(A(2), A(3))); return 1;
+    case SK_ALINE2: return arc(A(1), A(2), arg_(sub(A(5), A(4))) - arg_(sub(A(3), A(4))), l);
+    case SK_EQANGLE3: return arc(A(1), A(2), arg_(sub(A(5), A(3))) - arg_(sub(A(4), A(3))), l);
+    case SK_EQANGLE2:
+      t = unif(rng, 0.05, 0.95) * PI;
+      if (!meet_ll(A(1), polar(arg_(sub(A(2), A(1))) + t), A(3), polar(arg_(sub(A(2), A(3))) - t), &o))
+        return 0;
+      return ONE(o);
+
+    case SK_MIDPOINT: return ONE(mid(A(1), A(2)));
+    case SK_MIRROR: return ONE(sub(mul(A(2), 2), A(1)));
+    case SK_REFLECT: return ONE(sub(mul(foot(A(1), A(2), A(3)), 2), A(1)));
+    case SK_FOOT: return ONE(foot(A(1), A(2), A(3)));
+    case SK_CIRCUMCENTRE: return circumcentre(A(1), A(2), A(3), &o) ? ONE(o) : 0;
+    case SK_ORTHOCENTRE: return ONE(orthocentre(A(1), A(2), A(3)));
+    case SK_INCENTRE: return ONE(incentre(A(1), A(2), A(3), 1));
+    case SK_EXCENTRE: return ONE(incentre(A(1), A(2), A(3), -1));
+    case SK_INCENTRE2:
+    case SK_EXCENTRE2:
+      o = incentre(A(4), A(5), A(6), definitions[q->def].sketch == SK_INCENTRE2 ? 1 : -1);
+      PUT(0, foot(o, A(5), A(6))), PUT(1, foot(o, A(6), A(4))), PUT(2, foot(o, A(4), A(5)));
+      PUT(3, o);
+      return 2;
+    case SK_CENTROID:
+    case SK_NINEPOINTS:
+      PUT(0, mid(A(5), A(6))), PUT(1, mid(A(6), A(4))), PUT(2, mid(A(4), A(5)));
+      if (definitions[q->def].sketch == SK_CENTROID) PUT(3, mul(add(add(A(4), A(5)), A(6)), 1 / 3.0));
+      else if (circumcentre(A(0), A(1), A(2), &o)) PUT(3, o);
+      else return 0;
+      return 2;
+
+    case SK_LL: return meet_ll(A(1), sub(A(2), A(1)), A(3), sub(A(4), A(3)), &o) ? ONE(o) : 0;
+    case SK_LP: return meet_ll(A(1), sub(A(2), A(1)), A(3), sub(A(5), A(4)), &o) ? ONE(o) : 0;
+    case SK_LT: return meet_ll(A(1), sub(A(2), A(1)), A(3), turn90(sub(A(5), A(4))), &o) ? ONE(o) : 0;
+    case SK_PP: return meet_ll(A(1), sub(A(3), A(2)), A(4), sub(A(6), A(5)), &o) ? ONE(o) : 0;
+    case SK_TT:
+      return meet_ll(A(1), turn90(sub(A(3), A(2))), A(4), turn90(sub(A(6), A(5))), &o) ? ONE(o) : 0;
+    case SK_LC: return ONE(sub(mul(foot(A(2), A(1), A(3)), 2), A(3)));
+    case SK_CC: return ONE(sub(mul(foot(A(3), A(1), A(2)), 2), A(3)));
+
+    case SK_TRISEGMENT:
+      PUT(0, add(mul(A(2), 2 / 3.0), mul(A(3), 1 / 3.0)));
+      PUT(1, add(mul(A(2), 1 / 3.0), mul(A(3), 2 / 3.0)));
+      return 2;
+    case SK_TRISECT: {
+      double a0 = arg_(sub(A(2), A(3))), d = remainder(arg_(sub(A(4), A(3))) - a0, 2 * PI);
+      if (!meet_ll(A(3), polar(a0 + d / 3), A(2), sub(A(4), A(2)), &u)) return 0;
+      if (!meet_ll(A(3), polar(a0 + 2 * d / 3), A(2), sub(A(4), A(2)), &v)) return 0;
+      PUT(0, u), PUT(1, v);
+      return 2;
+    }
+    case SK_TANGENT: {
+      locus c1 = circle(A(3), dist(A(3), A(4))), c2 = circle(mid(A(2), A(3)), dist(A(2), A(3)) / 2);
+      vec two[2];
+      if (meet(&c1, &c2, two) != 2 || dist(two[0], two[1]) < 1e-3 * scale) return 0;
+      int k = mix64(rng) & 1;
+      PUT(0, two[k]), PUT(1, two[1 - k]);
+      return 2;
+    }
+    case SK_CCTANGENT0:
+    case SK_CCTANGENT: {
+      int four = definitions[q->def].sketch == SK_CCTANGENT, b = four ? 4 : 2;
+      vec c1 = A(b), c2 = A(b + 2), d = sub(c2, c1);
+      double r1 = dist(c1, A(b + 1)), r2 = dist(c2, A(b + 3)), D = norm(d);
+      if (fabs(r1 - r2) >= D) return 0;
+      double al = acos((r1 - r2) / D), sg = sign(rng);
+      u = polar(arg_(d) + sg * al), v = polar(arg_(d) - sg * al);
+      PUT(0, add(c1, mul(u, r1))), PUT(1, add(c2, mul(u, r2)));
+      if (four) PUT(2, add(c1, mul(v, r1))), PUT(3, add(c2, mul(v, r2)));
+      return 2;
+    }
+    case SK_3PEQ:
+      o = add(A(4), mul(sub(A(5), A(4)), unif(rng, -0.5, 1.5)));
+      if (!meet_ll(A(3), sub(A(4), A(3)), sub(mul(o, 2), A(3)), sub(A(5), A(3)), &u)) return 0;
+      PUT(2, o), PUT(0, u), PUT(1, sub(mul(o, 2), u));
+      return 2;
+    case SK_2L1C: {
+      vec a = A(4), b = A(5), c = A(6);
+      o = A(7);
+      double R = dist(o, a);
+      u = sub(a, c), v = sub(b, c);
+      vec bis = add(mul(u, 1 / norm(u)), mul(v, sign(rng) / norm(v)));
+      bis = mul(bis, 1 / norm(bis));
+      double k = fabs(cross_(bis, u)) / norm(u), sg = sign(rng);
+      /* |c + t bis - o| = R - sg k t */
+      vec e = sub(c, o);
+      double qa = 1 - k * k, qb = 2 * (dot(e, bis) + sg * R * k), qc = dot(e, e) - R * R;
+      double disc = qb * qb - 4 * qa * qc;
+      if (disc < 0) return 0;
+      t = (-qb + sign(rng) * sqrt(disc)) / (2 * qa);
+      if (fabs(t) < 1e-3 * R) return 0;
+      vec i = add(c, mul(bis, t)), n = sub(i, o);
+      if (norm(n) < 1e-6 * R) return 0;
+      n = mul(n, R / norm(n));
+      vec z1 = add(o, n), z2 = sub(o, n);
+      double rho = fabs(k * t);
+      PUT(0, foot(i, a, c)), PUT(1, foot(i, b, c));
+      PUT(2, fabs(dist(z1, i) - rho) < fabs(dist(z2, i) - rho) ? z1 : z2), PUT(3, i);
+      return 2;
+    }
+    case SK_E5128: {
+      vec y = mid(A(2), A(3)), two[2];
+      locus dy = line(A(5), sub(y, A(5))), c = circle(A(4), dist(A(4), A(3)));
+      if (meet(&dy, &c, two) != 2) return 0;
+      PUT(1, y), PUT(0, dist(two[0], A(5)) > dist(two[1], A(5)) ? two[0] : two[1]);
+      return 2;
+    }
+    default: return 0;
+  }
+  if (fresh) {
+    vec r = polar(unif(rng, 0, 2 * PI));
+    const double flip = sign(rng);
+    vec at = nold ? mul(V(unif(rng, -1, 1), unif(rng, -1, 1)), scale) : V(0, 0);
+    for (int i = 0; i < q->narg; i++) {
+      vec p = V(A(i).x, flip * A(i).y);
+      PUT(i, add(at, mul(V(p.x * r.x - p.y * r.y, p.x * r.y + p.y * r.x), nold ? scale : 1)));
+    }
+  }
+  return 2;
+#undef A
+#undef PUT
+#undef ONE
+}
+
+static vec sample(const locus *l, double scale, uint64_t *rng) {
+  double t;
+  switch (l->k) {
+    case LINE:
+      t = unif(rng, 0, 1) < 0.6 ? unif(rng, 0.15, 0.85) : unif(rng, -0.8, 1.8);
+      return add(l->p, mul(l->u, t));
+    case RAY: return add(l->p, mul(l->u, unif(rng, 0.2, 1.3) * scale / norm(l->u)));
+    case CIRCLE: return add(l->p, mul(polar(unif(rng, 0, 2 * PI)), l->r));
+    default: return l->c[mix64(rng) % (uint64_t)l->n];
+  }
+}
+
+static double distance_to(const locus *l, vec p) {
+  switch (l->k) {
+    case LINE:
+    case RAY: return fabs(cross_(l->u, sub(p, l->p))) / norm(l->u);
+    case CIRCLE: return fabs(dist(p, l->p) - l->r);
+    default: return l->n == 1 ? dist(p, l->c[0]) : fmin(dist(p, l->c[0]), dist(p, l->c[1]));
+  }
+}
+
+int sketch_clause(const problem *p, int k, vec *P, uint64_t *rng) {
+  const clause *c = &p->cl[k];
+  const int first = c->pt[0];
+  double scale = 0;
+  for (int i = 0; i < first; i++)
+    for (int j = 0; j < i; j++) scale = fmax(scale, dist(P[i], P[j]));
+  if (scale == 0) scale = 1;
+  if (c->fixed) {
+    for (int i = 0; i < c->npt; i++) P[c->pt[i]] = V(c->fx[i], c->fy[i]);
+    return 1;
+  }
+  locus l[4];
+  for (int j = 0; j < c->ncall; j++) {
+    int r = draw(&c->calls[j], P, first, scale, rng, &l[j]);
+    if (!r) return 0;
+    if (r == 2) return c->ncall == 1;
+  }
+  vec cand[4], at;
+  int n = 0;
+  if (c->ncall == 1) {
+    if (l[0].k != POINTS) {
+      P[first] = sample(&l[0], scale, rng);
+      return isfinite(P[first].x) && isfinite(P[first].y);
+    }
+    n = l[0].n;
+    memcpy(cand, l[0].c, sizeof l[0].c);
+  } else if (l[0].k == POINTS || l[1].k == POINTS) {
+    const locus *a = l[0].k == POINTS ? &l[0] : &l[1], *b = a == &l[0] ? &l[1] : &l[0];
+    for (int i = 0; i < a->n; i++)
+      if (distance_to(b, a->c[i]) < 1e-8 * scale) cand[n++] = a->c[i];
+  } else {
+    n = meet(&l[0], &l[1], cand);
+  }
+  /* keep candidates that lie on every locus and are new points */
+  int m = 0;
+  for (int i = 0; i < n; i++) {
+    int ok = isfinite(cand[i].x) && isfinite(cand[i].y);
+    for (int j = 2; j < c->ncall && ok; j++) ok = distance_to(&l[j], cand[i]) < 1e-8 * scale;
+    for (int j = 0; j < first && ok; j++) ok = dist(cand[i], P[j]) > 1e-6 * scale;
+    if (ok) cand[m++] = cand[i];
+  }
+  if (!m) return 0;
+  at = cand[mix64(rng) % (uint64_t)m];
+  if (norm(at) > 1e4) return 0;
+  P[first] = at;
+  return 1;
+}
+
+double sketch_quality(const vec *P, int n) {
+  double lo = 1e300, hi = 0;
+  for (int i = 0; i < n; i++)
+    for (int j = 0; j < i; j++) {
+      double d = dist(P[i], P[j]);
+      lo = fmin(lo, d);
+      hi = fmax(hi, d);
+    }
+  return n < 2 ? 1 : lo / hi;
+}
+
+/* directed angle from line ab to line cd, in degrees modulo 180 */
+static double between(const vec *P, const uint8_t *q) {
+  vec u = sub(P[q[1]], P[q[0]]), v = sub(P[q[3]], P[q[2]]);
+  return atan2(cross_(u, v), dot(u, v)) * 180 / PI;
+}
+static int zero180(double x, double tol) { return fabs(remainder(x, 180)) < tol * 60; }
+
+int fact_holds(const fact *f, const vec *P, double tol) {
+  const uint8_t *p = f->p;
+#define D(i, j) dist(P[p[i]], P[p[j]])
+  switch (f->pred) {
+    case P_COLL:
+      for (int i = 2; i < f->n; i++) {
+        uint8_t q[4] = {p[0], p[1], p[0], p[i]};
+        if (!zero180(between(P, q), tol)) return 0;
+      }
+      return 1;
+    case P_PARA: return zero180(between(P, p), tol);
+    case P_PERP: return zero180(between(P, p) - 90, tol);
+    case P_CONG: return fabs(D(0, 1) - D(2, 3)) < tol * (D(0, 1) + D(2, 3));
+    case P_EQANGLE: return zero180(between(P, p) - between(P, p + 4), tol);
+    case P_EQRATIO: return fabs(D(0, 1) * D(6, 7) - D(2, 3) * D(4, 5)) < tol * (D(0, 1) * D(6, 7) + D(2, 3) * D(4, 5));
+    case P_CYCLIC:
+      for (int i = 3; i < f->n; i++) {
+        uint8_t q[8] = {p[2], p[0], p[2], p[1], p[i], p[0], p[i], p[1]};
+        if (!zero180(between(P, q) - between(P, q + 4), tol)) return 0;
+      }
+      return 1;
+    case P_MIDP: {
+      uint8_t q[4] = {p[0], p[1], p[0], p[2]};
+      return zero180(between(P, q), tol) && fabs(D(0, 1) - D(0, 2)) < tol * D(1, 2);
+    }
+    case P_SIMTRI:
+    case P_CONTRI: {
+      double a = D(0, 1) / D(3, 4), b = D(1, 2) / D(4, 5), c = D(2, 0) / D(5, 3);
+      if (f->pred == P_CONTRI && fabs(a - 1) > tol) return 0;
+      return fabs(a - b) < tol * a && fabs(b - c) < tol * b;
+    }
+    case P_RCONST: return fabs(D(0, 1) * f->num[1] - D(2, 3) * f->num[0]) < tol * D(0, 1) * f->num[1];
+    case P_ACONST: {
+      uint8_t q[4] = {p[1], p[0], p[1], p[2]};
+      return zero180(between(P, q) - f->num[0], tol);
+    }
+    default: return 0;
+  }
+#undef D
+}
+
+int sketch_problem(const problem *p, vec *best, uint64_t *rng, int tries, int wanted) {
+  vec P[MAXP];
+  double top = 0;
+  int found = 0, given = 0;
+  for (int k = 0; k < p->nclause; k++) given |= p->cl[k].fixed;
+  for (int i = 0; i < tries && found < wanted; i++) {
+    int ok = 1;
+    for (int k = 0; k < p->nclause && ok; k++) ok = sketch_clause(p, k, P, rng);
+    if (!ok) continue;
+    if (p->has_goal && !fact_holds(&p->goal, P, 1e-7)) continue;
+    double q = sketch_quality(P, p->npt);
+    if (q < 1e-3 && !given) continue;
+    found++;
+    if (q > top) {
+      top = q;
+      memcpy(best, P, (size_t)p->npt * sizeof(vec));
+    }
+  }
+  if (!found) return 0;
+  /* turn the picture so that no direction sits at the wrap-around 0 = 180 degrees */
+  vec r = polar(unif(rng, 0, 2 * PI));
+  double scale = 0;
+  for (int i = 0; i < p->npt; i++)
+    for (int j = 0; j < i; j++) scale = fmax(scale, dist(best[i], best[j]));
+  for (int i = 0; i < p->npt; i++) {
+    vec q = mul(best[i], 1 / scale);
+    best[i] = V(q.x * r.x - q.y * r.y, q.x * r.y + q.y * r.x);
+  }
+  return found;
+}
