@@ -9,6 +9,9 @@ from __future__ import annotations
 import re
 from fractions import Fraction
 
+from porism.check import statements
+from porism.language import Fact
+
 SUBSCRIPT = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 HALF = {(1, 2): "½", (1, 3): "⅓", (2, 3): "⅔", (1, 4): "¼", (3, 4): "¾"}
 
@@ -59,6 +62,15 @@ def claim(relation: dict) -> str:
     constants = [(c, key[0]) for c, *key in relation["terms"] if len(key) == 1]
     pairs = [(c, key[0], key[1]) for c, *key in relation["terms"] if len(key) == 2]
     return _SENTENCE[relation["sys"]](pairs, constants)
+
+
+def hypothesis(fact: Fact) -> str:
+    """The sentence of a fact, for example ``B, C, O on a line``."""
+    said = []
+    for form, *_ in statements(fact):
+        terms = [[int(c), *(key if isinstance(key, tuple) else (key,))] for key, c in form.terms]
+        said.append(claim({"sys": form.system, "terms": terms}))
+    return " and ".join(said)
 
 
 def _number(x: Fraction) -> str:

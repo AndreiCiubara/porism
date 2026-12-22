@@ -224,6 +224,14 @@ def measure(
     return value, gradient
 
 
+def holds(fact: Fact, points: dict[str, tuple[float, float]]) -> bool:
+    """Whether a fact is true on a diagram, as far as double precision can tell."""
+    at = {n: (mp.mpf(x), mp.mpf(y)) for n, (x, y) in points.items()}
+    return all(
+        min(abs(measure(form, at)[0]) for form in forms) < 1e-7 for forms in statements(fact)
+    )
+
+
 def correct(
     at: Diagram, relations: list[Relation], movable: Iterable[str] | None = None
 ) -> tuple[Diagram, mp.mpf] | None:

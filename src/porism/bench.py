@@ -59,6 +59,8 @@ def run(
     todo = [(n, t) for n, t in problems if n not in done]
     if not todo:
         return
+    if out:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(min(jobs or os.cpu_count() or 1, len(todo))) as pool:
         futures = [pool.submit(run_one, n, t, options, verify) for n, t in todo]
         handle = open(out, "a", encoding="utf-8") if out else None

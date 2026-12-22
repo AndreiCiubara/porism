@@ -1,4 +1,4 @@
-"""Command line: ``porism prove``, ``porism check``, ``porism bench``."""
+"""Command line: ``porism prove``, ``check``, ``generalize`` and ``bench``."""
 
 from __future__ import annotations
 
@@ -9,8 +9,10 @@ from pathlib import Path
 
 from porism import bench
 from porism.check import ProofError, check
-from porism.language import read_problems
-from porism.prose import render
+from porism.draw import THEMES, svg, upright
+from porism.generalize import generalize
+from porism.language import parse, read_problems
+from porism.prose import hypothesis, point, render
 from porism.prover import solve
 
 EXAMPLE = "a b c = triangle a b c; h = on_tline h b a c, on_tline h c a b ? perp a h b c"
@@ -41,15 +43,19 @@ def _options(args: argparse.Namespace) -> dict:
     }
 
 
+def _problem(argument: str) -> tuple[str, str]:
+    """Name and text of a problem, given as itself or as FILE:NAME."""
+    path, _, wanted = argument.rpartition(":")
+    if not path or not Path(path).is_file():
+        return "", argument
+    matches = [(n, t) for n, t in read_problems(path) if wanted in n]
+    if not matches:
+        sys.exit(f"no problem in {path} is called {wanted}")
+    return next(((n, t) for n, t in matches if n == wanted), matches[0])
+
+
 def _prove(args: argparse.Namespace) -> int:
-    text, name = args.problem, ""
-    path, _, wanted = text.rpartition(":")
-    if path and Path(path).is_file():
-        matches = [(n, t) for n, t in read_problems(path) if wanted in n]
-        if not matches:
-            print(f"no problem in {path} is called {wanted}", file=sys.stderr)
-            return 2
-        name, text = next(((n, t) for n, t in matches if n == wanted), matches[0])
+    name, text = _problem(args.problem)
     result = solve(text, name=name, **_options(args))
     if not result.proof:
         print(f"{result.status} after {result.attempts} attempts, {result.seconds:.1f} s")
@@ -60,6 +66,11 @@ def _prove(args: argparse.Namespace) -> int:
     print(f"\nproved: {found}, {result.seconds:.3f} s")
     if args.json:
         Path(args.json).write_text(json.dumps(result.proof), encoding="utf-8")
+    if args.svg:
+        added = [clause.partition(" =")[0] for clause in result.auxiliary]
+        proof = result.proof | {"points": upright(result.proof["points"], parse(text))}
+        drawing = svg(proof, args.theme, title=name, auxiliary=added)
+        Path(args.svg).write_text(drawing, encoding="utf-8")
     if not args.no_check:
         report = check(result.proof, text)
         print(
@@ -89,6 +100,24 @@ def _check(args: argparse.Namespace) -> int:
     return min(failed, 1)
 
 
+def _generalize(args: argparse.Namespace) -> int:
+    found = generalize(
+        _problem(args.problem)[1], attempts=args.attempts, seed=args.seed, backwards=args.backwards
+    )
+    if not found.result or not found.result.proof:
+        print(f"the theorem itself is {found.result.status if found.result else 'open'}")
+        return 1
+    print(render(found.result.proof))
+    print()
+    if found.unused:
+        print(f"nothing depends on {', '.join(map(point, found.unused))}")
+    for fact in found.dropped:
+        print(f"not needed: {hypothesis(fact)}")
+    if not found.dropped:
+        print("every hypothesis is needed" + (", or the search was too short" * bool(found.open)))
+    return 0
+
+
 def _bench(args: argparse.Namespace) -> int:
     rows = []
     options = _options(args) | {"drafts": args.drafts}
@@ -112,7 +141,9 @@ def main(argv: list[str] | None = None) -> int:
 
     prove = commands.add_parser("prove", help="prove a statement and print the proof")
     prove.add_argument("problem", nargs="?", default=EXAMPLE, help="a problem, or FILE:NAME")
-    prove.add_argument("--json", help="also write the proof here")
+    prove.add_argument("--json", metavar="FILE", help="also write the proof here")
+    prove.add_argument("--svg", metavar="FILE", help="also draw the proof here, animated")
+    prove.add_argument("--theme", choices=sorted(THEMES), default="light", help="of the drawing")
     prove.add_argument("--no-check", action="store_true", help="skip the independent checker")
     _search_options(prove)
     prove.set_defaults(run=_prove)
@@ -121,6 +152,13 @@ def main(argv: list[str] | None = None) -> int:
     verify.add_argument("file", help="a proof (JSON) or a benchmark run (JSON lines)")
     verify.add_argument("--seed", type=int, default=0)
     verify.set_defaults(run=_check)
+
+    drop = commands.add_parser("generalize", help="find the hypotheses a theorem does not need")
+    drop.add_argument("problem", help="a problem, or FILE:NAME")
+    drop.add_argument("--attempts", type=int, default=1000, help="budget per statement (1000)")
+    drop.add_argument("--backwards", action="store_true", help="start with the last point")
+    drop.add_argument("--seed", type=int, default=1)
+    drop.set_defaults(run=_generalize)
 
     run = commands.add_parser("bench", help="run a benchmark file")
     run.add_argument("file")
