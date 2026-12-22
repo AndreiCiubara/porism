@@ -28,9 +28,9 @@ porism bench data/held_out/imo_95.txt --attempts 20000 --seed 1 --out results/im
 22 December 2026, one 2.1 GHz Xeon core per problem, engine and checker as tagged. This is commit
 `aad0cb2`, made before anything was changed.
 
-| | proved and verified | of these, stand today | no auxiliary point | core time |
+| | proved and verified | of these, stand today | of those, no auxiliary point | core time |
 |---|---:|---:|---:|---:|
-| HAGeo-409 | 365 / 409 | **362** | 218 | 40 min |
+| HAGeo-409 | 365 / 409 | **362** | 217 | 40 min |
 | IMO-95 | 88 / 95 | **87** | 40 | 12 min |
 
 On HAGeo-409 the engine wrote four more proofs, and the checker did not confirm them: it found no
@@ -59,10 +59,10 @@ not confirmed. The others were found on invented theorems and on the development
    law of sines followed a search tree and gave up on long paths; it now takes the shortest one.
 4. **Contests of 64** candidates per point in place of 8, chosen on the development sets.
 
-| | proved and verified | of these, stand today | core time |
-|---|---:|---:|---:|
-| HAGeo-409 | 382 / 409 | 380 | 70 min |
-| IMO-95 | 91 / 95 | 90 | 7 min |
+| | proved and verified | of these, stand today | of those, no auxiliary point | core time |
+|---|---:|---:|---:|---:|
+| HAGeo-409 | 382 / 409 | 380 | 225 | 70 min |
+| IMO-95 | 91 / 95 | 90 | 40 | 7 min |
 
 ## The third run
 

@@ -9,8 +9,8 @@ A theorem prover for olympiad geometry, written from scratch, that asks how much
 much is the engine. It needs **no neural network**. It proves **all 30** problems of AlphaGeometry's
 IMO benchmark in two seconds on one CPU core; AlphaGeometry proves 25, and the average gold medallist
 25.9. On a harder benchmark that it was not developed on, it proves **385 of 409**; the best published
-result I know of is 293. Every proof is verified by a second program that shares no code with the
-first.
+result I know of is 293. Every proof is verified by a second program that does not know the first
+one's theorems.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
@@ -43,8 +43,8 @@ comment before anybody quotes them:
   average, nine minutes at worst. The 293 and the 67 also come from one core, with a limit of ten
   minutes. AlphaGeometry was run on HAGeo-409 by the authors of [3], with a beam of 16; the paper
   used 512.
-* **It is a small world.** HAGeo-409 is read here in the translation of [4]. I know of no result on it
-  beyond [3] and [4] as of December 2026, and would be glad to hear of one.
+* **Other results.** HAGeo-409 is read here in the translation of [4]. I know of no result on it beyond
+  [3] and [4] as of December 2026, and would be glad to hear of one.
 
 All 30 proofs for IMO-AG-30 are in [`proofs/`](proofs/README.md), the tables with one row per problem
 in [`results/`](results).
@@ -162,12 +162,12 @@ from A, and smaller things in three more.
 
 ## Why believe it
 
-* **The checker** ([`check.py`](src/porism/check.py)) does not know the engine's theorems. All they
-  share is the table that says what each construction means. The checker takes the premises of a
-  single step, moves the points at random, repairs only those premises with Newton's
-  method, and asks whether the conclusion still holds to 40 digits. Then it does the same for the whole
-  problem. An earlier version of it was fooled seven times, always by the same mistake of the engine:
-  [the protocol](docs/protocol.md) tells how that was found and what changed.
+* **The checker** ([`check.py`](src/porism/check.py)) shares no code with the engine and does not know
+  its theorems. All they have in common is the table that says what each construction means. The
+  checker takes the premises of a single step, moves the points at random, repairs only those premises
+  with Newton's method, and asks whether the conclusion still holds to 40 digits. Then it does the
+  same for the whole problem. An earlier version of it was fooled seven times, always by the same
+  mistake of the engine: [the protocol](docs/protocol.md) tells how that was found and what changed.
 * **The proofs are published**, with exact coefficients. `porism check proofs/imo_ag_30.jsonl
   --statements data/imo_ag_30.txt` verifies them without the engine, and so does CI.
 * **The held-out runs are in the history.** The engine was frozen and tagged before its first contact
@@ -191,7 +191,8 @@ from A, and smaller things in three more.
 pip install git+https://github.com/AndreiCiubara/porism
 ```
 
-It needs Python 3.10 and a C compiler, on Linux or macOS. Without arguments, `prove` proves the example from the talk:
+It needs Python 3.10 and a C compiler, on Linux or macOS. Without arguments, `prove` proves the
+example from the talk:
 
 ```console
 $ porism prove
