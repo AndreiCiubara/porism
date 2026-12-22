@@ -1,6 +1,7 @@
 /* The rules. Each one looks at candidate facts from the diagram, asks the systems which sides of a
  * theorem already follow, and adds the other side. */
 #include <math.h>
+#include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -30,6 +31,7 @@ const char *const rule_name[NRULE] = {
     [R_PYTHAGORAS] = "pythagoras",
     [R_ALTITUDE] = "pythagoras-converse",
     [R_STEWART] = "stewart",
+    [R_PLACE] = "stewart-converse",
     [R_POWER] = "power",
     [R_RADICAL] = "power-converse",
     [R_SINES] = "sines",
@@ -125,13 +127,13 @@ static rel to_centre(const figure *f, int o, int a, int b, int c) {
   return r;
 }
 
-static void rule_fork(figure *f) {
-  for (int i = 0; i < f->forks.n; i++) {
-    const fork k = f->forks.v[i];
+static void rule_vee(figure *f) {
+  for (int i = 0; i < f->vees.n; i++) {
+    const vee k = f->vees.v[i];
     const int len = L(k.o, k.a) == L(k.o, k.b);
     const int ang = fe_sub(fe_add(D(k.a, k.b), D(k.a, k.b)), fe_add(D(k.o, k.a), D(k.o, k.b))) == turns(k.k);
     if (k.flat || (len && ang)) {
-      DROP(f->forks, i--);
+      DROP(f->vees, i--);
       continue;
     }
     if (!len && !ang) continue;
@@ -411,6 +413,42 @@ static void rule_stewart(figure *f) {
 
 /* A power is a segment AB (its square), or a point P on the chord AB of a circle centred at O:
  * PA * PB = +-(PO^2 - OA^2). */
+/* M divides AB in the ratio p : q. Squared distances that say so: one relation between MA, MB and
+ * AB, whatever its coefficients, or the distance of M to any point X. The values at the random
+ * solution betray the coefficients. */
+static void rule_place(figure *f) {
+  for (int i = 0; i < f->shares.n; i++) {
+    const share *s = &f->shares.v[i];
+    const uint8_t a = s->t[0], m = s->t[1], b = s->t[2];
+    const int p = s->p, q = s->q, o = p + q;
+    rel ma, mb;
+    if (s->upto || !rel_scale(&ma, SQR, a, m, a, b, p * p, o * o) || !rel_scale(&mb, SQR, m, b, a, b, q * q, o * o))
+      continue;
+    const fe x = sys_eval(&f->sys[SQR], &ma), y = sys_eval(&f->sys[SQR], &mb);
+    if (!x || !y || !on_line(f, a, m, b)) continue;
+    int64_t u, v; /* v * ma = u * mb */
+    if (fe_to_frac(fe_mul(x, fe_inv(y)), &u, &v) && llabs(u) < 1000 && v < 1000 && v * p + u * q) {
+      rel r = rel_new(SQR);
+      for (int k = 0; k < ma.n; k++) rel_put(&r, ma.t[k].v, (int)v * ma.t[k].c);
+      for (int k = 0; k < mb.n; k++) rel_put(&r, mb.t[k].v, -(int)u * mb.t[k].c);
+      figure_add(f, &ma, R_PLACE, PTS(a, m, b), PREM(coll(f, a, m, b), r));
+      continue;
+    }
+    for (int z = 0; z < f->n; z++) {
+      if (z == a || z == b || z == m || on_line(f, a, b, z)) continue;
+      rel r = rel_new(SQR);
+      rel_put(&r, VAR(z, m), o * o);
+      rel_put(&r, VAR(z, a), -q * o);
+      rel_put(&r, VAR(z, b), -p * o);
+      rel_put(&r, VAR(a, b), p * q);
+      const double t = f->val[DIR][VAR(z, m)] - f->val[DIR][VAR(a, b)];
+      if (!figure_implies(f, &r) || fabs(remainder(t - 90, 180)) < 1e-5) continue; /* two places? */
+      figure_add(f, &ma, R_PLACE, PTS(a, m, b, (uint8_t)z), PREM(coll(f, a, m, b), r));
+      break;
+    }
+  }
+}
+
 static int power_ready(const figure *f, const uint8_t *i) {
   return i[2] == 255 || (on_line(f, i[0], i[1], i[2]) && L(i[3], i[1]) == L(i[3], i[2]));
 }
@@ -483,7 +521,10 @@ typedef struct {
   double size[NCLS];
 } sinegraph;
 
-static _Thread_local sinegraph *W;
+static _Thread_local sinegraph *W; /* one per thread, freed when the thread ends */
+static pthread_key_t graph_key;
+static pthread_once_t graph_once = PTHREAD_ONCE_INIT;
+static void graph_init(void) { pthread_key_create(&graph_key, free); }
 
 typedef struct {
   int t, in, out; /* a triangle entered at one corner and left at another; t < 0: two special angles */
@@ -720,6 +761,8 @@ static void rule_sines(figure *f) {
     W = malloc(sizeof *W);
     memset(W->hash, 0xff, sizeof W->hash);
     W->nused = 0;
+    pthread_once(&graph_once, graph_init);
+    pthread_setspecific(graph_key, W);
   }
   sinegraph *w = W;
   build(f, w);
@@ -894,8 +937,9 @@ static void rule_ceva(figure *f) {
           if (b == a.p || !figure_turn(f, a.p, a.y, b) || !figure_turn(f, a.p, a.z, b)) continue;
           const int whole_ = w->at[a.p][a.y][b];
           for (int d = 0; d < f->n && !done; d++) {
-            if (d == c.p || !figure_turn(f, c.p, c.y, d) || !figure_turn(f, c.p, c.z, d)) continue;
-            if (w->at[c.p][c.y][d] == whole_) done = cut_alike(f, w, a.p, a.y, a.z, b, c.p, c.y, c.z, d);
+            if (w->at[c.p][c.y][d] != whole_ || d == c.p || !figure_turn(f, c.p, c.y, d) || !figure_turn(f, c.p, c.z, d))
+              continue;
+            done = cut_alike(f, w, a.p, a.y, a.z, b, c.p, c.y, c.z, d);
           }
         }
       }
@@ -975,7 +1019,7 @@ int figure_close(figure *f, const fact *goal, int max_rounds) {
     const long before = f->added;
     rule_line(f);
     rule_circle(f);
-    rule_fork(f);
+    rule_vee(f);
     rule_hub(f);
     rule_kite(f);
     rule_twin(f);
@@ -987,6 +1031,7 @@ int figure_close(figure *f, const fact *goal, int max_rounds) {
     if (f->use & USE_SQUARES) {
       rule_cross(f);
       rule_stewart(f);
+      rule_place(f);
       rule_power(f);
     }
     if (f->phantoms) rule_same(f);

@@ -38,7 +38,7 @@ static int nvars(int points) { return NCONST + points * (points - 1) / 2; }
   } while (0)
 
 #define EACH_LIST(DO) \
-  DO(triples) DO(quads) DO(forks) DO(hubs) DO(kites) DO(crosses) DO(shapes) DO(twins) \
+  DO(triples) DO(quads) DO(vees) DO(hubs) DO(kites) DO(crosses) DO(shapes) DO(twins) \
   DO(bisects) DO(thales) DO(splits) DO(gauges) DO(shares) DO(powers)
 
 figure *figure_new(int cap, int use, uint64_t seed) {
@@ -389,9 +389,9 @@ static void scan(figure *f, int first) {
             PUSH(f->kites, (kite){apex[i], (uint8_t)o, (uint8_t)a, (uint8_t)b});
         apex[m++] = (uint8_t)o;
         if (o < first && b < first) continue;
-        fork k = {(uint8_t)o, (uint8_t)a, (uint8_t)b, !figure_turn(f, o, a, b), 0};
+        vee k = {(uint8_t)o, (uint8_t)a, (uint8_t)b, !figure_turn(f, o, a, b), 0};
         whole(2 * dirv(f, a, b) - dirv(f, o, a) - dirv(f, o, b), &k.k);
-        PUSH(f->forks, k);
+        PUSH(f->vees, k);
       }
     }
 
@@ -639,8 +639,22 @@ int fact_rels(const figure *f, const fact *g, rel *out) {
 }
 
 int figure_given(figure *f, const fact *h) {
-  rel r[16];
-  const int n = fact_rels(f, h, r);
+  rel r[32];
+  int n = fact_rels(f, h, r);
+  /* three points on a line have three equal directions, four on a circle three equal sums */
+  const uint8_t *p = h->p;
+  if (h->pred == P_COLL || h->pred == P_MIDP)
+    for (int i = 2; i < h->n; i++) r[n++] = rel_parallel(f, p[0], p[1], p[1], p[i]);
+  if (h->pred == P_CYCLIC)
+    for (int i = 3; i < h->n; i++) {
+      r[n] = rel_new(DIR);
+      rel_put(&r[n], VAR(p[0], p[1]), 1);
+      rel_put(&r[n], VAR(p[2], p[i]), 1);
+      rel_put(&r[n], VAR(p[0], p[2]), -1);
+      rel_put(&r[n], VAR(p[1], p[i]), -1);
+      rel_angle(f, &r[n], 0);
+      n++;
+    }
   for (int i = 0; i < n; i++) figure_add(f, &r[i], R_GIVEN, h->p, h->n, NULL, 0);
   return n;
 }

@@ -120,7 +120,9 @@ def parse(text: str, name: str = "") -> Problem:
                 raise ValueError(f"point defined twice: {point}")
             problem.points.append(point)
         problem.clauses.append(
-            Clause(points, tuple(_call(c.split(), points, problem.points) for c in right.split(",")))
+            Clause(
+                points, tuple(_call(c.split(), points, problem.points) for c in right.split(","))
+            )
         )
     if goal_text.strip():
         predicate, *args = goal_text.split()
@@ -134,11 +136,15 @@ def _call(words: list[str], new: tuple[str, ...], known: list[str]) -> Call:
         raise ValueError(f"unknown construction: {' '.join(words)!r}")
     definition = definitions()[words[0]]
     args = words[1:]
-    if len(args) == len(definition.params) - len(definition.made) and len(new) == len(definition.made):
+    if len(args) == len(definition.params) - len(definition.made) and len(new) == len(
+        definition.made
+    ):
         made, given = iter(new), iter(args)
         args = [next(made) if p in definition.made else next(given) for p in definition.params]
     if len(args) != len(definition.params):
-        raise ValueError(f"{definition.name} takes {len(definition.params)} arguments: {' '.join(words)!r}")
+        raise ValueError(
+            f"{definition.name} takes {len(definition.params)} arguments: {' '.join(words)!r}"
+        )
     for param, arg in zip(definition.params, args, strict=True):
         if not param.isupper() and arg not in known:
             raise ValueError(f"unknown point: {arg}")

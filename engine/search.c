@@ -51,9 +51,9 @@ static const struct {
 enum { NMENU = sizeof menu / sizeof menu[0] };
 
 static int menu_def[NMENU][2], menu_total;
+static pthread_once_t menu_once = PTHREAD_ONCE_INIT;
 
 static void menu_init(void) {
-  if (menu_total) return;
   int total = 0;
   for (int i = 0; i < NMENU; i++) {
     for (int j = 0; j < 2; j++)
@@ -66,47 +66,37 @@ static void menu_init(void) {
 /* How conspicuous x is: lines and circles through x that already pass through two or three points,
  * circles through x centred at one, points of the figure at the same distance from x. */
 static int coincidences(const vec *P, int n, vec x) {
-  double dir[MAXP], d2[MAXP];
-  vec inv[MAXP];
+  double d2[MAXP];
+  vec u[MAXP], inv[MAXP];
   int score = 0;
   for (int i = 0; i < n; i++) {
-    const double ux = P[i].x - x.x, uy = P[i].y - x.y;
-    d2[i] = ux * ux + uy * uy;
-    dir[i] = atan2(uy, ux);
-    inv[i] = (vec){ux / d2[i], uy / d2[i]};
+    u[i] = (vec){P[i].x - x.x, P[i].y - x.y};
+    d2[i] = u[i].x * u[i].x + u[i].y * u[i].y;
+    inv[i] = (vec){u[i].x / d2[i], u[i].y / d2[i]};
   }
+  uint64_t seen = 0; /* points on a line through x that was counted */
   for (int i = 0; i < n; i++) {
-    int line = 0, equal = 0;
+    int line = 0, circle = 0;
     for (int j = 0; j < n; j++) {
       if (j == i) continue;
-      const double t = remainder(dir[i] - dir[j], 3.14159265358979323846);
-      if (fabs(t) < 1e-9) {
-        if (j < i) { line = -1; break; }
-        line++;
-      }
-      if (j > i && fabs(d2[i] - d2[j]) < 1e-9 * d2[i]) equal++;
+      const double p = u[i].x * u[j].y, q = u[i].y * u[j].x;
+      if (j > i && fabs(p - q) < 1e-9 * (fabs(p) + fabs(q)) && !(seen >> i & 1)) line++, seen |= 1ull << j;
+      if (j > i && fabs(d2[i] - d2[j]) < 1e-9 * d2[i]) score++;
+      const double dx = P[i].x - P[j].x, dy = P[i].y - P[j].y;
+      circle |= fabs(dx * dx + dy * dy - d2[i]) < 1e-9 * d2[i]; /* centred at i */
     }
-    if (line > 0) score += 2 * line;
-    score += equal;
-    int circle = 0; /* centred at i */
-    for (int j = 0; j < n && !circle; j++) {
-      const double ux = P[i].x - P[j].x, uy = P[i].y - P[j].y;
-      circle = j != i && fabs(ux * ux + uy * uy - d2[i]) < 1e-9 * d2[i];
-    }
-    score += 2 * circle;
+    score += 2 * line + 2 * circle;
   }
   /* an inversion centred at x turns circles through x into lines */
   for (int k = 2; k < n; k++)
     for (int j = 1; j < k; j++) {
       const double ax = inv[k].x - inv[j].x, ay = inv[k].y - inv[j].y;
-      const double m = fabs(ax) + fabs(ay);
+      const double m = 1e-9 * (fabs(ax) + fabs(ay));
       for (int i = 0; i < j; i++) {
         const double bx = inv[i].x - inv[j].x, by = inv[i].y - inv[j].y;
-        const double c = ax * by - ay * bx;
-        if (fabs(c) < 1e-9 * m * (fabs(bx) + fabs(by))) {
-          const double l = P[i].x * (P[j].y - P[k].y) + P[j].x * (P[k].y - P[i].y) + P[k].x * (P[i].y - P[j].y);
-          if (fabs(l) > 1e-7) score += 1;
-        }
+        if (fabs(ax * by - ay * bx) >= m * (fabs(bx) + fabs(by))) continue;
+        const double l = P[i].x * (P[j].y - P[k].y) + P[j].x * (P[k].y - P[i].y) + P[k].x * (P[i].y - P[j].y);
+        score += fabs(l) > 1e-7;
       }
     }
   return score;
@@ -117,6 +107,7 @@ static int random_clause(problem *p, vec *pts, uint64_t *rng, int recent, clause
   while (w >= menu[k].weight) w -= menu[k++].weight;
   const int n = p->npt;
   uint8_t pick[6];
+  if (menu[k].n > n) return 0;
   for (int i = 0; i < menu[k].n; i++) {
     int again;
     do {
@@ -163,7 +154,7 @@ static void name_point(problem *p, int n) {
 
 /* Append one auxiliary point to a problem and its diagram: the best of `contest` candidates. */
 int propose(problem *p, vec *pts, uint64_t *rng, int contest, int recent) {
-  menu_init();
+  pthread_once(&menu_once, menu_init);
   if (p->npt >= MAXP || p->nclause >= MAXP) return 0;
   clause best, c;
   vec at = {0, 0};
@@ -656,7 +647,7 @@ static ballot *nominate(const drawing *d, const figure *base, uint64_t rng) {
  * as long as they keep coming. What it learns about the original figure outlives it. */
 int search_solve(const problem *p, const search_options *o, search_result *r) {
   memset(r, 0, sizeof *r);
-  menu_init();
+  pthread_once(&menu_once, menu_init);
   r->extended = *p;
   uint64_t rng = o->seed;
   figure *first = NULL;
@@ -666,6 +657,7 @@ int search_solve(const problem *p, const search_options *o, search_result *r) {
     if (!figure_load(first, p, r->pts)) figure_free(first), first = NULL;
   }
   if (!first) return 0;
+  r->drawn = 1;
   job *all = calloc(1, sizeof *all), *j = calloc(1, sizeof *j); /* the whole search, one episode */
   all->o = j->o = o;
   all->start = j->start = now();

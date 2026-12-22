@@ -30,6 +30,16 @@ static const struct {
     [P_RCONST] = {"rconst", 4, 2},   [P_ACONST] = {"aconst", 3, 1},
 };
 
+/* `simtrir` and `contrir` are other systems' names for mirror images; here the picture decides */
+static int predicate_find(const char *name) {
+  for (int i = 0; i < NPRED; i++) {
+    const size_t len = strlen(predicates[i].name);
+    if (strncmp(predicates[i].name, name, len)) continue;
+    if (!name[len] || ((i == P_SIMTRI || i == P_CONTRI) && !strcmp(name + len, "r"))) return i;
+  }
+  return -1;
+}
+
 /* ---------- output buffer ---------- */
 
 void sb_put(strbuf *b, const char *fmt, ...) {
@@ -209,9 +219,7 @@ int problem_parse(problem *p, const char *name, const char *text, char *err, siz
   }
   if (!is_tok(&lx, '?')) return 1;
   if (!next(&lx)) return fail(err, nerr, "expected a goal");
-  int pred = -1;
-  for (int i = 0; i < NPRED; i++)
-    if (!strcmp(lx.tok, predicates[i].name)) pred = i;
+  const int pred = predicate_find(lx.tok);
   if (pred < 0) return fail(err, nerr, "unknown predicate: %s", lx.tok);
   p->goal.pred = (uint8_t)pred;
   int nnum = 0;
@@ -288,8 +296,7 @@ int call_facts(const call *q, fact *out, int max) {
     int w = 0, nnum = 0;
     while (*s && *s != ' ') word[w++] = *s++;
     word[w] = 0;
-    for (int i = 0; i < NPRED; i++)
-      if (!strcmp(word, predicates[i].name)) f->pred = (uint8_t)i;
+    f->pred = (uint8_t)predicate_find(word);
     while (*s && *s != ',') {
       if (*s == ' ') { s++; continue; }
       if (isdigit((unsigned char)*s)) f->num[nnum++] = (int16_t)strtol(s, (char **)&s, 10);

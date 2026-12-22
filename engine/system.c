@@ -13,7 +13,7 @@ void sys_init(linsys *s, int cap) {
   s->nv = s->nf = 0;
   s->cap = cap;
   s->x = calloc((size_t)cap, sizeof(fe));
-  s->basis = calloc((size_t)cap * (size_t)cap, sizeof(fe));
+  s->basis = malloc((size_t)cap * (size_t)cap * sizeof(fe)); /* sys_grow clears what it uses */
   s->nz = calloc((size_t)cap, sizeof(int32_t));
 }
 

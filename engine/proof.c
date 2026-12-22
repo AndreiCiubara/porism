@@ -73,7 +73,7 @@ static sparse compress(const fe *coef, int n) {
   return s;
 }
 
-static const figure *order_figure;
+static _Thread_local const figure *order_figure;
 static int by_level(const void *a, const void *b) {
   const step *x = &order_figure->steps.v[*(const int *)a], *y = &order_figure->steps.v[*(const int *)b];
   if (x->level != y->level) return x->level - y->level;

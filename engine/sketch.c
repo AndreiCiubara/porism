@@ -168,7 +168,11 @@ static int draw(const call *q, vec *P, int nold, double scale, uint64_t *rng, lo
       v = mul(turn90(sub(A(1), A(0))), sign(rng));
       PUT(2, add(A(1), v)), PUT(3, add(A(0), v));
       return 2;
-    case SK_PARALLELOGRAM: PUT(3, sub(add(A(0), A(2)), A(1))); return 2;
+    case SK_PARALLELOGRAM:
+      u = sub(A(0), A(1)), v = sub(A(2), A(1));
+      if (fabs(cross_(u, v)) < 1e-6 * norm(u) * norm(v)) return 0;
+      PUT(3, add(A(0), v));
+      return 2;
     case SK_SHIFT: PUT(0, sub(add(A(1), A(2)), A(3))); return 2;
     case SK_EQTRIANGLE:
       v = mul(turn90(sub(A(2), A(1))), sqrt(3) / 2);
@@ -206,6 +210,11 @@ static int draw(const call *q, vec *P, int nold, double scale, uint64_t *rng, lo
       *l = circle(o, dist(o, A(1)));
       return 1;
     case SK_EQDISTANCE: *l = circle(A(1), dist(A(2), A(3))); return 1;
+    case SK_APOLLONIUS: /* XA : XC = EF : GH */
+      t = dist(A(3), A(4)) / dist(A(5), A(6));
+      if (fabs(t - 1) < 1e-9) *l = line(mid(A(1), A(2)), turn90(sub(A(2), A(1))));
+      else *l = circle(mul(sub(A(1), mul(A(2), t * t)), 1 / (1 - t * t)), t * dist(A(1), A(2)) / fabs(1 - t * t));
+      return 1;
     case SK_ALINE2: return arc(A(1), A(2), arg_(sub(A(5), A(4))) - arg_(sub(A(3), A(4))), l);
     case SK_EQANGLE3: return arc(A(1), A(2), arg_(sub(A(5), A(3))) - arg_(sub(A(4), A(3))), l);
     case SK_EQANGLE2:

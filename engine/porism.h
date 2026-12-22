@@ -96,6 +96,7 @@ typedef enum {
   R_PYTHAGORAS, /* PQ perp. AB gives PA^2 - PB^2 = QA^2 - QB^2 */
   R_ALTITUDE,   /* converse */
   R_STEWART,    /* squared distance to a point that divides a segment in a known ratio */
+  R_PLACE,      /* converse: squared distances fix the place of a point on a line */
   R_POWER,      /* equal powers of a point, equal products */
   R_RADICAL,    /* converse */
   R_SINES,      /* law of sines around a cycle of triangles */
@@ -190,7 +191,7 @@ double sketch_quality(const vec *pts, int n);
  * only ask which of these candidates already follow from the systems. */
 typedef struct { uint8_t a, m, b, ok; } triple;                   /* collinear, m in the middle */
 typedef struct { uint8_t a, b, c, d; int8_t k12, k13; } quad;      /* concyclic */
-typedef struct { uint8_t o, a, b, flat; int8_t k; } fork;          /* OA = OB */
+typedef struct { uint8_t o, a, b, flat; int8_t k; } vee;          /* OA = OB */
 typedef struct { uint8_t o, a, b, c, flat; int8_t k; } hub;        /* OA = OB = OC, seen from A */
 typedef struct { uint8_t p, q, a, b; } kite;                       /* PA = PB, QA = QB */
 typedef struct { uint8_t p, q, a, b; int8_t s; } cross;            /* PQ perpendicular to AB */
@@ -229,7 +230,7 @@ typedef struct {
   linsys sys[NSYS];
   LIST(triple) triples;
   LIST(quad) quads;
-  LIST(fork) forks;
+  LIST(vee) vees;
   LIST(hub) hubs;
   LIST(kite) kites;
   LIST(cross) crosses;
@@ -319,6 +320,7 @@ typedef struct {
 } search_options;
 
 typedef struct {
+  int drawn;         /* a diagram was found */
   int solved;
   long attempts;     /* index of the attempt that succeeded, or attempts made */
   double seconds;

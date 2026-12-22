@@ -140,9 +140,13 @@ def statements(fact: Fact) -> list[list[Relation]]:
         case "cong":
             return [[_lengths((1, p[0], p[1]), (-1, p[2], p[3]))]]
         case "eqangle":
-            return [[_directions((1, p[2], p[3]), (-1, p[0], p[1]), (-1, p[6], p[7]), (1, p[4], p[5]))]]
+            return [
+                [_directions((1, p[2], p[3]), (-1, p[0], p[1]), (-1, p[6], p[7]), (1, p[4], p[5]))]
+            ]
         case "eqratio":
-            return [[_lengths((1, p[0], p[1]), (-1, p[2], p[3]), (-1, p[4], p[5]), (1, p[6], p[7]))]]
+            return [
+                [_lengths((1, p[0], p[1]), (-1, p[2], p[3]), (-1, p[4], p[5]), (1, p[6], p[7]))]
+            ]
         case "cyclic":
             out = []
             for a, b, c, d in ((p[0], p[1], p[2], q) for q in p[3:]):
@@ -160,7 +164,7 @@ def statements(fact: Fact) -> list[list[Relation]]:
             return [[_lengths((1, p[0], p[1]), (-1, p[2], p[3]), ratio=fact.numbers)]]
         case "aconst":
             return [[_directions((1, p[1], p[2]), (-1, p[1], p[0]), degrees=fact.numbers[0])]]
-        case "simtri" | "contri":
+        case "simtri" | "contri" | "simtrir" | "contrir":
             a, b, c, d, e, f = p
             out = []
             for (x, y, z), (u, v, w) in (((a, b, c), (d, e, f)), ((b, c, a), (e, f, d))):
@@ -172,7 +176,7 @@ def statements(fact: Fact) -> list[list[Relation]]:
                     ]
                 )
             out.append([_lengths((1, a, b), (-1, b, c), (-1, d, e), (1, e, f))])
-            if fact.predicate == "contri":
+            if fact.predicate.startswith("contri"):
                 out.append([_lengths((1, a, b), (-1, d, e))])
             return out
     raise ProofError(f"unknown predicate: {fact.predicate}")
@@ -181,7 +185,9 @@ def statements(fact: Fact) -> list[list[Relation]]:
 # ---------- measuring relations on a diagram ----------
 
 
-def measure(relation: Relation, at: Diagram, movable: Container[str] = ()) -> tuple[mp.mpf, dict[str, list[mp.mpf]]]:
+def measure(
+    relation: Relation, at: Diagram, movable: Container[str] = ()
+) -> tuple[mp.mpf, dict[str, list[mp.mpf]]]:
     """How far a diagram is from satisfying a relation, and the gradient over the movable points."""
     value = mp.mpf(0)
     gradient: dict[str, list[mp.mpf]] = {}
@@ -217,7 +223,9 @@ def measure(relation: Relation, at: Diagram, movable: Container[str] = ()) -> tu
     return value, gradient
 
 
-def correct(at: Diagram, relations: list[Relation], movable: Iterable[str] | None = None) -> tuple[Diagram, mp.mpf] | None:
+def correct(
+    at: Diagram, relations: list[Relation], movable: Iterable[str] | None = None
+) -> tuple[Diagram, mp.mpf] | None:
     """Move some points as little as possible until the relations hold (Gauss-Newton).
 
     Returns the diagram and the precision that can be expected of its consequences.
@@ -263,7 +271,10 @@ def _least_step(measured: list) -> dict[str, tuple[mp.mpf, mp.mpf]]:
 
 def shake(at: Diagram, size: float, rng: random.Random) -> Diagram:
     """Move every point at random."""
-    return {n: (x + mp.mpf(rng.gauss(0, size)), y + mp.mpf(rng.gauss(0, size))) for n, (x, y) in at.items()}
+    return {
+        n: (x + mp.mpf(rng.gauss(0, size)), y + mp.mpf(rng.gauss(0, size)))
+        for n, (x, y) in at.items()
+    }
 
 
 # ---------- the checker ----------
@@ -328,7 +339,10 @@ def _check(proof: dict, rng: random.Random, diagrams: int) -> Report:
             raise ProofError(f"the proof does not end with {problem.goal}")
 
     clauses = [
-        (clause.points, [_closest(forms, base) for fact in clause.facts() for forms in statements(fact)])
+        (
+            clause.points,
+            [_closest(forms, base) for fact in clause.facts() for forms in statements(fact)],
+        )
         for clause in problem.clauses
     ]
     base = _refine(base, clauses)
@@ -352,7 +366,9 @@ def _combination(target: Relation, parts: list, claims: list[Relation], where: s
         raise ProofError(f"{where}: the linear combination does not give the premise")
 
 
-def _theorem(premises: list[Relation], claim: Relation, base: Diagram, rng: random.Random, number: int) -> int:
+def _theorem(
+    premises: list[Relation], claim: Relation, base: Diagram, rng: random.Random, number: int
+) -> int:
     """Test that the premises alone imply the conclusion near the diagram."""
     names = set().union(claim.points(), *(p.points() for p in premises))
     start = {n: base[n] for n in names}
@@ -361,7 +377,11 @@ def _theorem(premises: list[Relation], claim: Relation, base: Diagram, rng: rand
         for _ in range(3):
             trials += 1
             found = correct(shake(start, move, rng), premises)
-            if found and not _collapsed(start, found[0]) and abs(measure(claim, found[0])[0]) < found[1]:
+            if (
+                found
+                and not _collapsed(start, found[0])
+                and abs(measure(claim, found[0])[0]) < found[1]
+            ):
                 return trials
     raise ProofError(f"step {number} does not follow from its premises")
 

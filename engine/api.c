@@ -1,4 +1,5 @@
 /* Text in, JSON out. */
+#include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -44,7 +45,8 @@ static int write_proof(strbuf *b, const problem *p, const vec *pts, int use, int
 }
 
 char *porism_solve(const char *name, const char *text, const search_options *o, int drafts) {
-  porism_init();
+  static pthread_once_t once = PTHREAD_ONCE_INIT;
+  pthread_once(&once, porism_init);
   strbuf b = {0};
   char err[256] = "", line[8192];
   problem *p = malloc(sizeof *p);
@@ -58,7 +60,7 @@ char *porism_solve(const char *name, const char *text, const search_options *o, 
   } else {
     search_solve(p, o, r);
     sb_put(&b, "{\"status\":\"%s\",\"attempts\":%ld,\"seconds\":%.6f,\"auxiliary\":[",
-           r->solved ? "proved" : r->pts[0].x == 0 && r->pts[0].y == 0 && r->pts[1].x == 0 ? "no diagram" : "open",
+           r->solved ? "proved" : r->drawn ? "open" : "no diagram",
            r->attempts, r->seconds);
     for (int k = p->nclause; r->solved && k < r->extended.nclause; k++) {
       clause_print(&r->extended, k, line, sizeof line);
