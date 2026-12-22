@@ -393,7 +393,7 @@ def svg(
     """Draw a proof.
 
     ``auxiliary`` names the points the search added, ``minor`` the points drawn small. ``tiles`` are
-    a number and lines of caption each, shown in a row at the end. ``extra`` holds more lines and
+    a number and lines of caption each, shown in a row below. ``extra`` holds more lines and
     circles, each with a look: strong, weak or dashed.
     """
     colour = THEMES[theme] if isinstance(theme, str) else theme
@@ -525,7 +525,7 @@ def svg(
     roll, bottom = _roll(proof, colour, clock, time_of, invented, (left, top + figure + 16, x1))
     out += roll
     if tiles:
-        out.append(_tiles(tiles, colour, clock.goal + 0.5, (left, bottom + 26, x1)))
+        out.append(_tiles(tiles, colour, 0.3, (left, bottom + 26, x1)))
         bottom += 92
     height = int(bottom + 22)
     what = escape(f"{title or proof.get('name') or 'A proof'}: animated proof")

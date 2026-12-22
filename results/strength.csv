@@ -1,0 +1,17 @@
+benchmark,problems,engine,proved,seconds
+IMO-AG-30,30,base,15,0.01
+IMO-AG-30,30,with squares,17,0.01
+IMO-AG-30,30,with sines,20,0.02
+IMO-AG-30,30,full,22,0.02
+JGEX-AG-231,231,base,203,0.03
+JGEX-AG-231,231,with squares,205,0.04
+JGEX-AG-231,231,with sines,223,0.04
+JGEX-AG-231,231,full,223,0.04
+HAGeo-409,409,base,103,0.24
+HAGeo-409,409,with squares,110,0.27
+HAGeo-409,409,with sines,222,0.38
+HAGeo-409,409,full,226,0.38
+IMO-95,95,base,0,0.06
+IMO-95,95,with squares,5,0.07
+IMO-95,95,with sines,37,0.15
+IMO-95,95,full,40,0.15
