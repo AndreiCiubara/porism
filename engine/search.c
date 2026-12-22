@@ -349,22 +349,21 @@ uint64_t stream(uint64_t seed, uint64_t kind, uint64_t i) {
   return mix64(&s);                          /* neighbouring attempts would share their numbers */
 }
 
-/* Add the points somebody else thought of; stop at the first that cannot be read or drawn. */
+/* Add the points somebody else thought of, except those that cannot be read or drawn. */
 static void take_idea(drawing *d, const char *text, uint64_t *rng) {
   char one[512], err[64];
   for (size_t len; *text; text += len, text += strspn(text, "; ")) {
     len = strcspn(text, ";");
-    if (len >= sizeof one) return;
+    if (len >= sizeof one) continue;
     memcpy(one, text, len);
     one[len] = 0;
     const int n = d->p.npt, k = d->p.nclause;
-    if (!clause_append(&d->p, one, err, sizeof err)) return;
     int drawn = 0;
-    for (int tries = 0; tries < 4 && !drawn; tries++) drawn = sketch_clause(&d->p, k, d->pts, rng);
+    if (clause_append(&d->p, one, err, sizeof err))
+      for (int tries = 0; tries < 4 && !drawn; tries++) drawn = sketch_clause(&d->p, k, d->pts, rng);
     if (drawn) continue;
     d->p.npt = n;
     d->p.nclause = k;
-    return;
   }
 }
 

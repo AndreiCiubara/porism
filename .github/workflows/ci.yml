@@ -28,6 +28,9 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
+      - name: Install PyTorch, so that the tests of the language model run once
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Test
         run: pytest -q
       - name: Check the published proofs against the original statements

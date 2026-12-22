@@ -54,9 +54,19 @@ def _problem(argument: str) -> tuple[str, str]:
     return next(((n, t) for n, t in matches if n == wanted), matches[0])
 
 
+def _suggestions(text: str) -> list[str]:
+    """What the language model would add to the figure, the likeliest first."""
+    try:
+        from porism.model import Model, ideas
+    except ModuleNotFoundError as error:
+        sys.exit(f"the language model needs {error.name}: pip install torch numpy")
+    return ideas(Model.load(), text, 64)
+
+
 def _prove(args: argparse.Namespace) -> int:
     name, text = _problem(args.problem)
-    result = solve(text, name=name, **_options(args))
+    ideas = _suggestions(text) if args.model else []
+    result = solve(text, name=name, ideas=ideas, **_options(args))
     if not result.proof:
         print(f"{result.status} after {result.attempts} attempts, {result.seconds:.1f} s")
         return 1
@@ -148,6 +158,9 @@ def main(argv: list[str] | None = None) -> int:
     prove.add_argument("--svg", metavar="FILE", help="also draw the proof here, animated")
     prove.add_argument("--theme", choices=sorted(THEMES), default="light", help="of the drawing")
     prove.add_argument("--no-check", action="store_true", help="skip the independent checker")
+    prove.add_argument(
+        "--model", action="store_true", help="try the language model's ideas first (needs PyTorch)"
+    )
     _search_options(prove)
     prove.set_defaults(run=_prove)
 

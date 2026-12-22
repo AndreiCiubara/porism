@@ -107,10 +107,14 @@ def held_out_theorems(count: int) -> Problems:
 
 
 def ask(problem: tuple[str, str], attempts: int, path: str) -> tuple[str, int | str]:
-    """Prove a problem with the constructions that the language model writes."""
+    """Prove a problem with the constructions that the language model writes.
+
+    The likeliest ideas come first, and every attempt gets as many as make four points, like the
+    attempts of the other two ways.
+    """
     import torch
 
-    from porism.model import Model, TooLong, ideas
+    from porism.model import Model, TooLong, ideas, pack
 
     global _model
     if "_model" not in globals():
@@ -119,9 +123,11 @@ def ask(problem: tuple[str, str], attempts: int, path: str) -> tuple[str, int | 
     if solve(problem, attempts=0, **BASE)[1] == 0:
         return problem[0], 0
     try:
-        suggested = ideas(_model, problem[1], attempts)
+        with torch.autocast("cpu", dtype=torch.bfloat16):
+            found = ideas(_model, problem[1], 4 * attempts)
     except TooLong:
         return problem[0], ""
+    suggested = pack(found, porism.parse(problem[1]).points)[:attempts]
     return solve(problem, attempts=len(suggested), ideas=suggested, **BASE)
 
 

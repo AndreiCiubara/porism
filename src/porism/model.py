@@ -21,6 +21,7 @@ the network learns to look them up instead of learning them by heart.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -42,6 +43,24 @@ ANSWERS = {
         "on_line on_circum on_circle on_bline on_pline on_tline foot midpoint circle reflect "
         "mirror parallelogram incenter excenter orthocenter angle_bisector on_dia"
     ).split()
+}
+# the old points of a construction that may change places
+ALIKE = {
+    "on_line": (0, 1),
+    "on_circum": (0, 1, 2),
+    "on_bline": (0, 1),
+    "on_pline": (1, 2),
+    "on_tline": (1, 2),
+    "foot": (1, 2),
+    "midpoint": (0, 1),
+    "circle": (0, 1, 2),
+    "reflect": (1, 2),
+    "parallelogram": (0, 2),
+    "incenter": (0, 1, 2),
+    "excenter": (1, 2),
+    "orthocenter": (0, 1, 2),
+    "angle_bisector": (0, 2),
+    "on_dia": (0, 1),
 }
 WORDS = [
     *(MARKS + tuple(PREDICATES) + tuple(ANSWERS)),
@@ -128,7 +147,10 @@ def answer(problem: str, auxiliary: Iterable[str]) -> list[int]:
 
 
 def read_answer(tokens: Sequence[int], points: Sequence[str]) -> str:
-    """The model's answer as clauses about the points of the original problem."""
+    """The model's answer as clauses about the points of the original problem.
+
+    Different ways to write a construction, such as the line AB and the line BA, give one text.
+    """
     fresh = (f"x{i}" for i in range(1, 1000) if f"x{i}" not in points)
     added: list[str] = []
     clauses, calls, words = [], [], []
@@ -137,7 +159,11 @@ def read_answer(tokens: Sequence[int], points: Sequence[str]) -> str:
     def close_call() -> None:
         if words:
             definition = definitions()[words[0]]
-            args = iter(words[1:])
+            old = words[1:]
+            same = ALIKE.get(words[0], ())
+            for i, name in zip(same, sorted(old[i] for i in same), strict=True):
+                old[i] = name
+            args = iter(old)
             full = [new if p in definition.made else next(args) for p in definition.params]
             calls.append(" ".join([words[0], *full]))
             words.clear()
@@ -149,7 +175,7 @@ def read_answer(tokens: Sequence[int], points: Sequence[str]) -> str:
             words.append(points[token - OLD])
         elif token == STOP:
             close_call()
-            clauses.append(f"{new} = {', '.join(calls)}")
+            clauses.append(f"{new} = {', '.join(sorted(calls))}")
             calls.clear()
             added.append(new)
             new = next(fresh)
@@ -184,6 +210,17 @@ def _rotate(x: torch.Tensor, place: torch.Tensor) -> torch.Tensor:
     return torch.cat([a * cos - b * sin, a * sin + b * cos], -1)
 
 
+def _look_back(q: torch.Tensor, statement: tuple, own: tuple) -> torch.Tensor:
+    """What one new token per row attends to: the statement, which all rows share, and its row."""
+    ask = q[:, :, 0].transpose(0, 1)  # heads, rows, width
+    far = ask @ statement[0][0].transpose(1, 2)
+    near = (q @ own[0].transpose(2, 3))[:, :, 0].transpose(0, 1)
+    weight = torch.softmax(torch.cat([far, near], -1).float() / math.sqrt(q.shape[-1]), -1)
+    far, near = weight.to(q.dtype).split([far.shape[-1], near.shape[-1]], -1)
+    seen = (near.transpose(0, 1)[:, :, None] @ own[1])[:, :, 0]
+    return ((far @ statement[1][0]).transpose(0, 1) + seen)[:, :, None]
+
+
 class Block(nn.Module):
     """Attention and a feed-forward layer."""
 
@@ -197,13 +234,16 @@ class Block(nn.Module):
         self.up = nn.Linear(shape.width, 4 * shape.width)
         self.down = nn.Linear(4 * shape.width, shape.width)
 
-    def forward(self, x, place, mask, past=None):
+    def forward(self, x, place, mask, statement=None, own=None):
         b, t, w = x.shape
         q, k, v = self.qkv(self.norm1(x)).view(b, t, 3, self.heads, -1).permute(2, 0, 3, 1, 4)
         q, k = _rotate(q, place[:, None]), _rotate(k, place[:, None])
-        if past is not None:
-            k, v = torch.cat([past[0], k], 2), torch.cat([past[1], v], 2)
-        y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+        if own is not None:
+            k, v = torch.cat([own[0], k], 2), torch.cat([own[1], v], 2)
+        if statement is None:
+            y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+        else:
+            y = _look_back(q, statement, (k, v))
         x = x + self.out(y.transpose(1, 2).reshape(b, t, w))
         return x + self.down(F.gelu(self.up(self.norm2(x)))), (k, v)
 
@@ -224,29 +264,41 @@ class Model(nn.Module):
             nn.init.normal_(block.out.weight, std=0.02 / math.sqrt(2 * self.shape.layers))
             nn.init.normal_(block.down.weight, std=0.02 / math.sqrt(2 * self.shape.layers))
 
-    def forward(self, tokens, asked, past=None, start=0):
-        """Logits after every token. ``asked`` is the length of each statement."""
+    def forward(self, tokens, asked):
+        """Logits after every token, and what the layers remember of them.
+
+        ``asked`` is the length of each statement.
+        """
         b, t = tokens.shape
-        place = torch.arange(start, start + t, device=tokens.device).expand(b, t)
-        if past is None:
-            column = torch.arange(t, device=tokens.device)
-            causal = column[None, :] <= column[:, None]
-            mask = (causal[None] | (column[None, None, :] < asked[:, None, None]))[:, None]
-        else:
-            mask = None  # one new token that may look at everything before it
-        x = self.embed(tokens)
-        kept = []
+        column = torch.arange(t, device=tokens.device)
+        causal = column[None, :] <= column[:, None]
+        mask = (causal[None] | (column[None, None, :] < asked[:, None, None]))[:, None]
+        x, memory = self.embed(tokens), []
+        for block in self.blocks:
+            x, kept = block(x, column.expand(b, t), mask)
+            memory.append(kept)
+        return self._logits(x), memory
+
+    def step(self, tokens, place, statement, own=None):
+        """Logits after one more token per row, for many answers to one statement."""
+        x, memory = self.embed(tokens[:, None]), []
+        where = torch.full((len(tokens), 1), place, device=tokens.device)
         for i, block in enumerate(self.blocks):
-            x, memory = block(x, place, mask, None if past is None else past[i])
-            kept.append(memory)
-        return F.linear(self.norm(x), self.embed.weight), kept
+            x, kept = block(x, where, None, statement[i], own and own[i])
+            memory.append(kept)
+        return self._logits(x)[:, -1], memory
+
+    def _logits(self, x):
+        return F.linear(self.norm(x), self.embed.weight)
 
     def save(self, path: str | Path) -> None:
         state = {k: v.half() for k, v in self.state_dict().items()}
         torch.save({"shape": asdict(self.shape), "words": WORDS, "state": state}, path)
 
     @staticmethod
-    def load(path: str | Path) -> Model:
+    def load(path: str | Path | None = None) -> Model:
+        """A trained model; without a path the one that comes with porism."""
+        path = path or Path(__file__).with_name("model.pt")
         data = torch.load(path, map_location="cpu", weights_only=True)
         if data["words"] != WORDS:
             raise ValueError(f"{path} was trained with another vocabulary")
@@ -300,21 +352,47 @@ def ideas(
     most: int = 4,
     seed: int = 1,
 ) -> list[str]:
-    """Sample ``count`` different answers, the most frequent first."""
+    """Sample ``count`` different answers, the likeliest first.
+
+    The chance of an answer is that of all the ways to write it.
+    """
     problem = parse(problem) if isinstance(problem, str) else problem
     statement = question(problem)
     rng = torch.Generator().manual_seed(seed)
-    seen: dict[str, int] = {}
+    seen: dict[str, dict[bytes, float]] = {}
     for _ in range(6):
         to = torch.randperm(MAX_POINTS, generator=rng)[: len(problem.points)].tolist()
         back = {OLD + t: OLD + i for i, t in enumerate(to)}
         tokens = [OLD + to[t - OLD] if t >= OLD else t for t in statement]
-        for line in _sample(model, tokens, list(back), count, temperature, most, rng):
-            idea = read_answer([back.get(t, t) for t in line], problem.points)
-            seen[idea] = seen.get(idea, 0) + 1
+        for line, chance in _sample(model, tokens, list(back), count, temperature, most, rng):
+            answer = bytes(back.get(t, t) for t in line)
+            ways = seen.setdefault(read_answer(answer, problem.points), {})
+            ways[answer] = max(chance, ways.get(answer, -math.inf))
         if len(seen) >= count:
             break
-    return sorted(seen, key=lambda s: -seen[s])[:count]
+    chance = {idea: sum(map(math.exp, ways.values())) for idea, ways in seen.items()}
+    return sorted(seen, key=chance.__getitem__, reverse=True)[:count]
+
+
+def pack(ideas: Iterable[str], points: Iterable[str], size: int = 4) -> list[str]:
+    """Put several ideas into one attempt, until it adds ``size`` points.
+
+    ``points`` are those of the problem; the new ones get names that are still free.
+    """
+    taken = set(points)
+    free = [name for i in range(1, size + len(taken) + 1) if (name := f"x{i}") not in taken]
+    out: list[str] = []
+    room = 0
+    for idea in ideas:
+        made = [clause.partition(" = ")[0] for clause in idea.split("; ")]
+        if len(made) > room:
+            out.append("")
+            room = size
+        names = dict(zip(made, free[size - room :], strict=False))
+        room -= len(made)
+        renamed = re.sub(r"[^\s,;=]+", lambda word, names=names: names.get(word[0], word[0]), idea)
+        out[-1] += ("; " if out[-1] else "") + renamed
+    return out
 
 
 def _sample(
@@ -325,31 +403,34 @@ def _sample(
     temperature: float,
     most: int,
     rng: torch.Generator,
-) -> list[list[int]]:
-    """Write ``n`` answers to one statement side by side."""
-    logits, past = model(torch.tensor([tokens]), torch.tensor([len(tokens)]))
+) -> list[tuple[list[int], float]]:
+    """Write ``n`` answers to one statement side by side, each with the logarithm of its chance."""
+    logits, statement = model(torch.tensor([tokens]), torch.tensor([len(tokens)]))
     scores = logits[:, -1].expand(n, -1)
-    memory = [(k.expand(n, -1, -1, -1), v.expand(n, -1, -1, -1)) for k, v in past]
+    memory = None
     rows = [_Grammar(points, most) for _ in range(n)]
     text: list[list[int]] = [[] for _ in range(n)]
+    chance = [0.0] * n
     alive, place = list(range(n)), len(tokens)
     while alive:
         mask = torch.full((len(alive), len(WORDS)), -math.inf)
         for i, row in enumerate(alive):
             mask[i, rows[row].allowed()] = 0
-        odds = torch.softmax(scores / temperature + mask, -1)
-        drawn = torch.multinomial(odds, 1, generator=rng)[:, 0].tolist()
-        for row, token in zip(alive, drawn, strict=True):
+        odds = torch.softmax(scores.float() / temperature + mask, -1)
+        choice = torch.multinomial(odds, 1, generator=rng)
+        drawn, logs = choice[:, 0].tolist(), odds.gather(1, choice).log()[:, 0].tolist()
+        for row, token, log in zip(alive, drawn, logs, strict=True):
             rows[row].take(token)
             text[row].append(token)
+            chance[row] += log
         keep = [i for i, token in enumerate(drawn) if token != END]
         if not keep:
             break
-        if len(keep) < len(alive):
+        if memory and len(keep) < len(alive):
             memory = [(k[keep], v[keep]) for k, v in memory]
         alive = [alive[i] for i in keep]
-        step = torch.tensor([[drawn[i]] for i in keep])
-        logits, memory = model(step, None, memory, place)
-        scores = logits[:, -1]
+        scores, memory = model.step(
+            torch.tensor([drawn[i] for i in keep]), place, statement, memory
+        )
         place += 1
-    return text
+    return list(zip(text, chance, strict=True))

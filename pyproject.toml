@@ -23,7 +23,7 @@ porism = "porism.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-porism = ["definitions.inc"]
+porism = ["definitions.inc", "model.pt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
