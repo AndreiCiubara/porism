@@ -57,9 +57,9 @@ Five of us from BAINSA, the student AI lab at Bocconi, built the talk around it:
 and me. We took three systems that claim to discover something. AI Feynman recovers physical laws
 from data. AlphaGeometry proves olympiad geometry. The third, from 2025, finds unstable
 singularities in the equations of fluids. They have little in common, so we wrote one outline and put
-the same questions to each of them. What is being searched, and why is brute force hopeless? What
-does the neural network propose, and where does its training signal come from? Who checks the answer,
-and how strong is that guarantee? What breaks it?
+the same questions to each of them. Why is brute force hopeless? Where does the training signal come
+from? What does the network actually propose? *Where is the creativity?* What kind of check is there,
+and how strong is the guarantee? Where does it break?
 
 Alex, Gaya and Ste took the first and the last paper. Teo and I took AlphaGeometry. Teo explained how
 random figures become theorems, how two engines write in one notebook, and how a proof is trimmed to
@@ -78,10 +78,10 @@ about AlphaGeometry had none. This repository is that demo, late.
 
 My notes also have a recipe for rebuilding the method, in five steps: a formal language, a generator
 of random premises, a symbolic engine, a traceback that finds the auxiliary points, a transformer
-trained on the result. porism follows it and stops at the third step to ask a question that the
-paper's own numbers invite. The engine alone solves 14 of the 30 olympiad problems; the network lifts
-it to 25. How much of that difference is creativity, and how much is an engine that knows too few
-theorems?
+trained on the result. porism follows it and lingers at the third step, because of the question in
+the middle of our outline. *Where is the creativity?* In my notes for the results slide the answer is
+a number, +11: the engine alone solves 14 of the 30 olympiad problems, and the language model makes it
+25. But how much of those eleven is creativity, and how much is an engine that knows too few theorems?
 
 This is the example from our talk again, on an engine that also knows Pythagoras. It takes three
 lines, and nobody has to have an idea:
@@ -91,11 +91,11 @@ lines, and nobody has to have an idea:
   <img alt="An animated proof that the three altitudes of a triangle meet: Pythagoras is applied to two altitudes, the difference is taken, and the converse of Pythagoras gives the third" src="docs/assets/altitudes-light.svg" width="100%">
 </picture>
 
-Another question from our outline came back later: who checks the answer, and how strong is that
-guarantee? At its first contact with 409 new problems the engine wrote 369 proofs. The checker turned
-down four that were right and let three pass that were wrong. At a right angle the engine had guessed
-between two cases, and the checker had tried two diagrams on which the guess does no harm. Both are
-repaired, the three proofs are withdrawn, and the [protocol](docs/protocol.md) has the details.
+Another question from our outline came back later. *How strong is the guarantee?* At its first contact
+with 409 new problems the engine wrote 369 proofs. The checker turned down four that were right and
+let three pass that were wrong. At a right angle the engine had guessed between two cases, and the
+checker had tried two diagrams on which the guess does no harm. Both are repaired, the three proofs
+are withdrawn, and the [protocol](docs/protocol.md) has the details.
 
 Teo, Alex, Ste and Gaya did not write this code and are not to blame for it. But the questions it
 asks are the ones we wrote down together.
@@ -125,7 +125,7 @@ points, how proofs are kept short, and what the checker does.
 
 ## Where is the creativity?
 
-The paper's engine solves 14 of the 30 olympiad problems, and the language model lifts it to 25. So
+The paper's engine solves 14 of the 30 olympiad problems, and the language model lifts it to 25, so
 eleven problems seem to need an idea. porism can switch its theorems on and off, and that shows what
 the ideas are made of. These are the problems that follow **without any new point**:
 
