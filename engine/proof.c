@@ -141,10 +141,12 @@ static int weight(const prover *p, const uint64_t *set) {
   return w;
 }
 
+/* A combination while it is being shortened. */
+enum { LONGEST = 256 };
 typedef struct {
   int n;
-  int step[64];
-  fe c[64];
+  int step[LONGEST];
+  fe c[LONGEST];
 } support;
 
 /* weight of everything needed for a support, on top of `base` */
@@ -173,7 +175,7 @@ static int exchange(const pool *q, const support *s, int circ, int k, support *o
     int j = 0;
     while (j < out->n && out->step[j] != st) j++;
     if (j == out->n) {
-      if (out->n == 64) return 0;
+      if (out->n == LONGEST) return 0;
       out->step[out->n] = st;
       out->c[out->n++] = 0;
     }
@@ -182,7 +184,7 @@ static int exchange(const pool *q, const support *s, int circ, int k, support *o
   int j = 0;
   while (j < out->n && out->step[j] != q->circ_step[circ]) j++;
   if (j == out->n) {
-    if (out->n == 64) return 0;
+    if (out->n == LONGEST) return 0;
     out->step[out->n] = q->circ_step[circ];
     out->c[out->n++] = 0;
   }
@@ -199,11 +201,12 @@ static combo *certify(prover *p, const rel *r, int limit, uint64_t *base) {
   fe *v = malloc((size_t)q->nv * sizeof(fe)), *coef = malloc((size_t)(q->nv + 1) * sizeof(fe));
   combo *out = NULL;
   if (reduce(q, p, r, limit, v, coef)) {
-    support s = {0, {0}, {0}}, t;
+    support s, t;
+    s.n = 0;
     int fits = 1;
     for (int k = 0; k < q->rank && fits; k++)
       if (coef[k]) {
-        if (s.n == 64) { fits = 0; break; }
+        if (s.n == LONGEST) { fits = 0; break; }
         s.step[s.n] = q->item[k];
         s.c[s.n++] = coef[k];
       }
