@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
@@ -51,6 +52,7 @@ def solve(
     threads: int | None = None,
     drafts: int = 4,
     ideas: Iterable[str] = (),
+    at: Mapping[str, tuple[float, float]] | None = None,
 ) -> Result:
     """Prove a problem written in the AlphaGeometry language.
 
@@ -59,10 +61,14 @@ def solve(
     proved about the original figure. The outcome depends on ``seed`` and not on ``threads``, unless
     ``seconds`` cuts the search short. The proof is the shortest of ``drafts``; 0 returns none.
     ``ideas`` are tried first, one per attempt: each is one or more clauses that add points, such as
-    ``"x = midpoint x a b; y = foot y x b c"``.
+    ``"x = midpoint x a b; y = foot y x b c"``. A theorem may hold in one arrangement of the points
+    and not in another, and so may a step of its proof: ``at`` gives the picture that the proof is
+    to fit. Points can be missing there.
     """
     text = str(problem)
     name = name or getattr(problem, "name", "") or "theorem"
+    nowhere = (math.nan, math.nan)
+    xy = at and [float(x) for point in parse(text).points for x in at.get(point, nowhere)]
     out = json.loads(
         _engine.solve(
             name,
@@ -77,6 +83,7 @@ def solve(
             seed=seed,
             drafts=drafts,
             ideas=list(ideas),
+            xy=xy or None,
         ),
         strict=False,
     )

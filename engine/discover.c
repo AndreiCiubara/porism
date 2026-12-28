@@ -438,6 +438,7 @@ static int view_init(view *w, const problem *p, const char *drawn) {
   memset(w->line_of, 0xff, sizeof w->line_of);
   for (int i = 0; i < w->n; i++)
     for (int j = i + 1; j < w->n; j++) {
+      if ((1ull << i | 1ull << j) & w->hidden && !w->drawn[i][j]) continue;
       double shortest = 1e300;
       for (int d = 0; d < MOVES; d++) shortest = fmin(shortest, w->len[d][VAR(i, j)]);
       if (w->line_of[i][j] < 0 && shortest > 1e-6 * w->unit) find_line_through(w, i, j);
@@ -629,6 +630,8 @@ static void find_circles(const view *w, const ledger *k, findings *out) {
     list_of(base, t);
     for (int e = 0; e < m; e++)
       if (!bit(base, q[e]) && !covered(k, base | 1ull << q[e])) GOAL(g, P_CYCLIC, t[0], t[1], t[2], q[e]);
+    for (int e = 1; e < 3 && c >= 0; e++) /* that a point is its centre has to be proved, too */
+      if (!KNOWN(k->literal, P_CONG, U(c), t[0], U(c), t[e])) GOAL(g, P_CONG, U(c), t[0], U(c), t[e]);
   }
 }
 
@@ -1622,28 +1625,6 @@ static void put_finding(strbuf *b, const problem *p, const finding *g) {
   free(q);
 }
 
-/* Size one, and directions that keep away from 0 = 180 degrees. */
-static void settle(vec *at, int n, uint64_t *rng) {
-  double size = 0, best = -1, turn = 0;
-  for (int i = 0; i < n; i++)
-    for (int j = 0; j < i; j++) size = fmax(size, distance(at[i], at[j]));
-  for (int k = 0; k < 24; k++) {
-    const double t = (double)(mix64(rng) >> 11) * 0x1p-53 * 180;
-    double least = 180;
-    for (int i = 0; i < n; i++)
-      for (int j = 0; j < i; j++)
-        if (distance(at[i], at[j]) > 1e-9 * size)
-          least = fmin(least, gap180(atan2(at[i].y - at[j].y, at[i].x - at[j].x) * DEG + t));
-    if (least > best) best = least, turn = t / DEG;
-  }
-  const double c = cos(turn) / (size > 0 ? size : 1), s = sin(turn) / (size > 0 ? size : 1);
-  const vec o = at[0];
-  for (int i = 0; i < n; i++) {
-    const double x = at[i].x - o.x, y = at[i].y - o.y;
-    at[i] = (vec){x * c - y * s, x * s + y * c};
-  }
-}
-
 static const char *look(view *w, problem *p, const double *xy, const char *drawn, vec *at) {
   uint64_t rng = stream(1, 5, 0);
   const int asks = p->has_goal;
@@ -1656,7 +1637,7 @@ static const char *look(view *w, problem *p, const double *xy, const char *drawn
   if (!ok) return "the figure cannot be drawn";
   vec from[MAXP];
   memcpy(from, at, sizeof from);
-  settle(from, p->npt, &rng);
+  sketch_upright(from, p->npt, &rng);
   for (int d = 0; d < MOVES; d++)
     if (!sketch_near(p, from, w->at[d], 0.12, &rng)) return "the figure cannot be moved";
   return view_init(w, p, drawn) ? NULL : "the figure is out of proportion";

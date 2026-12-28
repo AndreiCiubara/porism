@@ -39,6 +39,12 @@ FIGURES = {
         TRIANGLE + "d = foot d a b c; e = foot e b c a; f = foot f c a b",
         "AD, BE and CF meet in one point",
     ),
+    "Desargues": (
+        TRIANGLE + "o = free o; d = on_line d o a; e = on_line e o b; f = on_line f o c; "
+        "x = on_line x a b, on_line x d e; y = on_line y b c, on_line y e f; "
+        "z = on_line z c a, on_line z f d",
+        "X, Y, Z on a line",
+    ),
 }
 
 
@@ -99,6 +105,31 @@ def test_a_picture_from_outside():
     found = porism.discover(figure, at=at, drawn="a b, b c, c a, o d, o (a)")
     assert found.at == at
     assert "D is the midpoint of AB" in said(found)
+
+
+def test_one_point_far_away():
+    """Lines that are almost parallel do not make the rest of the figure small."""
+    figure, theorem = FIGURES["Desargues"]
+    at = {"a": (0, 3), "b": (-2, 0), "c": (2, 0), "o": (0, 1)}
+    at |= {"d": (0, 2), "e": (-1.2, 0.4), "f": (1.22, 0.39)}
+
+    def line(p, q):
+        (x, y), (u, v) = at[p], at[q]
+        return v - y, x - u, v * x - y * u
+
+    for name, *ends in ("xabde", "ybcef", "zcafd"):
+        (a, b, u), (c, d, v) = line(*ends[:2]), line(*ends[2:])
+        at[name] = ((u * d - b * v) / (a * d - b * c), (a * v - u * c) / (a * d - b * c))
+    assert at["y"][0] > 50
+    assert theorem in said(porism.discover(figure, at=at))
+
+
+def test_the_centre_of_a_circle_has_to_be_proved():
+    """That four points lie on a circle does not say where its centre is."""
+    figure = TRIANGLE + "e = foot e b c a; f = foot f c a b; m = midpoint m b c"
+    found = porism.discover(figure)
+    (circle,) = [fact for fact in found.facts + found.more if fact.centre]
+    assert circle.centre == "m" and {goal.split()[0] for goal in circle.goals} == {"cyclic", "cong"}
 
 
 def test_hidden_points_are_not_mentioned():

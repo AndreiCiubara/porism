@@ -1,6 +1,8 @@
-/* Ways to draw a construction; the cases are in sketch.c. */
+/* Drawing one construction; the cases are in sketch.c. */
 #ifndef PORISM_SKETCH_H
 #define PORISM_SKETCH_H
+
+#include "porism.h"
 
 enum {
   SK_FREE, SK_QUADRANGLE, SK_PENTAGON, SK_ISO, SK_RIGHT, SK_RISOS, SK_EQUILATERAL, SK_TRIANGLE12,
@@ -13,5 +15,21 @@ enum {
   SK_LP, SK_LT, SK_PP, SK_TT, SK_LC, SK_CC, SK_TRISEGMENT, SK_TRISECT, SK_TANGENT,
   SK_CCTANGENT0, SK_CCTANGENT, SK_3PEQ, SK_2L1C, SK_E5128
 };
+
+/* What a construction leaves open: a curve, or a choice of two places. */
+typedef enum { LINE, RAY, CIRCLE, POINTS } kind;
+
+typedef struct {
+  kind k;
+  vec p, u;  /* line or ray: a point and a direction; circle: the centre */
+  double r;
+  int n;     /* POINTS: candidates */
+  vec c[2];
+} locus;
+
+int sketch_call(const call *q, vec *P, int nold, double scale, uint64_t *rng, locus *l);
+int sketch_meet(const clause *c, const locus *l, double scale, vec *out);
+int sketch_pull(const problem *p, int k, vec *P);
+double sketch_size(const vec *P, int n);
 
 #endif

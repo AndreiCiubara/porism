@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import re
 from pathlib import Path
 
@@ -55,6 +56,38 @@ def test_auxiliary_points_are_needed():
     result = porism.solve(IMO_2012_P5)
     assert len(result.auxiliary) == 1
     assert porism.solve(IMO_2012_P5, attempts=0).status == "open"
+
+
+def apex(p, q):
+    """The third corner of the equilateral triangle to the left of pq."""
+    (a, b), (c, d) = p, q
+    return ((a + c - 3**0.5 * (d - b)) / 2, (b + d + 3**0.5 * (c - a)) / 2)
+
+
+def test_a_proof_for_one_picture():
+    """AD = BE for equilateral triangles BCD and CAE that both lie outside, not if one is inside."""
+    a, b, c = (0.0, 1.5), (-1.0, 0.0), (1.2, 0.1)
+    text = (
+        "a b c = triangle a b c; d = on_circle d b c, on_circle d c b; "
+        "e = on_circle e c a, on_circle e a c ? cong a d b e"
+    )
+    outside = {"a": a, "b": b, "c": c, "d": apex(c, b), "e": apex(a, c)}
+    result = porism.solve(text, at=outside)
+    assert result.proved
+    porism.check(result.proof, text)
+
+    def turn(at, p, q, r):
+        (x, y), (u, v), (s, t) = at[p], at[q], at[r]
+        return (u - x) * (t - y) > (v - y) * (s - x)
+
+    drawn = result.proof["points"]
+    for corners in itertools.combinations("abcde", 3):
+        assert turn(drawn, *corners) == turn(outside, *corners)
+    assert porism.solve(text, at={**outside, "e": apex(c, a)}, attempts=10).status == "false"
+    # Points without a place go where the statement holds
+    assert porism.solve(text, at={"a": a, "b": b, "c": c}).proved
+    with pytest.raises(ValueError):
+        porism.solve(text, at={"a": ("x", "y")})
 
 
 def test_ideas_come_first():

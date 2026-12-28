@@ -17,15 +17,17 @@ static int terms(const figure *f, const proof *r) {
   return n;
 }
 
-/* Close the figure while recording and write the shortest proof over a few diagrams. */
-static int write_proof(strbuf *b, const problem *p, const vec *pts, int use, int drafts) {
+/* Close the figure while recording and write the shortest proof over a few diagrams. If `near`, they
+ * are all next to the first. */
+static int write_proof(strbuf *b, const problem *p, const vec *pts, int use, int drafts, int near) {
   strbuf best = {0};
   long top = 0;
   for (int i = 0; i < drafts; i++) {
     vec at[MAXP];
     uint64_t rng = 1000 + (uint64_t)i;
     memcpy(at, pts, (size_t)p->npt * sizeof(vec));
-    if (i && !sketch_problem(p, at, &rng, 2000, 10)) continue;
+    if (i && near && !(sketch_near(p, pts, at, NEARBY, &rng) && fact_holds(&p->goal, at, 1e-7))) continue;
+    if (i && !near && !sketch_problem(p, at, &rng, 2000, 10)) continue;
     figure *f = figure_new(p->npt, use, 1 + (uint64_t)i);
     f->recording = 1;
     figure_load(f, p, at);
@@ -74,7 +76,15 @@ char *porism_solve(const char *name, const char *text, const search_options *o, 
   } else if (!p->has_goal) {
     sb_put(&b, "{\"status\":\"error\",\"message\":\"the problem has no goal\"}");
   } else {
-    search_solve(p, o, r);
+    search_options with = *o;
+    vec at[MAXP];
+    if (o->picture) {
+      memcpy(at, o->picture, (size_t)p->npt * sizeof(vec));
+      with.picture = board_complete(text, at) ? at : NULL;
+      uint64_t rng = o->seed;
+      sketch_upright(at, p->npt, &rng);
+    }
+    search_solve(p, &with, r);
     sb_put(&b, "{\"status\":\"%s\",\"attempts\":%ld,\"seconds\":%.6f,\"auxiliary\":[",
            outcome(p, r), r->attempts, r->seconds);
     for (int k = p->nclause; r->solved && k < r->extended.nclause; k++) {
@@ -82,7 +92,7 @@ char *porism_solve(const char *name, const char *text, const search_options *o, 
       sb_put(&b, "%s\"%s\"", k > p->nclause ? "," : "", line);
     }
     sb_put(&b, "]");
-    if (r->solved && drafts > 0) write_proof(&b, &r->extended, r->pts, o->use, drafts);
+    if (r->solved && drafts > 0) write_proof(&b, &r->extended, r->pts, o->use, drafts, with.picture != NULL);
     sb_put(&b, "}");
   }
   free(r);

@@ -31,7 +31,7 @@ name,place,kind,rounds,facts,more
 2008AsiaPacificMOp3,18,circle,5,17,20
 2008CHNSouthEastMOp3,1,circle,5,5,18
 2008CHNSouthEastMOp6,2,line,5,9,9
-2008CTSTp13,1,line,6,18,20
+2008CTSTp13,1,line,6,17,20
 2008CTSTp19,1,midpoint,open,4,4
 2008CTSTp4,1,line,open,4,2
 2008CTSTp7,1,parallel,open,13,6
@@ -156,7 +156,7 @@ name,place,kind,rounds,facts,more
 2016USAMOp3,1,perpendicular,open,13,4
 2016USATSTSTp2,1,line,open,20,15
 2016USATSTSTp6,1,line,open,20,8
-2017ARMOg10p2,3,equal,6,11,20
+2017ARMOg10p2,3,equal,6,10,20
 2017ARMOg10p8,1,line,open,9,1
 2017ARMOg9p2,1,line,2,5,17
 2017AsiaPacificMOp2,1,circle,open,2,1
@@ -215,7 +215,7 @@ name,place,kind,rounds,facts,more
 2019ELMOSLp4,1,parallel,open,18,17
 2019G1,10,similar,3,11,6
 2019G2,1,equal,open,15,20
-2019GOTEEMp1,1,parallel,3,14,18
+2019GOTEEMp1,1,parallel,3,13,18
 2019GOTEEMp2,1,perpendicular,4,10,15
 2019GOTEEMp6,1,perpendicular,4,6,3
 2019IOMetrop3,1,line,open,8,8
@@ -273,7 +273,7 @@ name,place,kind,rounds,facts,more
 2021CGMOp7,2,circle,open,12,13
 2021CHNGaoLianA1,1,line,3,3,2
 2021CHNGaoLianA2,1,line,2,11,0
-2021CTSTp20,1,perpendicular,6,17,20
+2021CTSTp20,1,perpendicular,6,16,20
 2021CzechAPSlovakp2,2,equal,open,8,7
 2021CzechAPSlovakp6,1,circle,open,7,0
 2021EGMOp3,1,circle,open,1,1
@@ -308,7 +308,7 @@ name,place,kind,rounds,facts,more
 2022G2,1,circle,open,7,1
 2022G5,1,touch,open,12,20
 2022IZhautykovOp3,none,,,11,20
-2022IranGOAp2,2,equal,5,20,10
+2022IranGOAp2,2,equal,5,20,12
 2022IranGOAp3,1,circle,open,8,3
 2022IranGOMp3,1,equal,open,4,5
 2022IranGOMp5,1,equal,open,11,13
@@ -346,7 +346,7 @@ name,place,kind,rounds,facts,more
 2023SAGFp3,1,circle,open,7,0
 2023SAGFp8,1,parallel,open,20,16
 2023SerbiaMOp6,1,touch,open,15,20
-2023SpFMOp5,2,circle,open,20,5
+2023SpFMOp5,2,circle,open,20,7
 2023TurkeyTSTp5,10,circle,open,9,3
 2023USAMOp1,1,equal,3,2,2
 2023USAMOp6,1,isogonal,open,17,20
@@ -387,7 +387,7 @@ name,place,kind,rounds,facts,more
 JCGV2p2(2023ShuZhiMiMOM9p2),1,line,3,7,20
 MouseMOp3,1,parallel,open,20,9
 ShuZhiMi2023SpFp8,1,line,open,20,1
-ShuZhiMi2024SpFp19,1,line,10,20,14
+ShuZhiMi2024SpFp19,1,line,10,20,18
 ShuZhiMiGeo109,none,,,20,4
 ShuZhiMiGeo117,1,line,open,9,2
 ShuZhiMiGeo128,1,circle,open,7,3
@@ -398,7 +398,7 @@ ShuZhiMiGeo256,2,midpoint,13,20,11
 ShuZhiMiGeo309,1,line,open,20,3
 ShuZhiMiGeo352,1,parallel,open,20,3
 ShuZhiMiGeo381,1,line,open,20,3
-ShuZhiMiGeo409,2,midpoint,open,6,2
+ShuZhiMiGeo409,2,midpoint,open,5,3
 ShuZhiMiGeo489,1,line,6,17,8
 ShuZhiMiGeo635,1,line,open,20,4
 XinXingV28p2,4,line,open,20,0

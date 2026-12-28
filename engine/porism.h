@@ -186,9 +186,37 @@ int sketch_clause(const problem *p, int k, vec *pts, uint64_t *rng);
 int sketch_problem(const problem *p, vec *pts, uint64_t *rng, int tries, int wanted);
 int sketch_loose(const problem *p, vec *pts, uint64_t *rng, int tries, int wanted);
 int sketch_near(const problem *p, const vec *from, vec *to, double far, uint64_t *rng);
+#define NEARBY 0.004 /* a move that ends the accidents of a picture, but does not change its order */
+/* Gives a picture size one and directions that keep away from 0 = 180 degrees. */
+void sketch_upright(vec *at, int n, uint64_t *rng);
 int sketch_freedom(const problem *p, int k, const vec *pts);
 int fact_holds(const fact *f, const vec *pts, double tol);
 double sketch_quality(const vec *pts, int n);
+
+/* ---------- a figure under a hand (board.c) ---------- */
+
+typedef struct board board;
+
+/* The figure of a text, at positions that may be rounded: x and y of every point in the order of
+ * the text. NaN, or NULL for all of them, leaves the choice to the engine. Returns NULL, with a
+ * message, if the figure cannot be drawn. */
+board *board_open(const char *text, const double *xy, char *err, size_t nerr);
+void board_close(board *b);
+/* Where the points are; NaN if the construction has no solution now. */
+void board_draw(board *b, vec *out);
+/* In how many directions a hand can move the point while the points before it stay: 0, 1 or 2. */
+int board_freedom(const board *b, int point);
+/* Moves a point as near to `to` as its construction allows. */
+void board_put(board *b, int point, vec to);
+/* Moves a point there by moving what it depends on, as little as possible; 0 if that fails. */
+int board_pull(board *b, int point, vec to);
+/* Puts the points where another picture of the figure has them. Those that are NaN there keep to
+ * their constructions, and to their choice where a construction has two solutions. */
+void board_place(board *b, const vec *at);
+/* Completes a picture of a text: every point goes where its construction wants it, and points that
+ * are NaN get a place, one where the goal holds if there is one. Returns the number of points, or 0
+ * if that is impossible. */
+int board_complete(const char *text, vec *at);
 
 /* ---------- the state of knowledge (figure.c, rules.c) ---------- */
 
@@ -325,6 +353,7 @@ typedef struct {
   uint64_t seed;
   const char *const *ideas; /* what the first attempts add, such as "x = foot x a b c; y = ..." */
   int nideas;
+  const vec *picture; /* the proof is to fit this picture, NaN for unknown places; NULL: any */
 } search_options;
 
 typedef struct {
@@ -375,9 +404,9 @@ char *porism_audit(uint64_t seed, int figures, int extra, int attempts, int use)
  * commas between them; without it, lines and circles are read off the constructions.
  *
  * "picture" is the figure, "facts" are the theorems, the most interesting first, and "more" what
- * follows from them at once; at most `limit` of each. If the text ends with a goal, "asked" is the place in this list after
- * which the goal is clear without a theorem: 0 if it is given, -1 if it is not found. With
- * limit 0, "facts" is every true fact with the features that its score is made of. */
+ * follows from them at once; at most `limit` of each. If the text ends with a goal, "asked" is the
+ * place in this list after which the goal is clear without a theorem: 0 if it is given, -1 if it is
+ * not found. With limit 0, "facts" is every true fact with the features that its score is made of. */
 char *porism_discover(const char *text, const double *xy, const char *drawn, int use, int limit);
 
 /* ---------- one call for everything (api.c) ---------- */

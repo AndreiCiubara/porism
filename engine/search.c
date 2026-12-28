@@ -774,7 +774,11 @@ int search_solve(const problem *p, const search_options *o, search_result *r) {
   uint64_t rng = o->seed;
   figure *first = NULL;
   for (int tries = 0; tries < 10 && !first; tries++) {
-    if (!sketch_problem(p, r->pts, &rng, 5000, 20)) return 0;
+    if (o->picture && tries < 3 && sketch_near(p, o->picture, r->pts, NEARBY, &rng)) {
+      if (p->has_goal && !fact_holds(&p->goal, r->pts, 1e-7)) return 0; /* not true there */
+    } else if (!sketch_problem(p, r->pts, &rng, 5000, 20)) {
+      return 0;
+    }
     first = figure_new(p->npt, o->use, o->seed);
     if (!figure_load(first, p, r->pts)) figure_free(first), first = NULL;
   }

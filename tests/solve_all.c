@@ -14,9 +14,9 @@ int main(int argc, char **argv) {
   while (fgets(name, sizeof name, file) && fgets(text, sizeof text, file)) {
     name[strcspn(name, "\r\n")] = text[strcspn(text, "\r\n")] = 0;
     char *answer = porism_solve(name, text, &o, 1);
-    char *clock = strstr(answer, "\"seconds\":"); /* the only part that may differ */
-    if (clock) memset(clock, '-', strcspn(clock, ",}"));
-    puts(answer);
+    const char *clock = strstr(answer, "\"seconds\":"); /* the only part that may differ */
+    if (clock) printf("%.*s", (int)(clock - answer), answer);
+    puts(clock ? clock + strcspn(clock, ",}") : answer);
     free(answer);
   }
   fclose(file);

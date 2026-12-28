@@ -1,5 +1,6 @@
 /* Numerical diagrams: one random picture that satisfies the constructions of a problem. */
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "porism.h"
@@ -34,16 +35,6 @@ static vec in_square(uint64_t *rng) {
   const double y = unif(rng, -1, 1), x = unif(rng, -1, 1);
   return (vec){x, y};
 }
-
-typedef enum { LINE, RAY, CIRCLE, POINTS } kind;
-
-typedef struct {
-  kind k;
-  vec p, u;  /* line or ray: a point and a direction; circle: the centre */
-  double r;
-  int n;     /* POINTS: candidates */
-  vec c[2];
-} locus;
 
 static locus line(vec p, vec u) { return (locus){LINE, p, u, 0, 0, {{0, 0}, {0, 0}}}; }
 static locus ray(vec p, vec u) { return (locus){RAY, p, u, 0, 0, {{0, 0}, {0, 0}}}; }
@@ -111,7 +102,7 @@ static vec orthocentre(vec a, vec b, vec c) {
 
 /* Draw one construction. Returns 0 on failure, 1 if `l` holds a locus or candidate points for the
  * single new point, 2 if the new points were placed directly. */
-static int draw(const call *q, vec *P, int nold, double scale, uint64_t *rng, locus *l) {
+int sketch_call(const call *q, vec *P, int nold, double scale, uint64_t *rng, locus *l) {
   const uint8_t *g = q->arg;
 #define A(i) P[g[i]]
 #define PUT(i, value) (P[g[i]] = (value))
@@ -367,8 +358,8 @@ static double distance_to(const locus *l, vec p) {
   }
 }
 
-/* Where the loci of a clause meet. That is a new point: it may only lie on the points of `twins`. */
-static int meeting(const clause *c, const locus *l, const vec *P, double scale, uint64_t twins, vec *out) {
+/* Where the loci of a clause meet, at most in two places. */
+int sketch_meet(const clause *c, const locus *l, double scale, vec *out) {
   vec cand[4];
   int n = 0, m = 0;
   if (c->ncall == 1) {
@@ -384,13 +375,24 @@ static int meeting(const clause *c, const locus *l, const vec *P, double scale, 
   for (int i = 0; i < n; i++) {
     int ok = isfinite(cand[i].x) && isfinite(cand[i].y);
     for (int j = 2; j < c->ncall && ok; j++) ok = distance_to(&l[j], cand[i]) < 1e-8 * scale;
-    for (int j = 0; j < c->pt[0] && ok; j++) ok = (twins >> j & 1) || dist(cand[i], P[j]) > 1e-6 * scale;
     if (ok) out[m++] = cand[i];
   }
   return m;
 }
 
-static double size_of(const vec *P, int n) {
+/* The same for a new point: it may only lie on the points of `twins`. */
+static int meeting(const clause *c, const locus *l, const vec *P, double scale, uint64_t twins, vec *out) {
+  const int n = sketch_meet(c, l, scale, out);
+  int m = 0;
+  for (int i = 0; i < n; i++) {
+    int ok = 1;
+    for (int j = 0; j < c->pt[0] && ok; j++) ok = (twins >> j & 1) || dist(out[i], P[j]) > 1e-6 * scale;
+    if (ok) out[m++] = out[i];
+  }
+  return m;
+}
+
+double sketch_size(const vec *P, int n) {
   double scale = 0;
   for (int i = 0; i < n; i++)
     for (int j = 0; j < i; j++) scale = fmax(scale, dist(P[i], P[j]));
@@ -400,14 +402,14 @@ static double size_of(const vec *P, int n) {
 static int place(const problem *p, int k, vec *P, uint64_t *rng, uint64_t twins) {
   const clause *c = &p->cl[k];
   const int first = c->pt[0];
-  const double scale = size_of(P, first);
+  const double scale = sketch_size(P, first);
   if (c->fixed) {
     for (int i = 0; i < c->npt; i++) P[c->pt[i]] = V(c->fx[i], c->fy[i]);
     return 1;
   }
   locus l[4];
   for (int j = 0; j < c->ncall; j++) {
-    int r = draw(&c->calls[j], P, first, scale, rng, &l[j]);
+    int r = sketch_call(&c->calls[j], P, first, scale, rng, &l[j]);
     if (!r) return 0;
     if (r == 2) return c->ncall == 1;
   }
@@ -494,7 +496,7 @@ int sketch_loose(const problem *p, vec *best, uint64_t *rng, int tries, int want
     int ok = 1, n = 0;
     for (int k = 0; k < p->nclause && ok; k++) ok = place(p, k, P, rng, ~0ull);
     if (!ok) continue;
-    const double scale = size_of(P, p->npt);
+    const double scale = sketch_size(P, p->npt);
     for (int j = 0; j < p->npt; j++) {
       int fresh = 1;
       for (int e = 0; e < n && fresh; e++) fresh = dist(apart[e], P[j]) > 1e-9 * scale;
@@ -637,7 +639,7 @@ int sketch_freedom(const problem *p, int k, const vec *pts) {
 }
 
 /* Move the points of clause k, as little as possible, to where its facts hold: Newton's method. */
-static int pull(const problem *p, int k, vec *P) {
+int sketch_pull(const problem *p, int k, vec *P) {
   const clause *c = &p->cl[k];
   const int nx = 2 * c->npt;
   double r[MISSES], J[MISSES][MOVERS];
@@ -683,19 +685,19 @@ static vec nearest_on(const locus *l, vec p) {
 static int follow(const problem *p, int k, vec *P, uint64_t twins, uint64_t *rng) {
   const clause *c = &p->cl[k];
   const int first = c->pt[0];
-  const double scale = size_of(P, first);
+  const double scale = sketch_size(P, first);
   const vec was = P[first];
   vec cand[4];
   locus l[4];
-  if (c->npt > 1) return pull(p, k, P);
+  if (c->npt > 1) return sketch_pull(p, k, P);
   for (int j = 0; j < c->ncall; j++) {
     /* this one draws a random point of a curve that is no line or circle */
     const int curve = definitions[c->calls[j].def].sketch == SK_EQANGLE2;
-    const int r = curve ? 2 : draw(&c->calls[j], P, first, scale, rng, &l[j]);
+    const int r = curve ? 2 : sketch_call(&c->calls[j], P, first, scale, rng, &l[j]);
     if (!r) return 0;
     if (r == 1) continue;
     P[first] = was;
-    return pull(p, k, P);
+    return sketch_pull(p, k, P);
   }
   if (c->ncall == 1 && l[0].k != POINTS) {
     P[first] = nearest_on(&l[0], was);
@@ -739,4 +741,49 @@ int sketch_near(const problem *p, const vec *from, vec *to, double far, uint64_t
     if (ok) return 1;
   }
   return 0;
+}
+
+/* ---------- a picture from outside ---------- */
+
+#define DEG (180 / PI)
+
+static double apart(vec a, vec b) { return hypot(a.x - b.x, a.y - b.y); }
+
+static int by_size(const void *a, const void *b) {
+  const double x = *(const double *)a, y = *(const double *)b;
+  return (x > y) - (x < y);
+}
+
+/* The largest distance; but one point far away, where lines meet that are almost parallel, does not
+ * make the rest of the figure small. */
+static double extent(const vec *at, int n) {
+  double *d = malloc((size_t)(n * n + 1) * sizeof *d);
+  int m = 0;
+  for (int i = 0; i < n; i++)
+    for (int j = 0; j < i; j++) d[m++] = apart(at[i], at[j]);
+  qsort(d, (size_t)m, sizeof *d, by_size);
+  const double size = m ? fmin(d[m - 1], 5 * d[m / 2]) : 0;
+  free(d);
+  return size;
+}
+
+/* Size one, and directions that keep away from 0 = 180 degrees. */
+void sketch_upright(vec *at, int n, uint64_t *rng) {
+  const double size = extent(at, n);
+  double best = -1, turn = 0;
+  for (int k = 0; k < 24; k++) {
+    const double t = (double)(mix64(rng) >> 11) * 0x1p-53 * 180;
+    double least = 180;
+    for (int i = 0; i < n; i++)
+      for (int j = 0; j < i; j++)
+        if (apart(at[i], at[j]) > 1e-9 * size)
+          least = fmin(least, fabs(remainder(atan2(at[i].y - at[j].y, at[i].x - at[j].x) * DEG + t, 180)));
+    if (least > best) best = least, turn = t / DEG;
+  }
+  const double c = cos(turn) / (size > 0 ? size : 1), s = sin(turn) / (size > 0 ? size : 1);
+  const vec o = at[0];
+  for (int i = 0; i < n; i++) {
+    const double x = at[i].x - o.x, y = at[i].y - o.y;
+    at[i] = (vec){x * c - y * s, x * s + y * c};
+  }
 }

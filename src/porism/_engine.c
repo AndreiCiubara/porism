@@ -11,18 +11,36 @@ static PyObject *to_python(char *text) {
   return out;
 }
 
+/* x and y of every point from a sequence of numbers, with room for the largest figure. */
+static double *coordinates(PyObject *list) {
+  PyObject *numbers = PySequence_Fast(list, "coordinates must be a sequence");
+  if (!numbers) return NULL;
+  const Py_ssize_t n = PySequence_Size(numbers);
+  double *xy = calloc((size_t)(n > 2 * MAXP ? n : 2 * MAXP), sizeof *xy);
+  if (!xy) PyErr_NoMemory();
+  for (Py_ssize_t i = 0; i < n && xy; i++) {
+    PyObject *x = PySequence_GetItem(numbers, i);
+    xy[i] = x ? PyFloat_AsDouble(x) : -1;
+    Py_XDECREF(x);
+  }
+  Py_DECREF(numbers);
+  if (!PyErr_Occurred()) return xy;
+  free(xy);
+  return NULL;
+}
+
 static PyObject *solve(PyObject *self, PyObject *args, PyObject *kwargs) {
   (void)self;
   static char *names[] = {"name", "text", "use", "points", "contest", "forget", "attempts",
-                          "seconds", "threads", "seed", "drafts", "ideas", NULL};
+                          "seconds", "threads", "seed", "drafts", "ideas", "xy", NULL};
   const char *name, *text;
   search_options o = {0};
   unsigned long long seed = 1;
   int drafts = 0;
-  PyObject *list = NULL;
-  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "ss|$iiipldiKiO!", names, &name, &text, &o.use,
+  PyObject *list = NULL, *places = Py_None;
+  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "ss|$iiipldiKiO!O", names, &name, &text, &o.use,
                                    &o.points, &o.contest, &o.forget, &o.attempts, &o.seconds,
-                                   &o.threads, &seed, &drafts, &PyList_Type, &list))
+                                   &o.threads, &seed, &drafts, &PyList_Type, &list, &places))
     return NULL;
   o.seed = seed;
   const Py_ssize_t n = list ? PyList_Size(list) : 0;
@@ -37,10 +55,17 @@ static PyObject *solve(PyObject *self, PyObject *args, PyObject *kwargs) {
   }
   o.ideas = ideas;
   o.nideas = (int)n;
+  double *xy = NULL;
+  if (places != Py_None && !(xy = coordinates(places))) {
+    free(ideas);
+    return NULL;
+  }
+  o.picture = (const vec *)xy;
   char *json;
   Py_BEGIN_ALLOW_THREADS
   json = porism_solve(name, text, &o, drafts);
   Py_END_ALLOW_THREADS
+  free(xy);
   free(ideas);
   return to_python(json);
 }
@@ -76,22 +101,7 @@ static PyObject *discover(PyObject *self, PyObject *args) {
   int use, limit;
   if (!PyArg_ParseTuple(args, "sOzii", &text, &list, &drawn, &use, &limit)) return NULL;
   double *xy = NULL;
-  if (list != Py_None) {
-    PyObject *numbers = PySequence_Fast(list, "coordinates must be a sequence");
-    if (!numbers) return NULL;
-    const Py_ssize_t n = PySequence_Size(numbers);
-    if (!(xy = calloc((size_t)(n > 2 * MAXP ? n : 2 * MAXP), sizeof *xy))) return PyErr_NoMemory();
-    for (Py_ssize_t i = 0; i < n; i++) {
-      PyObject *x = PySequence_GetItem(numbers, i);
-      xy[i] = x ? PyFloat_AsDouble(x) : -1;
-      Py_XDECREF(x);
-    }
-    Py_DECREF(numbers);
-    if (PyErr_Occurred()) {
-      free(xy);
-      return NULL;
-    }
-  }
+  if (list != Py_None && !(xy = coordinates(list))) return NULL;
   char *json;
   Py_BEGIN_ALLOW_THREADS
   json = porism_discover(text, xy, drawn, use, limit);
