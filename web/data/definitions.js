@@ -1,4 +1,4 @@
-// name: [parameters, new points, facts], from src/porism/definitions.inc by web/build.py
+// name: [parameters, new points, facts]; from definitions.inc by web/build.py
 export default {
   "free": [["a"], ["a"], []],
   "segment": [["a", "b"], ["a", "b"], []],

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import daily from '../data/daily.js';
 import { example, sections, today } from '../js/examples.js';
@@ -41,4 +42,16 @@ test('names in the address', () => {
   const names = sections.flatMap(({ plates }) => plates).map(({ name }) => name);
   assert.equal(new Set(names).size, names.length);
   for (const name of names) assert.equal(example(name).name, name);
+});
+
+test('the page asks for all of its modules at once', () => {
+  const root = new URL('../', import.meta.url);
+  const read = path => readFileSync(new URL(path, root), 'utf8');
+  const needed = new Set(['js/app.js']);
+  for (const path of needed)
+    for (const [, from] of read(path).matchAll(/^(?:import|export)\b[^;]*?'(\.[^']+)';$/gm))
+      needed.add(new URL(from, new URL(path, root)).href.slice(root.href.length));
+  needed.delete('js/app.js');
+  const asked = [...read('index.html').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(([, path]) => path);
+  assert.deepEqual(asked.sort(), [...needed].sort());
 });

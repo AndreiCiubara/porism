@@ -223,8 +223,7 @@ test('a link brings the figure back', {}, async page => {
 
 test('an address without a figure gives an empty board and a reason', {}, async page => {
   await page.goto(`${address}#a+=+nothing+a+b`);
-  await page.waitForFunction(() => document.querySelector('.hint').textContent.length > 0, null, { timeout: 5000 });
-  assert.match(await page.locator('.hint').innerText(), /There is no figure under this address/);
+  await page.waitForFunction(() => /^There is no figure under this address: /.test(document.querySelector('.hint').textContent), null, { timeout: 5000 });
   assert.ok((await page.locator('.tools button').count()) > 15);
 });
 

@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://andreiciubara.me/porism/">
+  <link rel="privacy-policy" href="https://andreiciubara.me/privacy.html">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://andreiciubara.me/porism/">
   <meta property="og:title" content="porism: draw a figure, read its theorems">
@@ -21,6 +22,33 @@
   <link rel="preload" href="fonts/cmu-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/cmu-sans-demi.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="porism.wasm" as="fetch" crossorigin>
+  <link rel="modulepreload" href="js/board.js">
+  <link rel="modulepreload" href="js/draw.js">
+  <link rel="modulepreload" href="js/geometry.js">
+  <link rel="modulepreload" href="js/labels.js">
+  <link rel="modulepreload" href="js/marks.js">
+  <link rel="modulepreload" href="js/language.js">
+  <link rel="modulepreload" href="data/definitions.js">
+  <link rel="modulepreload" href="js/engine.js">
+  <link rel="modulepreload" href="js/examples.js">
+  <link rel="modulepreload" href="data/classics.js">
+  <link rel="modulepreload" href="data/daily.js">
+  <link rel="modulepreload" href="data/olympiad.js">
+  <link rel="modulepreload" href="js/link.js">
+  <link rel="modulepreload" href="js/figure.js">
+  <link rel="modulepreload" href="js/hand.js">
+  <link rel="modulepreload" href="js/tools.js">
+  <link rel="modulepreload" href="js/pages.js">
+  <link rel="modulepreload" href="js/export.js">
+  <link rel="modulepreload" href="js/svg.js">
+  <link rel="modulepreload" href="js/gallery.js">
+  <link rel="modulepreload" href="js/latex.js">
+  <link rel="modulepreload" href="js/words.js">
+  <link rel="modulepreload" href="js/panel.js">
+  <link rel="modulepreload" href="js/proof.js">
+  <link rel="modulepreload" href="js/prover.js">
+  <link rel="modulepreload" href="js/theorems.js">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -65,6 +93,7 @@
     </div>
 
     <aside id="panel" class="panel" aria-label="What is true about the figure"></aside>
+    <footer>Everything is computed on your device. <a href="https://andreiciubara.me/privacy.html">Privacy</a></footer>
   </main>
 
   <dialog id="dialog"></dialog>
