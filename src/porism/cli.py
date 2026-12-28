@@ -1,4 +1,4 @@
-"""Command line: ``porism prove``, ``check``, ``generalize`` and ``bench``."""
+"""Command line: ``porism prove``, ``discover``, ``check``, ``generalize`` and ``bench``."""
 
 from __future__ import annotations
 
@@ -12,10 +12,14 @@ from porism.check import ProofError, check
 from porism.draw import THEMES, svg, upright
 from porism.generalize import generalize
 from porism.language import parse, read_problems
-from porism.prose import hypothesis, point, render
-from porism.prover import solve
+from porism.prose import finding, hypothesis, point, render
+from porism.prover import Discovery, Finding, discover, solve
 
 EXAMPLE = "a b c = triangle a b c; h = on_tline h b a c, on_tline h c a b ? perp a h b c"
+FIGURE = (
+    "a b c = triangle a b c; d = midpoint d b c; e = midpoint e c a; f = midpoint f a b; "
+    "g = on_line g a d, on_line g b e; h = orthocenter h a b c; o = circumcenter o a b c"
+)
 
 
 def _search_options(parser: argparse.ArgumentParser) -> None:
@@ -88,6 +92,46 @@ def _prove(args: argparse.Namespace) -> int:
             f"{report.diagrams} fresh diagrams"
         )
     return 0
+
+
+def _discover(args: argparse.Namespace) -> int:
+    name, text = _problem(args.figure)
+    try:
+        found = discover(text, limit=args.limit)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+    if name:
+        print(f"{name}\n")
+    listed = found.facts + (found.more if args.more else [])
+    column = min(max((len(finding(fact)) for fact in listed), default=0), 60)
+    for number, fact in enumerate(listed, 1):
+        if number == len(found.facts) + 1:
+            print("\nand from these at once:")
+        print(f"{number:>4}  {finding(fact):<{column}}  {_depth(found, fact, args)}".rstrip())
+    if not listed:
+        print("nothing that its construction does not say")
+    if found.figure.goal:
+        place = "not in the list" if found.asked is None else f"number {found.asked}"
+        print(f"\nthe question, {hypothesis(found.figure.goal)}: {place}")
+    return 0
+
+
+def _depth(found: Discovery, fact: Finding, args: argparse.Namespace) -> str:
+    """How deep a theorem lies: rounds of theorems, or the length of its proof."""
+    if not args.prove:
+        if fact.level is None:
+            return "needs a new point"
+        return "one round of theorems" if fact.level == 1 else f"{fact.level} rounds"
+    steps, points = 0, 0
+    for text in found.problems(fact):
+        result = solve(text, attempts=args.attempts, seed=args.seed)
+        if not result.proof:
+            return f"{result.status} after {result.attempts} attempts"
+        steps += check(result.proof, text).deductions
+        points += len(result.auxiliary)
+    new = f", {points} new point{'s' * (points > 1)}" if points else ""
+    return f"proved and verified: {steps} step{'s' * (steps != 1)}{new}"
 
 
 def _check(args: argparse.Namespace) -> int:
@@ -163,6 +207,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     _search_options(prove)
     prove.set_defaults(run=_prove)
+
+    find = commands.add_parser("discover", help="list what is always true about a figure")
+    find.add_argument("figure", nargs="?", default=FIGURE, help="a figure, or FILE:NAME")
+    find.add_argument("--limit", type=int, default=12, help="at most so many theorems (12)")
+    find.add_argument("--more", action="store_true", help="also what follows from these at once")
+    find.add_argument("--prove", action="store_true", help="prove each of them and check the proof")
+    find.add_argument("--attempts", type=int, default=2000, help="budget for each proof (2000)")
+    find.add_argument("--seed", type=int, default=1)
+    find.set_defaults(run=_discover)
 
     verify = commands.add_parser("check", help="verify proofs with the independent checker")
     verify.add_argument("file", help="a proof (JSON) or a benchmark run (JSON lines)")

@@ -1068,6 +1068,18 @@ static void apply_level(figure *f) {
   f->level++;
 }
 
+/* What the facts say without any theorem: a line has one direction, parts add up, and equal
+ * lengths are equal in every system. */
+void figure_tidy(figure *f) {
+  for (long before = -1; before != f->added;) {
+    before = f->added;
+    rule_line(f);
+    rule_split(f);
+    rule_between(f);
+    rule_gauge(f);
+  }
+}
+
 /* Apply the rules until the goal follows (returns 1) or nothing new does (returns 0). */
 int figure_close(figure *f, const fact *goal, int max_rounds) {
   if (f->recording) apply_level(f);

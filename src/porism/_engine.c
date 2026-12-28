@@ -69,9 +69,42 @@ static PyObject *audit(PyObject *self, PyObject *args) {
   return to_python(json);
 }
 
+static PyObject *discover(PyObject *self, PyObject *args) {
+  (void)self;
+  const char *text, *drawn;
+  PyObject *list;
+  int use, limit;
+  if (!PyArg_ParseTuple(args, "sOzii", &text, &list, &drawn, &use, &limit)) return NULL;
+  double *xy = NULL;
+  if (list != Py_None) {
+    PyObject *numbers = PySequence_Fast(list, "coordinates must be a sequence");
+    if (!numbers) return NULL;
+    const Py_ssize_t n = PySequence_Size(numbers);
+    if (!(xy = calloc((size_t)(n > 2 * MAXP ? n : 2 * MAXP), sizeof *xy))) return PyErr_NoMemory();
+    for (Py_ssize_t i = 0; i < n; i++) {
+      PyObject *x = PySequence_GetItem(numbers, i);
+      xy[i] = x ? PyFloat_AsDouble(x) : -1;
+      Py_XDECREF(x);
+    }
+    Py_DECREF(numbers);
+    if (PyErr_Occurred()) {
+      free(xy);
+      return NULL;
+    }
+  }
+  char *json;
+  Py_BEGIN_ALLOW_THREADS
+  json = porism_discover(text, xy, drawn, use, limit);
+  Py_END_ALLOW_THREADS
+  free(xy);
+  return to_python(json);
+}
+
 static PyMethodDef methods[] = {
     {"solve", (PyCFunction)(void (*)(void))solve, METH_VARARGS | METH_KEYWORDS,
      "Search for a proof; returns a JSON object."},
+    {"discover", discover, METH_VARARGS,
+     "discover(text, xy, drawn, use, limit): what is always true about a figure, as JSON."},
     {"examples", examples, METH_VARARGS,
      "examples(seed, figures, attempts, use): theorems that need auxiliary points, as JSON lines."},
     {"audit", audit, METH_VARARGS,

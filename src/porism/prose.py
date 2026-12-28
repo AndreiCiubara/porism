@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import re
 from fractions import Fraction
+from typing import TYPE_CHECKING
 
 from porism.check import statements
 from porism.language import Fact
+
+if TYPE_CHECKING:
+    from porism.prover import Finding
 
 SUBSCRIPT = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 HALF = {(1, 2): "½", (1, 3): "⅓", (2, 3): "⅔", (1, 4): "¼", (3, 4): "¾"}
@@ -71,6 +75,77 @@ def hypothesis(fact: Fact) -> str:
         terms = [[int(c), *(key if isinstance(key, tuple) else (key,))] for key, c in form.terms]
         said.append(claim({"sys": form.system, "terms": terms}))
     return " and ".join(said)
+
+
+def finding(fact: Finding) -> str:
+    """What was discovered, for example ``AD, BE and CF meet in one point``."""
+    sets = fact.points
+    names = ["".join(map(point, p)) for p in sets]
+    at = f" in {point(fact.touch)}" if fact.touch else ""
+    match fact.kind:
+        case "same":
+            return f"{point(sets[0][0])} and {point(sets[0][1])} are the same point"
+        case "line":
+            return f"{', '.join(map(point, sets[0]))} on a line"
+        case "circle":
+            around = f" around {point(fact.centre)}" if fact.centre else ""
+            return f"{', '.join(map(point, sets[0]))} on a circle{around}"
+        case "meet":
+            return f"{_list(_curves(fact))} meet in one point"
+        case "tangent":
+            line, circle = _curves(fact)
+            return f"{line} touches {circle}{at}"
+        case "touch":
+            return f"{_list(_curves(fact))} touch{at}"
+        case "square" | "rectangle" | "rhombus" | "parallelogram":
+            return f"{names[0]} is a {fact.kind}"
+        case "equilateral":
+            return f"{names[0]} is equilateral"
+        case "midpoint":
+            middle, a, b = sets[0]
+            return f"{point(middle)} is the midpoint of {segment(a, b)}"
+        case "bisector":
+            vertex, on, a, b = sets[0]
+            return f"{point(vertex)}{point(on)} bisects {_corner([a, vertex, b])}"
+        case "isogonal":
+            vertex, a, b, x, y = sets[0]
+            return f"{_corner([a, vertex, x])} = {_corner([y, vertex, b])}"
+        case "perpendicular":
+            return " ⟂ ".join(segment(*p) for p in sets)
+        case "parallel":
+            return " ∥ ".join(segment(*p) for p in sets)
+        case "equal":
+            return " = ".join(segment(*p) for p in sets)
+        case "angle":
+            return f"{_corner(sets[0])} = {fact.degrees}°"
+        case "ratio":
+            p, q = fact.ratio
+            return f"{_times(q, segment(*sets[0]))} = {_times(p, segment(*sets[1]))}"
+        case "similar":
+            return f"{names[0]} ∼ {names[1]}"
+        case "corners":
+            return " = ".join(map(_corner, sets))
+    raise ValueError(f"unknown kind of fact: {fact.kind}")
+
+
+def _corner(points: list[str]) -> str:
+    return "∠" + "".join(map(point, points))
+
+
+def _curves(fact: Finding) -> list[str]:
+    said = []
+    for curve, points in zip(fact.curves, fact.points, strict=True):
+        if curve == "line":
+            said.append(segment(*points))
+        elif curve == "circle":
+            said.append("the circle " + "".join(map(point, points[:3])))
+        else:
+            said.append(f"the circle around {point(points[0])} through {point(points[1])}")
+    return said
+
+
+def _list(words: list[str]) -> str:
+    return f"{', '.join(words[:-1])} and {words[-1]}"
 
 
 def _number(x: Fraction) -> str:

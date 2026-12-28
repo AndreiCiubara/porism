@@ -14,10 +14,11 @@ and the checker that trusts neither.
 7. [From a closed figure to a proof](#7-from-a-closed-figure-to-a-proof)
 8. [The checker](#8-the-checker)
 9. [What a theorem did not need](#9-what-a-theorem-did-not-need)
-10. [Inventing theorems, and looking for gaps](#10-inventing-theorems-and-looking-for-gaps)
-11. [The language model](#11-the-language-model)
-12. [Limits](#12-limits)
-13. [Where to find it in the code](#13-where-to-find-it-in-the-code)
+10. [What nobody asked](#10-what-nobody-asked)
+11. [Inventing theorems, and looking for gaps](#11-inventing-theorems-and-looking-for-gaps)
+12. [The language model](#12-the-language-model)
+13. [Limits](#13-limits)
+14. [Where to find it in the code](#14-where-to-find-it-in-the-code)
 
 ## 1. A figure is four linear systems
 
@@ -243,12 +244,66 @@ new figure, checks numerically that the goal still holds, and tries to prove it.
 dropped, and the search goes on with the rest until every remaining hypothesis is needed, or at least
 until none can be dropped by a proof that the search finds.
 
-## 10. Inventing theorems, and looking for gaps
+## 10. What nobody asked
+
+`porism discover` turns the prover around. There is a figure and no goal, and the answer is a list of
+theorems. It takes four steps.
+
+**What is true?** The figure is drawn and then moved a little, twice. Every free point goes its own
+way in twelve small steps, and after each step the constructions are repeated, so that an
+intersection stays the same one of two. What holds on both pictures to nine digits is taken to be
+true in general. The program looks for points that coincide, points on lines and circles, lines and
+circles that meet or touch where no point is, midpoints, bisectors and isogonal lines, parallels,
+right angles and other constant angles, equal lengths and simple ratios, special triangles and
+quadrilaterals, similar triangles, equal angles.
+
+**How deep is it?** The figure is closed as usual, but one layer of theorems at a time. The round in
+which a fact first follows is its *level*. What never follows needs a new point, and that makes it more
+interesting, not less.
+
+**How to say it?** A hundred true facts are usually a few theorems and their shadows. So every fact is
+collected in its largest form: all points of a circle, all equal segments. Then the list is made from
+the top. A fact is left out if the constructions already say it, or if it follows from what has been
+listed by adding angles and ratios; it moves to a second list, `more`, if a single round of theorems
+gives it.
+
+**What is interesting?** The benchmarks are 765 figures with a question that somebody found worth
+asking. `scripts/fit_interest.py` learns from three of them, 356 figures, which of the true facts it
+is: the probability of a fact goes with exp(*w* · *x*), a conditional logit model, where *x* are 35
+features: the kind of fact, its level, how much of it is drawn, how late its points were constructed,
+whether it is about a shape that cannot change. The weights are in `engine/discover.c`. On the 409
+figures of HAGeo-409, which it has not seen, the question is among the true facts of 381, and there it
+comes first in
+
+| | first | among three | among ten |
+|---|---:|---:|---:|
+| my guess of the weights | 67.5% | 83.5% | 96.3% |
+| the fitted weights | **77.2%** | 92.9% | 99.2% |
+| fitted without the order of construction | 73.0% | 90.3% | 98.4% |
+| a true fact at random | 10.4% | | |
+
+`scripts/rediscover.py` measures the finished list, in which shadows are left out. There a question
+counts as found at place *k* if it follows from the constructions and the first *k* facts by adding
+angles and ratios, without another theorem. HAGeo-409: 289 first, 336 among the first three, 383 in the
+list. The other 26 ask for equal angles or ratios between segments that are not drawn, and the program
+only talks about those it can see.
+
+**A caveat.** HAGeo-409 did not touch the weights, but it was not a blind test either: figures of all
+four sets were used to find mistakes in the program, and isogonal lines were added to the list of
+kinds because questions about them were missing. The first run with my guess of the weights, before
+any of that, had 242 questions first.
+
+**Points without a name.** Three lines may meet where the figure has no point, or two circles touch.
+Then the fact brings a construction of the point with it, and the prover takes it from there. That is
+how the tangent circles of IMO 2011 Problem 6 are found and proved, although the benchmark asks for
+three points on a line.
+
+## 11. Inventing theorems, and looking for gaps
 
 **Theorems.** `porism.invent` draws random figures, closes them, adds points, and closes them again.
 A fact about the first figure that only the second one proves is a theorem that needs auxiliary
 points. This is how AlphaGeometry makes its training data, and porism the data for its small
-[language model](#11-the-language-model). It is also a test: the search must find such a theorem again
+[language model](#12-the-language-model). It is also a test: the search must find such a theorem again
 without being told the points.
 
 **Gaps.** `porism.audit` asks a question from my notes on the paper: what changes when nobody knows
@@ -257,7 +312,7 @@ unrelated diagrams, and removes those that the engine derives. What remains is t
 diagrams can tell, and unproved. The rules for phantom points and for angles cut in the same ratio of
 sines were added because of such lists.
 
-## 11. The language model
+## 12. The language model
 
 The last steps of AlphaGeometry's recipe, in miniature. porism does not need them for its results.
 They are here to ask what a model adds to an engine, on equal terms.
@@ -297,7 +352,7 @@ even on invented theorems that it has not seen. The [README](../README.md#who-sh
 has the chart, `results/proposals.csv` every problem. On HAGeo-409 the contest proves 46 problems that
 the model misses, and the model 7 that the contest misses.
 
-## 12. Limits
+## 13. Limits
 
 * **One configuration.** As in AlphaGeometry, a proof is about the configuration of the diagram.
   Whether two angles are equal or supplementary is read off, and the other cases of a theorem would
@@ -310,7 +365,7 @@ the model misses, and the model 7 that the contest misses.
   Gröbner bases) decide whole classes of such statements, and give proofs that nobody can read.
 * **The checker is a test**, as described above.
 
-## 13. Where to find it in the code
+## 14. Where to find it in the code
 
 | File | |
 |---|---|
@@ -321,11 +376,12 @@ the model misses, and the model 7 that the contest misses.
 | `engine/rules.c` | the theorems and the closure |
 | `engine/search.c` | attempts, contests, by-products, episodes |
 | `engine/proof.c` | short certificates |
+| `engine/discover.c` | what is always true about a figure |
 | `engine/explore.c` | invented theorems, gaps |
 | `src/porism/check.py` | the checker |
 | `src/porism/prose.py`, `draw.py` | proofs as text and as animated drawings |
 | `src/porism/generalize.py` | hypotheses that a theorem does not need |
 | `src/porism/model.py`, `scripts/train.py` | the language model |
 
-The engine is 5,100 lines of C without dependencies. The Python side is 2,800 lines and needs only
+The engine is 6,600 lines of C without dependencies. The Python side is 3,000 lines and needs only
 `mpmath`; the language model also needs PyTorch.

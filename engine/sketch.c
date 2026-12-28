@@ -367,13 +367,40 @@ static double distance_to(const locus *l, vec p) {
   }
 }
 
-int sketch_clause(const problem *p, int k, vec *P, uint64_t *rng) {
+/* Where the loci of a clause meet. That is a new point: it may only lie on the points of `twins`. */
+static int meeting(const clause *c, const locus *l, const vec *P, double scale, uint64_t twins, vec *out) {
+  vec cand[4];
+  int n = 0, m = 0;
+  if (c->ncall == 1) {
+    n = l[0].n;
+    memcpy(cand, l[0].c, sizeof l[0].c);
+  } else if (l[0].k == POINTS || l[1].k == POINTS) {
+    const locus *a = l[0].k == POINTS ? &l[0] : &l[1], *b = a == &l[0] ? &l[1] : &l[0];
+    for (int i = 0; i < a->n; i++)
+      if (distance_to(b, a->c[i]) < 1e-8 * scale) cand[n++] = a->c[i];
+  } else {
+    n = meet(&l[0], &l[1], cand);
+  }
+  for (int i = 0; i < n; i++) {
+    int ok = isfinite(cand[i].x) && isfinite(cand[i].y);
+    for (int j = 2; j < c->ncall && ok; j++) ok = distance_to(&l[j], cand[i]) < 1e-8 * scale;
+    for (int j = 0; j < c->pt[0] && ok; j++) ok = (twins >> j & 1) || dist(cand[i], P[j]) > 1e-6 * scale;
+    if (ok) out[m++] = cand[i];
+  }
+  return m;
+}
+
+static double size_of(const vec *P, int n) {
+  double scale = 0;
+  for (int i = 0; i < n; i++)
+    for (int j = 0; j < i; j++) scale = fmax(scale, dist(P[i], P[j]));
+  return scale == 0 ? 1 : scale;
+}
+
+static int place(const problem *p, int k, vec *P, uint64_t *rng, uint64_t twins) {
   const clause *c = &p->cl[k];
   const int first = c->pt[0];
-  double scale = 0;
-  for (int i = 0; i < first; i++)
-    for (int j = 0; j < i; j++) scale = fmax(scale, dist(P[i], P[j]));
-  if (scale == 0) scale = 1;
+  const double scale = size_of(P, first);
   if (c->fixed) {
     for (int i = 0; i < c->npt; i++) P[c->pt[i]] = V(c->fx[i], c->fy[i]);
     return 1;
@@ -384,36 +411,20 @@ int sketch_clause(const problem *p, int k, vec *P, uint64_t *rng) {
     if (!r) return 0;
     if (r == 2) return c->ncall == 1;
   }
-  vec cand[4], at;
-  int n = 0;
-  if (c->ncall == 1) {
-    if (l[0].k != POINTS) {
-      P[first] = sample(&l[0], scale, rng);
-      return isfinite(P[first].x) && isfinite(P[first].y);
-    }
-    n = l[0].n;
-    memcpy(cand, l[0].c, sizeof l[0].c);
-  } else if (l[0].k == POINTS || l[1].k == POINTS) {
-    const locus *a = l[0].k == POINTS ? &l[0] : &l[1], *b = a == &l[0] ? &l[1] : &l[0];
-    for (int i = 0; i < a->n; i++)
-      if (distance_to(b, a->c[i]) < 1e-8 * scale) cand[n++] = a->c[i];
-  } else {
-    n = meet(&l[0], &l[1], cand);
+  if (c->ncall == 1 && l[0].k != POINTS) {
+    P[first] = sample(&l[0], scale, rng);
+    return isfinite(P[first].x) && isfinite(P[first].y);
   }
-  /* keep candidates that lie on every locus and are new points */
-  int m = 0;
-  for (int i = 0; i < n; i++) {
-    int ok = isfinite(cand[i].x) && isfinite(cand[i].y);
-    for (int j = 2; j < c->ncall && ok; j++) ok = distance_to(&l[j], cand[i]) < 1e-8 * scale;
-    for (int j = 0; j < first && ok; j++) ok = dist(cand[i], P[j]) > 1e-6 * scale;
-    if (ok) cand[m++] = cand[i];
-  }
+  vec cand[4];
+  const int m = meeting(c, l, P, scale, twins, cand);
   if (!m) return 0;
-  at = cand[mix64(rng) % (uint64_t)m];
+  const vec at = cand[mix64(rng) % (uint64_t)m];
   if (norm(at) > 1e4) return 0;
   P[first] = at;
   return 1;
 }
+
+int sketch_clause(const problem *p, int k, vec *P, uint64_t *rng) { return place(p, k, P, rng, 0); }
 
 double sketch_quality(const vec *P, int n) {
   double lo = 1e300, hi = 0;
@@ -474,6 +485,30 @@ int fact_holds(const fact *f, const vec *P, double tol) {
 #undef D
 }
 
+/* A picture in which points may coincide, if they cannot help it. */
+int sketch_loose(const problem *p, vec *best, uint64_t *rng, int tries, int wanted) {
+  vec P[MAXP], apart[MAXP];
+  double top = 1e-3;
+  int found = 0;
+  for (int i = 0; i < tries && found < wanted; i++) {
+    int ok = 1, n = 0;
+    for (int k = 0; k < p->nclause && ok; k++) ok = place(p, k, P, rng, ~0ull);
+    if (!ok) continue;
+    const double scale = size_of(P, p->npt);
+    for (int j = 0; j < p->npt; j++) {
+      int fresh = 1;
+      for (int e = 0; e < n && fresh; e++) fresh = dist(apart[e], P[j]) > 1e-9 * scale;
+      if (fresh) apart[n++] = P[j];
+    }
+    const double q = sketch_quality(apart, n);
+    if (q <= top) continue;
+    top = q;
+    found++;
+    memcpy(best, P, (size_t)p->npt * sizeof(vec));
+  }
+  return found;
+}
+
 int sketch_problem(const problem *p, vec *best, uint64_t *rng, int tries, int wanted) {
   vec P[MAXP];
   double top = 0;
@@ -486,8 +521,7 @@ int sketch_problem(const problem *p, vec *best, uint64_t *rng, int tries, int wa
     if (p->has_goal && !fact_holds(&p->goal, P, 1e-7)) continue;
     double q = sketch_quality(P, p->npt);
     if (q < 1e-3 && !given) continue;
-    found++;
-    if (q > top) {
+    if (!found++ || q > top) {
       top = q;
       memcpy(best, P, (size_t)p->npt * sizeof(vec));
     }
@@ -503,4 +537,206 @@ int sketch_problem(const problem *p, vec *best, uint64_t *rng, int tries, int wa
     best[i] = V(q.x * r.x - q.y * r.y, q.x * r.y + q.y * r.x);
   }
   return found;
+}
+
+/* ---------- the same figure, moved a little ---------- */
+
+/* How far a picture is from a fact: polynomials that vanish when it holds. */
+static int misses(const fact *h, const vec *P, double *r) {
+  const uint8_t *p = h->p;
+  int n = 0;
+#define S(i, j) sub(P[p[j]], P[p[i]])
+#define Q(i, j) dot(S(i, j), S(i, j))
+#define TURN(u, v) V(dot(u, v), cross_(u, v))
+  switch (h->pred) {
+    case P_COLL:
+      for (int i = 2; i < h->n; i++) r[n++] = cross_(S(0, 1), S(0, i));
+      break;
+    case P_PARA: r[n++] = cross_(S(0, 1), S(2, 3)); break;
+    case P_PERP: r[n++] = dot(S(0, 1), S(2, 3)); break;
+    case P_CONG: r[n++] = Q(0, 1) - Q(2, 3); break;
+    case P_EQANGLE: r[n++] = cross_(TURN(S(0, 1), S(2, 3)), TURN(S(4, 5), S(6, 7))); break;
+    case P_EQRATIO: r[n++] = Q(0, 1) * Q(6, 7) - Q(2, 3) * Q(4, 5); break;
+    case P_CYCLIC:
+      for (int i = 3; i < h->n; i++) r[n++] = cross_(TURN(S(2, 0), S(2, 1)), TURN(S(i, 0), S(i, 1)));
+      break;
+    case P_MIDP: r[n++] = cross_(S(0, 1), S(0, 2)), r[n++] = Q(0, 1) - Q(0, 2); break;
+    case P_CONTRI: r[n++] = Q(0, 1) - Q(3, 4); /* fall through */
+    case P_SIMTRI:
+      r[n++] = Q(0, 1) * Q(4, 5) - Q(1, 2) * Q(3, 4);
+      r[n++] = Q(1, 2) * Q(5, 3) - Q(2, 0) * Q(4, 5);
+      break;
+    case P_RCONST: r[n++] = Q(0, 1) * h->num[1] * h->num[1] - Q(2, 3) * h->num[0] * h->num[0]; break;
+    case P_ACONST: r[n++] = cross_(TURN(S(1, 0), S(1, 2)), polar(h->num[0] * PI / 180)); break;
+  }
+  return n;
+#undef S
+#undef Q
+#undef TURN
+}
+
+enum { MOVERS = 16, MISSES = 40 }; /* coordinates and equations of one clause */
+
+static int all_misses(const fact *h, int nh, const vec *P, double *r) {
+  int n = 0;
+  for (int i = 0; i < nh && n + 8 <= MISSES; i++) n += misses(&h[i], P, r + n);
+  return n;
+}
+
+/* The equations of clause k, linearised at the picture and scaled to unit gradients: J dx = -r. */
+static int linearise(const problem *p, int k, vec *P, double *r, double J[MISSES][MOVERS]) {
+  const clause *c = &p->cl[k];
+  fact h[16];
+  const int nh = clause_facts(p, k, h, 16), nr = all_misses(h, nh, P, r), nx = 2 * c->npt;
+  double hi[MISSES], lo[MISSES];
+  for (int j = 0; j < nx; j++) {
+    vec *q = &P[c->pt[j / 2]];
+    double *x = j & 1 ? &q->y : &q->x;
+    const double was = *x, d = 1e-6;
+    *x = was + d;
+    all_misses(h, nh, P, hi);
+    *x = was - d;
+    all_misses(h, nh, P, lo);
+    *x = was;
+    for (int i = 0; i < nr; i++) J[i][j] = (hi[i] - lo[i]) / (2 * d);
+  }
+  for (int i = 0; i < nr; i++) {
+    double g = 0;
+    for (int j = 0; j < nx; j++) g += J[i][j] * J[i][j];
+    g = g > 1e-20 ? 1 / sqrt(g) : 0;
+    for (int j = 0; j < nx; j++) J[i][j] *= g;
+    r[i] *= g;
+  }
+  return nr;
+}
+
+/* In how many ways the points of clause k can move while the points before them stay. */
+int sketch_freedom(const problem *p, int k, const vec *pts) {
+  vec P[MAXP];
+  double r[MISSES], J[MISSES][MOVERS];
+  memcpy(P, pts, (size_t)p->npt * sizeof *P);
+  const int nr = linearise(p, k, P, r, J), nx = 2 * p->cl[k].npt;
+  int rank = 0;
+  for (int j = 0; j < nx && rank < nr; j++) {
+    int top = rank;
+    for (int i = rank; i < nr; i++)
+      if (fabs(J[i][j]) > fabs(J[top][j])) top = i;
+    if (fabs(J[top][j]) < 1e-6) continue;
+    for (int a = 0; a < nx; a++) {
+      const double t = J[top][a];
+      J[top][a] = J[rank][a];
+      J[rank][a] = t;
+    }
+    for (int i = rank + 1; i < nr; i++) {
+      const double m = J[i][j] / J[rank][j];
+      for (int a = j; a < nx; a++) J[i][a] -= m * J[rank][a];
+    }
+    rank++;
+  }
+  return nx - rank;
+}
+
+/* Move the points of clause k, as little as possible, to where its facts hold: Newton's method. */
+static int pull(const problem *p, int k, vec *P) {
+  const clause *c = &p->cl[k];
+  const int nx = 2 * c->npt;
+  double r[MISSES], J[MISSES][MOVERS];
+  for (int round = 0; round < 40; round++) {
+    const int nr = linearise(p, k, P, r, J);
+    if (!nr) return 1;
+    double A[MOVERS][MOVERS + 1] = {{0}};
+    for (int i = 0; i < nr; i++)
+      for (int a = 0; a < nx; a++) {
+        for (int b = 0; b < nx; b++) A[a][b] += J[i][a] * J[i][b];
+        A[a][nx] -= J[i][a] * r[i];
+      }
+    for (int a = 0; a < nx; a++) A[a][a] += 1e-12; /* what the facts leave free stays */
+    double step = 0;
+    for (int a = 0; a < nx; a++) { /* the matrix is positive definite: no pivoting */
+      if (!(A[a][a] > 0)) return 0;
+      for (int b = 0; b < nx; b++) {
+        if (b == a) continue;
+        const double m = A[b][a] / A[a][a];
+        for (int j = a; j <= nx; j++) A[b][j] -= m * A[a][j];
+      }
+    }
+    for (int j = 0; j < nx; j++) {
+      const double d = A[j][nx] / A[j][j];
+      vec *q = &P[c->pt[j / 2]];
+      if (j & 1) q->y += d;
+      else q->x += d;
+      step = fmax(step, fabs(d));
+    }
+    if (!isfinite(step) || step > 10) return 0;
+    if (step < 1e-15 || (step < 1e-12 && round > 6)) return 1;
+  }
+  return 0;
+}
+
+static vec nearest_on(const locus *l, vec p) {
+  if (l->k == CIRCLE) return add(l->p, mul(sub(p, l->p), l->r / dist(p, l->p)));
+  return foot(p, l->p, add(l->p, l->u));
+}
+
+/* Put the points of clause k back on their loci, as near as possible to where they are. Where two
+ * places are possible, the nearer one has to be clearly nearer. */
+static int follow(const problem *p, int k, vec *P, uint64_t twins, uint64_t *rng) {
+  const clause *c = &p->cl[k];
+  const int first = c->pt[0];
+  const double scale = size_of(P, first);
+  const vec was = P[first];
+  vec cand[4];
+  locus l[4];
+  if (c->npt > 1) return pull(p, k, P);
+  for (int j = 0; j < c->ncall; j++) {
+    /* this one draws a random point of a curve that is no line or circle */
+    const int curve = definitions[c->calls[j].def].sketch == SK_EQANGLE2;
+    const int r = curve ? 2 : draw(&c->calls[j], P, first, scale, rng, &l[j]);
+    if (!r) return 0;
+    if (r == 1) continue;
+    P[first] = was;
+    return pull(p, k, P);
+  }
+  if (c->ncall == 1 && l[0].k != POINTS) {
+    P[first] = nearest_on(&l[0], was);
+    return 1;
+  }
+  const int n = meeting(c, l, P, scale, twins, cand);
+  int best = 0;
+  for (int i = 1; i < n; i++)
+    if (dist(cand[i], was) < dist(cand[best], was)) best = i;
+  for (int i = 0; i < n; i++)
+    if (dist(cand[i], cand[best]) > 1e-6 * scale && dist(cand[i], was) < 2 * dist(cand[best], was)) return 0;
+  P[first] = cand[best];
+  return n > 0;
+}
+
+/* The same figure, moved a little: every point takes small steps in a direction of its own, and
+ * goes back to where its construction wants it. That moves the points that are free and keeps the
+ * choice where a construction has two solutions. The picture has size about 1; `far` is the length
+ * of the way, which is halved until it works. */
+int sketch_near(const problem *p, const vec *from, vec *to, double far, uint64_t *rng) {
+  enum { STEPS = 12 };
+  uint64_t twins[MAXP] = {0}; /* two names for one point are allowed if they were there before */
+  for (int j = 0; j < p->npt; j++)
+    for (int i = 0; i < j; i++)
+      if (dist(from[i], from[j]) < 1e-7) twins[j] |= 1ull << i;
+  for (int again = 0; again < 10; again++, far /= 2) {
+    vec way[MAXP];
+    int ok = 1;
+    for (int i = 0; i < p->npt; i++) way[i] = mul(in_square(rng), far / STEPS), to[i] = from[i];
+    for (int s = 0; s < STEPS && ok; s++)
+      for (int k = 0; k < p->nclause && ok; k++) {
+        const clause *c = &p->cl[k];
+        vec was[8];
+        for (int i = 0; i < c->npt; i++) {
+          was[i] = to[c->pt[i]];
+          to[c->pt[i]] = add(was[i], way[c->pt[i]]);
+        }
+        ok = follow(p, k, to, twins[c->pt[0]], rng);
+        for (int i = 0; i < c->npt && ok; i++) ok = dist(to[c->pt[i]], was[i]) < 0.2 * fmax(1, norm(was[i]));
+      }
+    if (ok) return 1;
+  }
+  return 0;
 }

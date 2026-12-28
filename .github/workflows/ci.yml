@@ -47,10 +47,16 @@ jobs:
           gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover \
             -Iengine -Isrc/porism tests/solve_all.c engine/*.c -lm -lpthread -o sanitized
           ./sanitized data/imo_ag_30.txt 100 > sanitized.txt
-      - name: The same proofs without 128-bit integers and with another compiler
+          gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover \
+            -Iengine -Isrc/porism tests/discover_all.c engine/*.c -lm -lpthread -o sanitized-discover
+          for set in imo_ag_30 jgex_ag_231; do ./sanitized-discover data/$set.txt 20 > $set.txt; done
+      - name: The same proofs and discoveries without 128-bit integers and with another compiler
         run: |
           clang -std=gnu11 -O2 -ffp-contract=off -U__SIZEOF_INT128__ \
             -Iengine -Isrc/porism tests/solve_all.c engine/*.c -lm -lpthread -o portable
           ./portable data/imo_ag_30.txt 100 > portable.txt
           cmp sanitized.txt portable.txt
+          clang -std=gnu11 -O2 -ffp-contract=off -U__SIZEOF_INT128__ \
+            -Iengine -Isrc/porism tests/discover_all.c engine/*.c -lm -lpthread -o portable-discover
+          for set in imo_ag_30 jgex_ag_231; do ./portable-discover data/$set.txt 20 | cmp - $set.txt; done
           test "$(grep -c '"proved"' portable.txt)" -ge 29

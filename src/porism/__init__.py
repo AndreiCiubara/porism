@@ -12,9 +12,11 @@
 from porism.check import ProofError, Report, check
 from porism.generalize import Generalization, generalize
 from porism.language import Problem, parse, read_problems
-from porism.prover import Result, audit, invent, solve
+from porism.prover import Discovery, Finding, Result, audit, discover, invent, solve
 
 __all__ = [
+    "Discovery",
+    "Finding",
     "Generalization",
     "Problem",
     "ProofError",
@@ -22,6 +24,7 @@ __all__ = [
     "Result",
     "audit",
     "check",
+    "discover",
     "generalize",
     "invent",
     "parse",

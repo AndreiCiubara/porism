@@ -163,6 +163,7 @@ int clause_append(problem *p, const char *text, char *err, size_t nerr);
 int call_facts(const call *q, fact *out, int max);
 int clause_facts(const problem *p, int k, fact *out, int max);
 int fact_print(const problem *p, const fact *f, char *out, size_t cap);
+int problem_find(const problem *p, const char *name); /* index of a point, or -1 */
 
 typedef struct {
   const char *name, *params, *made, *facts;
@@ -183,6 +184,9 @@ typedef struct {
 
 int sketch_clause(const problem *p, int k, vec *pts, uint64_t *rng);
 int sketch_problem(const problem *p, vec *pts, uint64_t *rng, int tries, int wanted);
+int sketch_loose(const problem *p, vec *pts, uint64_t *rng, int tries, int wanted);
+int sketch_near(const problem *p, const vec *from, vec *to, double far, uint64_t *rng);
+int sketch_freedom(const problem *p, int k, const vec *pts);
 int fact_holds(const fact *f, const vec *pts, double tol);
 double sketch_quality(const vec *pts, int n);
 
@@ -260,6 +264,7 @@ int figure_given(figure *f, const fact *h);
 int figure_load(figure *f, const problem *p, const vec *pts);
 int figure_knows(const figure *f, const fact *g);
 int figure_close(figure *f, const fact *goal, int max_rounds); /* rules.c */
+void figure_tidy(figure *f); /* what the facts say without any theorem */
 int figure_turn(const figure *f, int i, int j, int k); /* orientation; 0 if collinear */
 
 /* relations of a predicate: all of them must hold */
@@ -361,6 +366,19 @@ void porism_ready(void); /* fills the tables, once */
 
 char *porism_examples(uint64_t seed, int figures, int attempts, int use);
 char *porism_audit(uint64_t seed, int figures, int extra, int attempts, int use);
+
+/* ---------- what is always true (discover.c) ---------- */
+
+/* The facts of a figure, as a JSON object; the caller frees it. `xy`, if given, is the picture: x
+ * and y of every point in the order of the text. `drawn` lists what the picture shows: "a b" is a
+ * segment, "a b c" the circle through three points, "o (a)" the circle around o through a, with
+ * commas between them; without it, lines and circles are read off the constructions.
+ *
+ * "picture" is the figure, "facts" are the theorems, the most interesting first, and "more" what
+ * follows from them at once; at most `limit` of each. If the text ends with a goal, "asked" is the place in this list after
+ * which the goal is clear without a theorem: 0 if it is given, -1 if it is not found. With
+ * limit 0, "facts" is every true fact with the features that its score is made of. */
+char *porism_discover(const char *text, const double *xy, const char *drawn, int use, int limit);
 
 /* ---------- one call for everything (api.c) ---------- */
 

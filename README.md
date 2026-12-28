@@ -12,6 +12,10 @@ benchmark in three seconds on one CPU core; AlphaGeometry proves 25, and the ave
 result I know of is 293. Every proof is verified by a second program that does not know the first one's
 theorems.
 
+It can also start without a question. Shown only the figure of an olympiad problem, it lists what is
+always true about it, and in **289 of 409** cases the first theorem on the list is
+[the one that the olympiad asked for](#the-question-too).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
   <img alt="An animated proof of Problem 6 of the 2011 International Mathematical Olympiad. The figure is drawn hypothesis by hypothesis; the engine adds one auxiliary point where two new circles meet; 43 deductions light up one after the other in the figure, in a list and in a piano roll of theorems, until the goal is proved" src="docs/assets/hero-light.svg" width="100%">
@@ -187,6 +191,45 @@ So this is my answer to the question in the middle of our outline, for the 409 p
 * **159** take a new point, and a close look at the diagram finds it.
 * **24** are open. Perhaps that is where the creativity is.
 
+## The question, too
+
+A theorem prover answers questions, and somebody has to ask them. `porism discover` gets a figure and
+no question. It moves the figure a little, keeps what stays true, works out which of that follows
+and how deep it lies, and begins with what it finds most interesting. This is the figure of the
+problem at the top of this page, with the last sentence of the problem removed:
+
+```console
+$ porism discover data/imo_ag_30.txt:2011_p6 --prove --limit 4
+   1  the circle A₁B₁C₁ and the circle ABC touch in X  proved and verified: 45 steps, 1 new point
+   2  C, Pa, Pb, C₁, X on a circle                     proved and verified: 56 steps, 1 new point
+   3  B, Pa, Pc, B₁, X on a circle                     proved and verified: 56 steps, 1 new point
+   4  A, Pb, Pc, A₁, X on a circle                     proved and verified: 51 steps, 1 new point
+```
+
+The olympiad's sentence was: *show that the circumcircle of the triangle determined by the lines is
+tangent to the circle Γ*. That is number 1.
+
+I took the question away from every problem of the four benchmarks:
+
+| Benchmark | Figures | The question comes first | among the first three | anywhere in the list |
+|---|---:|---:|---:|---:|
+| IMO-AG-30 | 30 | 15 | 22 | 29 |
+| JGEX-AG-231 | 231 | 122 | 174 | 207 |
+| IMO-95 | 95 | 64 | 80 | 86 |
+| HAGeo-409 | 409 | **289** | 336 | 383 |
+
+* **What is interesting?** The first three benchmarks taught the program, the last one tested it. A
+  true fact gets a score, linear in 35 features, and the weights are those that make the olympiad's
+  questions most likely. They say: ask for what no theorem gives directly, for what was constructed
+  last, for points on a line rather than for equal angles. Picking a true fact at random would find
+  the question first in 10% of the figures, the score does in 77% of those that contain it.
+* **The figure gives a lot away.** Its points are there because the question needs them. If the
+  program does not see in which order they were constructed, it is still right in 73%.
+* **It is fast.** Two milliseconds for the median figure, without the proofs.
+
+[How it works](docs/how-it-works.md#10-what-nobody-asked) has the details, and
+[`results/discover/`](results/discover) one row per problem.
+
 ## What the problem did not need
 
 AlphaGeometry's best-known find is that IMO 2004 Problem 1 holds without one of its hypotheses: O
@@ -257,7 +300,10 @@ verified: 2 hypotheses, 3 deductions, 2 fresh diagrams
 # any problem in AlphaGeometry's language, drawn as an animation like the ones above
 porism prove data/imo_ag_30.txt:2008_p6 --svg proof.svg
 
-# which hypotheses does it not need?
+# what is always true about this figure?
+porism discover "a b c = triangle a b c; d = foot d a b c; e = foot e b c a; f = foot f c a b"
+
+# which hypotheses does a theorem not need?
 porism generalize data/imo_ag_30.txt:2004_p1
 
 # let the small language model suggest the points (first: pip install torch numpy)
@@ -275,6 +321,9 @@ result = porism.solve(
     "a b c = triangle a b c; o = circle o a b c; d = on_circle d o a ? cyclic a b c d"
 )
 result.proved, result.auxiliary, result.proof
+
+for fact in porism.discover("a b c = triangle a b c; i = incenter i a b c").facts:
+    print(fact.kind, fact.points, fact.level)
 
 for statement, points in porism.invent(seed=1):  # theorems nobody asked for
     print(statement, points)

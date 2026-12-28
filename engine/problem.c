@@ -103,7 +103,7 @@ static int fail(char *err, size_t nerr, const char *fmt, ...) {
   return 0;
 }
 
-static int point_find(const problem *p, const char *name) {
+int problem_find(const problem *p, const char *name) {
   for (int i = 0; i < p->npt; i++)
     if (!strcmp(p->pt[i], name)) return i;
   return -1;
@@ -145,7 +145,7 @@ static int parse_clause(problem *p, lexer *lx, char *err, size_t nerr) {
       c->fixed = 1;
     }
     if (strlen(lx->tok) >= NAMELEN) return fail(err, nerr, "point name too long: %s", lx->tok);
-    if (point_find(p, lx->tok) >= 0) return fail(err, nerr, "point defined twice: %s", lx->tok);
+    if (problem_find(p, lx->tok) >= 0) return fail(err, nerr, "point defined twice: %s", lx->tok);
     strcpy(p->pt[p->npt], lx->tok);
     p->owner[p->npt] = (uint8_t)p->nclause;
     c->pt[c->npt++] = (uint8_t)p->npt++;
@@ -167,7 +167,7 @@ static int parse_clause(problem *p, lexer *lx, char *err, size_t nerr) {
       if (is_tok(lx, ',')) { more = 1; break; }
       if (is_tok(lx, ';') || is_tok(lx, '?')) break;
       if (nargs >= 12) return fail(err, nerr, "too many arguments");
-      int q = point_find(p, lx->tok);
+      int q = problem_find(p, lx->tok);
       if (q < 0) {
         char *end;
         double v = strtod(lx->tok, &end);
@@ -224,7 +224,7 @@ int problem_parse(problem *p, const char *name, const char *text, char *err, siz
   p->goal.pred = (uint8_t)pred;
   int nnum = 0;
   while (next(&lx)) {
-    int q = point_find(p, lx.tok);
+    int q = problem_find(p, lx.tok);
     if (p->goal.n >= 12) return fail(err, nerr, "too many points in the goal");
     if (q >= 0) p->goal.p[p->goal.n++] = (uint8_t)q;
     else if (isdigit((unsigned char)lx.tok[0]) && nnum < 2) p->goal.num[nnum++] = (int16_t)atoi(lx.tok);

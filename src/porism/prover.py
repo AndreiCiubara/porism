@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 
 from porism import _engine
+from porism.language import Problem, parse
 
 
 def _use(sines: bool, squares: bool) -> int:
@@ -83,6 +84,108 @@ def solve(
         raise ValueError(out["message"])
     return Result(
         name, out["status"], out["attempts"], out["seconds"], out["auxiliary"], out.get("proof")
+    )
+
+
+@dataclass
+class Finding:
+    """Something that is always true about a figure.
+
+    ``kind`` says how to read ``points``; :func:`porism.prose.finding` makes a sentence of it.
+    ``goals`` are the statements that have to be proved, in the language of the problems. They can
+    need a point that the figure does not name, and ``extra`` constructs it. ``level`` counts the
+    rounds of theorems that lead there; ``None`` means that they do not, and that it takes a new
+    point to prove the fact.
+    """
+
+    kind: str
+    points: list[list[str]]
+    goals: list[str]
+    level: int | None
+    score: float
+    extra: list[str] = field(default_factory=list)
+    curves: list[str] = field(default_factory=list)
+    centre: str | None = None
+    touch: str | None = None
+    ratio: tuple[int, int] | None = None
+    degrees: int | None = None
+    features: list[float] = field(default_factory=list, repr=False)
+    asked: bool = False
+
+
+@dataclass
+class Discovery:
+    """The theorems of a figure, the most interesting first, and more that follows from them.
+
+    ``at`` is the picture. If the figure came with a question, ``asked`` is the place in
+    ``facts + more`` that answers it: 0 if the constructions already say it, ``None`` if nothing in
+    the list does.
+    """
+
+    figure: Problem
+    at: dict[str, tuple[float, float]]
+    facts: list[Finding]
+    more: list[Finding]
+    asked: int | None = None
+
+    def problems(self, finding: Finding) -> list[str]:
+        """What has to be proved, as problems for :func:`solve` that come with the picture."""
+        clauses = []
+        for clause in self.figure.clauses:
+            names = [f"{p}@{self.at[p][0]:.12g}_{self.at[p][1]:.12g}" for p in clause.points]
+            clauses.append(f"{' '.join(names)} = {', '.join(map(str, clause.calls))}")
+        return [f"{'; '.join(clauses + finding.extra)} ? {goal}" for goal in finding.goals]
+
+
+def discover(
+    problem: object,
+    *,
+    at: Mapping[str, tuple[float, float]] | None = None,
+    drawn: str | None = None,
+    limit: int = 20,
+    sines: bool = True,
+    squares: bool = True,
+) -> Discovery:
+    """What is always true about a figure, apart from what its construction says.
+
+    The figure is drawn, moved a little, and what stays true is collected; then the closure tells
+    how deep each fact lies. A goal is not used, except to choose the picture. ``at`` gives the
+    picture instead, and ``drawn`` the lines and circles that it shows: ``"a b, a b c, o (a)"`` is a
+    segment, the circle through three points and the circle around o through a. With ``limit=0``,
+    ``facts`` holds every true fact with its ``features``.
+    """
+    figure = parse(str(problem))
+    xy = None if at is None else [float(x) for name in figure.points for x in at[name]]
+    out = json.loads(_engine.discover(str(problem), xy, drawn, _use(sines, squares), limit))
+    if out["status"] == "error":
+        raise ValueError(out["message"])
+    if out["rounds"] < 0:
+        raise ValueError("the figure contradicts its own construction")
+    asked = out.get("asked", -1)
+    return Discovery(
+        figure,
+        {name: (x, y) for name, (x, y) in out["picture"].items()},
+        [_finding(fact) for fact in out["facts"]],
+        [_finding(fact) for fact in out.get("more", [])],
+        None if asked < 0 else asked,
+    )
+
+
+def _finding(fact: dict) -> Finding:
+    return Finding(
+        kind=fact["kind"],
+        points=fact["points"],
+        goals=fact["goals"],
+        level=None if fact["level"] < 0 else fact["level"],
+        score=fact["score"],
+        extra=fact.get("with", []),
+        curves=fact.get("curves", []),
+        centre=fact.get("centre"),
+        touch=fact.get("touch"),
+        ratio=tuple(fact["ratio"]) if "ratio" in fact else None,
+        degrees=fact.get("degrees"),
+        features=fact.get("features", []),
+        asked=bool(fact.get("asked")),
     )
 
 
