@@ -15,10 +15,11 @@ and the checker that trusts neither.
 8. [The checker](#8-the-checker)
 9. [What a theorem did not need](#9-what-a-theorem-did-not-need)
 10. [What nobody asked](#10-what-nobody-asked)
-11. [Inventing theorems, and looking for gaps](#11-inventing-theorems-and-looking-for-gaps)
-12. [The language model](#12-the-language-model)
-13. [Limits](#13-limits)
-14. [Where to find it in the code](#14-where-to-find-it-in-the-code)
+11. [A figure under a hand](#11-a-figure-under-a-hand)
+12. [Inventing theorems, and looking for gaps](#12-inventing-theorems-and-looking-for-gaps)
+13. [The language model](#13-the-language-model)
+14. [Limits](#14-limits)
+15. [Where to find it in the code](#15-where-to-find-it-in-the-code)
 
 ## 1. A figure is four linear systems
 
@@ -298,12 +299,42 @@ Then the fact brings a construction of the point with it, and the prover takes i
 how the tangent circles of IMO 2011 Problem 6 are found and proved, although the benchmark asks for
 three points on a line.
 
-## 11. Inventing theorems, and looking for gaps
+## 11. A figure under a hand
+
+On [the page](https://andreiciubara.me/porism/) one draws a figure and drags its points, and the
+theorems stay with it. That asks three things of the engine that a benchmark does not.
+
+**The same figure again.** A line and a circle meet twice. Which of the two points is P? When a figure
+moves in small steps, the usual answer is the one that is nearer to where P was. But then the figure
+depends on the way it went: pull a point through a place where the two meet, bring it back, and P may
+have changed sides. `engine/board.c` numbers the solutions instead, by their place on one of the
+curves. A point on a curve remembers its place there, and a square the side on which it was drawn. So
+the picture is a function of where the free points are, and a figure that is pulled apart and put back
+is the same figure. `tests/board_all.c` drags all 765 benchmark figures about and compares.
+
+**A proof for this picture.** A proof is about one configuration, as [section 14](#14-limits) says, and a
+hand moves from one to the next. So the engine proves the theorem in a picture a hair away from the
+one on the screen. After every drag the page checks the claims of the proof again, line by line, with
+the coordinates of the new picture. If one of them is wrong there, a new proof is made; if the
+statement itself is, the page says so. The same option exists in Python, `porism.solve(…, at=…)`.
+
+**Without a server.** The C code is compiled to WebAssembly, 310 KB, and runs in the visitor's browser:
+one thread looks at the figure after every move, up to three look for proofs that need a new point,
+each with other random numbers. The first to find one wins.
+
+**A problem every day.** `web/invent.mjs` plays with the tools of the page: it draws figures at random,
+asks what is always true about them, cuts each figure down to the points that a fact needs, and keeps
+the fact if dropping any one condition makes it false, if it is not obvious, and if the program proves
+it. In five minutes it found 6,536 theorems. A year of them is on the page, an easy one on Mondays and
+a hard one on Sundays, every proof verified by the checker of [section 8](#8-the-checker). Many will be
+known; a machine that plays does not read.
+
+## 12. Inventing theorems, and looking for gaps
 
 **Theorems.** `porism.invent` draws random figures, closes them, adds points, and closes them again.
 A fact about the first figure that only the second one proves is a theorem that needs auxiliary
 points. This is how AlphaGeometry makes its training data, and porism the data for its small
-[language model](#12-the-language-model). It is also a test: the search must find such a theorem again
+[language model](#13-the-language-model). It is also a test: the search must find such a theorem again
 without being told the points.
 
 **Gaps.** `porism.audit` asks a question from my notes on the paper: what changes when nobody knows
@@ -312,7 +343,7 @@ unrelated diagrams, and removes those that the engine derives. What remains is t
 diagrams can tell, and unproved. The rules for phantom points and for angles cut in the same ratio of
 sines were added because of such lists.
 
-## 12. The language model
+## 13. The language model
 
 The last steps of AlphaGeometry's recipe, in miniature. porism does not need them for its results.
 They are here to ask what a model adds to an engine, on equal terms.
@@ -352,7 +383,7 @@ even on invented theorems that it has not seen. The [README](../README.md#who-sh
 has the chart, `results/proposals.csv` every problem. On HAGeo-409 the contest proves 46 problems that
 the model misses, and the model 7 that the contest misses.
 
-## 13. Limits
+## 14. Limits
 
 * **One configuration.** As in AlphaGeometry, a proof is about the configuration of the diagram.
   Whether two angles are equal or supplementary is read off, and the other cases of a theorem would
@@ -365,7 +396,7 @@ the model misses, and the model 7 that the contest misses.
   Gröbner bases) decide whole classes of such statements, and give proofs that nobody can read.
 * **The checker is a test**, as described above.
 
-## 14. Where to find it in the code
+## 15. Where to find it in the code
 
 | File | |
 |---|---|
@@ -377,11 +408,13 @@ the model misses, and the model 7 that the contest misses.
 | `engine/search.c` | attempts, contests, by-products, episodes |
 | `engine/proof.c` | short certificates |
 | `engine/discover.c` | what is always true about a figure |
+| `engine/board.c` | figures that are dragged |
 | `engine/explore.c` | invented theorems, gaps |
 | `src/porism/check.py` | the checker |
 | `src/porism/prose.py`, `draw.py` | proofs as text and as animated drawings |
 | `src/porism/generalize.py` | hypotheses that a theorem does not need |
 | `src/porism/model.py`, `scripts/train.py` | the language model |
+| [`web/`](../web) | the page: drawing, theorems and proofs in the browser |
 
-The engine is 6,600 lines of C without dependencies. The Python side is 3,000 lines and needs only
+The engine is 7,100 lines of C without dependencies. The Python side is 3,000 lines and needs only
 `mpmath`; the language model also needs PyTorch.

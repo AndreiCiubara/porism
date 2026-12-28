@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>porism: draw a figure, read its theorems</title>
+  <meta name="description" content="Draw points, lines and circles. A theorem prover in this page finds what is always true about your figure, and writes a proof for it.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://andreiciubara.me/porism/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://andreiciubara.me/porism/">
+  <meta property="og:title" content="porism: draw a figure, read its theorems">
+  <meta property="og:description" content="Draw points, lines and circles. A theorem prover in this page finds what is always true about your figure, and writes a proof for it.">
+  <meta property="og:image" content="https://andreiciubara.me/porism/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/cmu-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cmu-sans-demi.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#panel">Skip to the theorems</a>
+
+  <header>
+    <a class="home" href="https://andreiciubara.me/" title="Andrei Ciubara">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M74.5 6.41A50 50 0 1 0 74.5 93.59V67.31A30 30 0 1 1 74.5 32.69Z"/><path d="M80 0H100V100H80Z"/></svg>
+      <span class="hidden">Andrei Ciubara, home</span>
+    </a>
+    <h1>porism</h1>
+    <nav aria-label="Pages">
+      <button type="button" data-do="gallery">Examples</button>
+      <button type="button" class="menu" data-do="menu" aria-expanded="false" aria-controls="others" title="Menu"><svg aria-hidden="true"><use href="icons.svg#menu"/></svg><span class="hidden">Menu</span></button>
+      <div class="others" id="others">
+        <button type="button" data-do="today">Problem of the day</button>
+        <a href="https://github.com/AndreiCiubara/porism">Source</a>
+        <button type="button" data-do="new">New</button>
+        <button type="button" data-do="share">Copy link</button>
+        <button type="button" data-do="export">Export</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="above">
+    <nav class="tools" aria-label="Tools"></nav>
+    <section class="stage" aria-label="Board">
+      <canvas id="board" tabindex="0" role="application" aria-label="The figure. The arrow keys move a cross, Enter clicks there. With a point chosen, the arrow keys move the point."></canvas>
+      <p class="hint" role="status"></p>
+      <div class="history">
+        <button type="button" data-do="undo" title="Undo"><svg><use href="icons.svg#undo"/></svg><span class="hidden">Undo</span></button>
+        <button type="button" data-do="redo" title="Redo"><svg><use href="icons.svg#redo"/></svg><span class="hidden">Redo</span></button>
+      </div>
+      <div class="zoom">
+        <button type="button" data-do="in" title="Enlarge"><svg><use href="icons.svg#plus"/></svg><span class="hidden">Enlarge</span></button>
+        <button type="button" data-do="out" title="Make smaller"><svg><use href="icons.svg#minus"/></svg><span class="hidden">Make smaller</span></button>
+        <button type="button" data-do="fit" title="Show everything"><svg><use href="icons.svg#fit"/></svg><span class="hidden">Show everything</span></button>
+      </div>
+      <button type="button" class="caption" hidden></button>
+    </section>
+    </div>
+
+    <aside id="panel" class="panel" aria-label="What is true about the figure"></aside>
+  </main>
+
+  <dialog id="dialog"></dialog>
+  <noscript><p class="nojs">The board and the prover are programs, so this page needs JavaScript.</p></noscript>
+</body>
+</html>

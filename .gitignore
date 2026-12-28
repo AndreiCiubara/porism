@@ -10,3 +10,5 @@ __pycache__/
 data/synthetic/
 data/held_out/
 results/**/*.jsonl
+node_modules/
+web/porism.wasm

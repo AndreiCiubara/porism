@@ -50,6 +50,11 @@ jobs:
           gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover \
             -Iengine -Isrc/porism tests/discover_all.c engine/*.c -lm -lpthread -o sanitized-discover
           for set in imo_ag_30 jgex_ag_231; do ./sanitized-discover data/$set.txt 20 > $set.txt; done
+      - name: Drag every figure about and back, with the sanitizers
+        run: |
+          gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover \
+            -Iengine -Isrc/porism tests/board_all.c engine/*.c -lm -lpthread -o sanitized-board
+          for set in imo_ag_30 jgex_ag_231; do ./sanitized-board data/$set.txt 10; done
       - name: The same proofs and discoveries without 128-bit integers and with another compiler
         run: |
           clang -std=gnu11 -O2 -ffp-contract=off -U__SIZEOF_INT128__ \
@@ -60,3 +65,30 @@ jobs:
             -Iengine -Isrc/porism tests/discover_all.c engine/*.c -lm -lpthread -o portable-discover
           for set in imo_ag_30 jgex_ag_231; do ./portable-discover data/$set.txt 20 | cmp - $set.txt; done
           test "$(grep -c '"proved"' portable.txt)" -ge 29
+
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile the engine for the browser
+        run: |
+          pip install ziglang .
+          python web/build.py
+          git diff --exit-code web/data/definitions.js
+      - name: Test the figures, the language and the proofs
+        run: node --test web/test/*.test.mjs
+      - name: Check the proofs of all examples and of every problem of the day
+        run: |
+          node web/problems.mjs > problems.txt
+          node web/problems.mjs proofs > proofs.jsonl
+          porism check proofs.jsonl --statements problems.txt
+      - name: Use the page with mouse, keyboard and finger
+        run: |
+          npm install --no-save playwright-core
+          CHROME=1 node web/test/page.mjs
