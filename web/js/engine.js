@@ -55,11 +55,12 @@ export async function start(module) {
 
     /**
      * Proves the goal at the end of the text; with attempts, the search may add points. The proof fits
-     * the picture `places`: x and y of the points in order, as far as they are known.
+     * the picture `places`: x and y of the points in order, as far as they are known. Without `sines`
+     * and `squares` the engine knows about as much as the one of the AlphaGeometry paper.
      */
-    solve(text, { places = null, attempts = 0, seconds = 0, drafts = 4, seed = 1 } = {}) {
+    solve(text, { places = null, attempts = 0, seconds = 0, drafts = 4, seed = 1, sines = true, squares = true } = {}) {
       const inputs = [write(text), places ? writePlaces(places) : 0];
-      return answer(c.solve(...inputs, attempts, seconds, drafts, seed), ...inputs);
+      return answer(c.solve(...inputs, attempts, seconds, drafts, seed, +sines + 2 * squares), ...inputs);
     },
 
     /** Whether the goal at the end of the text is so in a picture. */

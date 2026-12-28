@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where is the creativity?</title>
+  <meta name="description" content="A language model and an engine learned to prove olympiad geometry together. I gave the engine two more theorems, to see how many ideas were left. An essay with live figures.">
+  <meta name="author" content="Andrei Vasile Ciubara">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://andreiciubara.me/porism/creativity/">
+  <link rel="privacy-policy" href="https://andreiciubara.me/privacy.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://andreiciubara.me/porism/creativity/">
+  <meta property="og:title" content="Where is the creativity?">
+  <meta property="og:description" content="A language model and an engine learned to prove olympiad geometry together. I gave the engine two more theorems, to see how many ideas were left.">
+  <meta property="og:image" content="https://andreiciubara.me/porism/creativity/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A triangle, two of its altitudes, and the places where a new point could go">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/cmu-sans-demi.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/cmu-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="essay.css">
+  <script type="module" src="js/main.js"></script>
+  <link rel="modulepreload" href="js/altitudes.js">
+  <link rel="modulepreload" href="js/stage.js">
+  <link rel="modulepreload" href="js/triangle.js">
+  <link rel="modulepreload" href="js/motion.js">
+  <link rel="modulepreload" href="../js/draw.js">
+  <link rel="modulepreload" href="../js/board.js">
+  <link rel="modulepreload" href="../js/figure.js">
+  <link rel="modulepreload" href="../js/geometry.js">
+  <link rel="modulepreload" href="../js/labels.js">
+  <link rel="modulepreload" href="../js/marks.js">
+  <link rel="modulepreload" href="../js/language.js">
+  <link rel="modulepreload" href="../data/definitions.js">
+</head>
+<body>
+  <a class="skip" href="#text">Skip to the text</a>
+
+  <header class="top">
+    <a class="logo" href="../../" aria-label="Andrei Ciubara, home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M74.5 6.41A50 50 0 1 0 74.5 93.59V67.31A30 30 0 1 1 74.5 32.69ZM80 0H100V100H80Z"/></svg>
+      <span>Andrei Ciubara</span>
+    </a>
+    <nav aria-label="More">
+      <a href="../">Draw a figure</a>
+      <a href="https://github.com/AndreiCiubara/porism">Source</a>
+      <button type="button" class="motion" aria-pressed="false" title="Pause the figures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="hidden">Pause the figures</span></button>
+    </nav>
+  </header>
+
+  <main id="text">
+    <article>
+      <header class="opening">
+        <div class="title">
+          <h1>Where is the creativity?</h1>
+          <p class="lead">In 2024 a language model and a logic engine proved olympiad geometry together. The model had the ideas, the engine checked them. I gave the engine two more theorems, to see how many ideas were left.</p>
+          <p class="line"><span>Andrei Vasile Ciubara</span><time datetime="2026-12-28">28 December 2026</time></p>
+        </div>
+        <figure class="open" data-figure="altitudes">
+          <canvas tabindex="0" role="img" aria-label="A triangle ABC and two of its altitudes, which cross in H. The line from A through H is at a right angle to BC, wherever the corners are. Press a letter and the arrow keys to move a point"></canvas>
+          <figcaption>Two altitudes of a triangle cross in <i>H</i>. The line from <i>A</i> through <i>H</i> is then at a right angle to <i>BC</i>, wherever the corners are. <b>Drag one.</b></figcaption>
+        </figure>
+      </header>
+
+      <section id="an-idea">
+        <h2><span>1</span>An idea</h2>
+        <p>The three altitudes of a triangle meet in one point. To prove it, draw two of them. They cross in a point <i>H</i>, and what is left to show is that the line from <i>A</i> through <i>H</i> is at a right angle to <i>BC</i>.</p>
+        <p>AlphaGeometry, the system that Google DeepMind presented in 2024, gives such a problem to its engine first.<small class="note">T. H. Trinh, Y. Wu, Q. V. Le, H. He and T. Luong, <a href="https://www.nature.com/articles/s41586-023-06747-5">Solving olympiad geometry without human demonstrations</a>, Nature 625, 2024. The altitudes are the example with which the paper explains its new points.</small> The engine knows a list of theorems and applies them until nothing new follows. Here it stops at once: two right angles are given, and none of its theorems has anything to say about them. It needs a point that the problem does not mention. That is the moment of the language model, which has read a hundred million proofs. The model proposes a point, the engine goes on, and so they take turns until the proof is there.</p>
+        <p>In this figure the language model is you.</p>
+
+        <figure class="plate" data-figure="idea">
+          <div class="frame split idea">
+            <div class="board"><canvas tabindex="0" role="img" aria-label="The triangle, its two altitudes, and 25 places where a new point could go. The list beside it says the same in words"></canvas></div>
+            <div class="side">
+              <div class="ask">
+                <h3>Which point should the engine add?</h3>
+                <table class="tokens"></table>
+                <p class="answer" aria-live="polite">The engine knows that <i>BH</i> ⟂ <i>AC</i> and that <i>CH</i> ⟂ <i>AB</i>. That <i>AH</i> ⟂ <i>BC</i> does not follow. Choose a point in the picture or in the list.</p>
+              </div>
+              <div class="steps" hidden>
+                <h3></h3>
+                <p class="small">With this one point the engine went on by itself. Choose a line to see it.</p>
+                <ol></ol>
+                <button type="button" class="act again">Propose another point</button>
+              </div>
+            </div>
+          </div>
+          <figcaption>The circles are the places to which one step with ruler and compass leads: midpoints, feet, reflections, centres. The engine runs in this page, with theorems like those of the paper.</figcaption>
+        </figure>
+
+        <p>If the proof appeared, you have just had what one calls an idea. The paper counts what such ideas are worth. Alone, the engine proves 14 of thirty problems from the International Mathematical Olympiad. With the points of the model it proves 25, almost as many as the average gold medallist, who gets to 25.9.</p>
+        <p>So eleven problems seem to need an idea, and it seems clear where the machine is creative: at the place where the new point appears. Five of us from BAINSA, the student AI lab at Bocconi, once built a talk around this question. <em>Where is the creativity?</em> This page is my long answer. To find it I wrote the engine again. It is called porism.</p>
+      </section>
+
+      <section id="what-the-engine-sees">
+        <h2><span>2</span>What the engine sees</h2>
+        <p>Not the picture. To an engine, a figure is a list of equations.</p>
+        <p>Take the directions of the lines, as angles. That <i>BH</i> is perpendicular to <i>AC</i> says that two directions differ by 90°. This is a linear equation, the simplest kind there is. Parallel lines have equal directions. Four points lie on a circle when one difference of directions equals another. Most of what one learns about angles in school can be written like this.</p>
+        <p>Our figure has six lines, so there are six unknown directions, and two equations are given. The question is a third equation. Does it follow from the two?</p>
+        <p>One could sit down and calculate. porism throws dice. It gives every line a random direction and only takes care that the two given equations hold. The result need not look like any triangle. But if the third equation followed from the other two, it would have to hold here as well.</p>
+
+        <figure class="plate" data-figure="dice">
+          <div class="frame dice">
+            <div>
+              <h3>A picture</h3>
+              <canvas tabindex="0" role="img" aria-label="The triangle and its altitudes. Press a letter and the arrow keys to move a corner"></canvas>
+              <p class="small">Drag a corner. The right angles stay.</p>
+            </div>
+            <div>
+              <h3>Its directions</h3>
+              <canvas role="img" aria-label="The directions of the six lines, drawn through one point"></canvas>
+              <table>
+                <tr><td><i>BH</i> and <i>AC</i></td><td data-of="seen 0"></td><td>given</td></tr>
+                <tr><td><i>CH</i> and <i>AB</i></td><td data-of="seen 1"></td><td>given</td></tr>
+                <tr class="asked"><td><i>AH</i> and <i>BC</i></td><td data-of="seen 2"></td><td>true</td></tr>
+              </table>
+            </div>
+            <div>
+              <h3>Random directions</h3>
+              <canvas role="img" aria-label="Random directions for the same six lines, in which only the two given pairs are at right angles"></canvas>
+              <table>
+                <tr><td><i>BH</i> and <i>AC</i></td><td data-of="thrown 0"></td><td>given</td></tr>
+                <tr><td><i>CH</i> and <i>AB</i></td><td data-of="thrown 1"></td><td>given</td></tr>
+                <tr class="asked"><td><i>AH</i> and <i>BC</i></td><td data-of="thrown 2"></td><td>does not follow</td></tr>
+              </table>
+              <p class="throw"><button type="button" class="act">Throw again</button> <span class="count small" aria-live="polite"></span></p>
+            </div>
+          </div>
+        </figure>
+
+        <p>In the picture all three right angles are there, whatever you do to it. In the dice’s solution the third one is wrong, however often you throw. So it is true, and it does not follow. This is what it means that the engine is stuck.</p>
+        <p>The real engine throws numbers with nineteen digits.<small class="note">It calculates modulo the prime 2<sup>61</sup> − 1. An equation that does not follow holds by accident with a chance of one in 2,305,843,009,213,693,951. Proofs are written down later with exact fractions, so an accident could cost time, but not truth.</small> One look at one random solution is enough to know whether a statement follows, and a look costs a few additions. That is why it is fast. For 409 olympiad problems it finds everything that follows from the figure in 0.4 seconds, for all of them together.</p>
+      </section>
+
+      <section id="the-idea-disappears">
+        <h2><span>3</span>The idea disappears</h2>
+        <p>Directions are not all that one can write equations about. Take the squares of the lengths. There is an old theorem that connects them with right angles, Pythagoras, and if one uses it twice it says this: <i>BH</i> is perpendicular to <i>AC</i> exactly when <i>AB</i>² + <i>CH</i>² = <i>BC</i>² + <i>AH</i>². That is a linear equation again, for other unknowns.</p>
+
+        <figure class="plate" data-figure="squares">
+          <div class="frame split squares">
+            <div class="board"><canvas tabindex="0" role="img" aria-label="The triangle and a point H, which is joined to the corners. Press a letter and the arrow keys to move a point"></canvas></div>
+            <div class="side">
+              <p class="given"><span>Given</span> <button type="button" class="switch" aria-pressed="false"><span><i>BH</i> ⟂ <i>AC</i></span></button> <button type="button" class="switch" aria-pressed="false"><span><i>CH</i> ⟂ <i>AB</i></span></button></p>
+              <canvas role="img" aria-label="Three bars for the sums AB² + CH², BC² + AH² and AC² + BH². The first two are level when BH is perpendicular to AC, the last two when CH is perpendicular to AB, the first and the last when AH is perpendicular to BC"></canvas>
+              <p class="answer" aria-live="polite">Nothing is level. Drag <i>H</i>, or say what is given.</p>
+            </div>
+          </div>
+        </figure>
+
+        <p>One right angle makes two bars level, another one makes the next two level, and the last pair has no choice:</p>
+        <table class="proof">
+          <tr><td><i>BH</i> ⟂ <i>AC</i></td><td>says that</td><td><i>AB</i>² + <i>CH</i>² = <i>BC</i>² + <i>AH</i>²,</td></tr>
+          <tr><td><i>CH</i> ⟂ <i>AB</i></td><td>says that</td><td><i>BC</i>² + <i>AH</i>² = <i>AC</i>² + <i>BH</i>²,</td></tr>
+          <tr><td></td><td>so</td><td><i>AB</i>² + <i>CH</i>² = <i>AC</i>² + <i>BH</i>²,</td></tr>
+          <tr><td></td><td>which says that</td><td><i>AH</i> ⟂ <i>BC</i>. <span class="qed">∎</span></td></tr>
+        </table>
+        <p>There is no new point in this proof, no model and no idea.<small class="note">With the foot <i>D</i> of the altitude, <i>AB</i>² = <i>AD</i>² + <i>BD</i>², <i>CH</i>² = <i>CD</i>² + <i>DH</i>², <i>BC</i>² = <i>BD</i>² + <i>CD</i>² and <i>AH</i>² = <i>AD</i>² + <i>DH</i>². The sums are the same. The engine has it as one theorem and needs no foot.</small> The engine was never short of imagination. It was short of a theorem.</p>
+        <p>porism keeps four lists of equations about a figure: for directions, for lengths, for the logarithms of lengths, which turn ratios into differences, and for their squares. Within a list everything is arithmetic, and the dice say what follows. Theorems are the bridges between the lists. Each one reads something here and writes something there.</p>
+      </section>
+
+      <section id="what-ideas-are-made-of">
+        <h2><span>4</span>What ideas are made of</h2>
+        <p>One example proves nothing. So here are 409 problems from olympiads all over the world, a benchmark that porism was not developed on.<small class="note">HAGeo-409, collected by <a href="https://arxiv.org/abs/2512.00097">B. Duan et al.</a> The first contact with it, the repairs after that and their reasons are in the <a href="https://github.com/AndreiCiubara/porism/blob/main/docs/protocol.md">protocol</a>.</small> A cell is a problem, and it is filled if the proof needs <em>no new point</em>. Give the engine a theorem, and see what happens to the ideas.</p>
+
+        <figure class="plate" data-figure="theorems">
+          <div class="frame grid">
+            <div class="know">
+              <p class="given"><span>The engine knows</span> <span class="fixed">the theorems of the paper</span> <button type="button" class="switch" aria-pressed="false">squares of lengths</button> <button type="button" class="switch" aria-pressed="false">the law of sines</button></p>
+              <p class="total"><b class="sum">103</b> <span>of 409 need no new point</span></p>
+            </div>
+            <div class="cells">
+              <svg tabindex="0" role="img" aria-label="409 cells, one for each problem. 103 follow from the theorems of the paper, 110 with the squares of lengths, 222 with the law of sines, 226 with both. AlphaGeometry with its language model proves 177. The arrow keys go from cell to cell"></svg>
+              <svg class="over-all" aria-hidden="true"><path/><path/></svg>
+              <p class="mark"><span>AlphaGeometry<span class="more"> with its language model</span>: 177</span></p>
+            </div>
+            <p class="read" aria-live="polite">Choose a cell to see which problem it is.</p>
+          </div>
+        </figure>
+
+        <p>The big step is the law of sines, which ties the sides of a triangle to its angles. With it and the squares, 226 problems follow without anybody having to think of anything. AlphaGeometry, with the points of its language model, proves 177 of them.<small class="note">Run by the authors of HAGeo-409, with a narrower search than in the paper: a beam of 16 and not of 512.</small></p>
+        <p>And the eleven olympiad problems for which the engine of the paper needed its model? At least eight of them need no new point here. What looked like an idea was a theorem that nobody had told the engine.</p>
+      </section>
+
+      <section id="the-picture-knows">
+        <h2><span>5</span>The picture knows</h2>
+        <p>Not always, though. Half of the cells are still empty, and most of these problems do need a new point. Who should propose it? Go back to the first figure and look at all of its places at once.</p>
+
+        <figure class="plate" data-figure="places">
+          <div class="frame split pattern">
+            <div class="board"><canvas tabindex="0" role="img" aria-label="The triangle with every line through two of its points and every circle through three. They meet in 15 new places, 14 of which make the proof possible. The other ten places, where fewer than two of them pass, do not help"></canvas></div>
+            <div class="side">
+              <h3>Where lines and circles meet</h3>
+              <table>
+                <thead><tr><th scope="col">New places</th><th scope="col">in all</th><th scope="col">that work</th></tr></thead>
+                <tbody>
+                  <tr><td>where two lines or circles meet</td><td></td><td></td></tr>
+                  <tr><td>on one of them</td><td></td><td></td></tr>
+                  <tr><td>on none</td><td></td><td></td></tr>
+                </tbody>
+              </table>
+              <p class="answer" aria-live="polite">Orange places lead to a proof. The engine has just tried all of them. Drag a corner, the pattern stays.</p>
+            </div>
+          </div>
+        </figure>
+
+        <p>The places that work are not scattered. Draw every line through two points of the figure, and every circle through three. They meet in 15 new places. Fourteen of these work, and none of the other ten does. One need not understand the problem to see this. One only has to look at the picture.</p>
+        <p>When porism is stuck, that is all it does. It makes 64 constructions at random and keeps the one where the most lines and circles meet. It adds four points in this way, lets the engine run, and tries again.<small class="note">An attempt that fails may still have proved something new about the original figure. That is kept, and later attempts start from it. Euclid’s readers called such a find a <em>porism</em>: a result uncovered on the way to another.</small></p>
+        <p>Should a network that has seen a great many proofs not know better? I wanted to be fair to it. The engine played with random figures and invented 156,881 theorems that need a new point, and a small transformer learned to write these points. Then three ways of proposing competed: luck, the picture and the model. All of them got the same engine, with the theorems of the paper, and 256 attempts for each problem.</p>
+
+        <figure class="plate" data-figure="race">
+          <div class="frame grid race">
+            <div class="know">
+              <h3>Problems proved after so many attempts, of 306 that need more than the theorems of the paper</h3>
+              <button type="button" class="act">Race again</button>
+            </div>
+            <svg tabindex="0" role="slider" aria-label="Attempts for each problem" aria-valuemin="1" aria-valuemax="256" aria-valuenow="256"></svg>
+            <details class="numbers">
+              <summary>The numbers</summary>
+              <table>
+                <thead><tr><th scope="col">After so many attempts</th><th scope="col">1</th><th scope="col">4</th><th scope="col">16</th><th scope="col">64</th><th scope="col">256</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">the picture</th><td></td><td></td><td></td><td></td><td></td></tr>
+                  <tr><th scope="row">the language model</th><td></td><td></td><td></td><td></td><td></td></tr>
+                  <tr><th scope="row">luck</th><td></td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+              </table>
+            </details>
+          </div>
+        </figure>
+
+        <p>The model has learned something. Its first idea is right in 18 of the 306 problems, the first throw of the dice in 3. But the picture is right in 29, and it stays ahead.<small class="note">Mine is a small model, with four million parameters and two hours of training on four processor cores. AlphaGeometry’s is 38 times larger and learned from a hundred million proofs. So this shows what a picture is worth. It does not show how far language models can go.</small></p>
+        <p>With all of its theorems and more patience, porism proves 385 of the 409. The best published result that I know of is 293.</p>
+      </section>
+
+      <section id="who-asks">
+        <h2><span>6</span>Who asks?</h2>
+        <p>A prover answers questions. Somebody has to ask them, and perhaps this is where the creativity went. So I took the questions away. The program gets the figure of a problem and nothing else. It moves the figure a little, keeps what stays true, and puts what it finds most interesting at the top of a list.</p>
+        <p>You can play against it. Here is the figure of an olympiad problem. What did the olympiad ask?</p>
+
+        <figure class="plate" data-figure="question">
+          <div class="frame split question">
+            <div class="board"><canvas tabindex="0" role="img" aria-label="The figure of an olympiad problem, without its question"></canvas></div>
+            <div class="side">
+              <h3>What did the olympiad ask?</h3>
+              <ol class="four"></ol>
+              <p class="answer" aria-live="polite"></p>
+              <p class="throw"><button type="button" class="act next" hidden>Next figure</button> <span class="score small" aria-live="polite"></span></p>
+            </div>
+          </div>
+        </figure>
+
+        <p>For the 409 problems the first line of the program’s list is the olympiad’s own question in 289 cases. A true statement picked at random would be right in one case out of ten. The figures of the game are harder to read, there it is 15 of thirty.</p>
+        <p>This should not be taken for more than it is. Nobody draws a point that the question does not need, so the figure of a problem gives a lot away, to you and to the program.</p>
+      </section>
+
+      <section id="what-is-left">
+        <h2><span>7</span>What is left</h2>
+
+        <figure class="plate" data-figure="rest">
+          <div class="frame grid">
+            <h3>What a proof takes</h3>
+            <div class="parts">
+              <p><b>103</b> the theorems of the paper</p>
+              <p><b>123</b> and squares and sines</p>
+              <p><b>159</b> and a new point</p>
+              <p><b>24</b> open</p>
+            </div>
+            <div class="cells"><svg tabindex="0" role="img" aria-label="The 409 problems in four groups: 103 follow from the theorems of the paper, 123 with squares and sines, 159 take a new point, 24 are open. The arrow keys go from cell to cell"></svg></div>
+            <p class="read" aria-live="polite">Choose a cell to see which problem it is.</p>
+          </div>
+        </figure>
+
+        <p>Of the 409 problems, 103 follow from the theorems of the paper. Another 123 follow as soon as the engine knows squares and sines. Then 159 take a new point, and a close look at the picture finds it. That leaves 24. Perhaps the creativity is there.</p>
+        <p>Or perhaps the question is put the wrong way. “It needs an idea” sounds like something one says about a problem. But the altitudes did not change when the engine learned Pythagoras, and what had been an idea was now a calculation. It is a sentence about who is looking, and about what they know. This is not so different with people.</p>
+        <p>None of it makes AlphaGeometry smaller. Without that paper I would not have had the question. But I took a habit from the answer. When a system is part learning and part calculation, and the whole does something surprising, make the calculating part as strong as you can before you admire the other one. What is then left over deserves the word.</p>
+      </section>
+
+      <section id="fine-print" class="fine">
+        <h2>Fine print</h2>
+        <ul>
+          <li>“Proves” means that a second program has accepted the proof. It shares no code with the engine and does not know its theorems. <a href="https://github.com/AndreiCiubara/porism#why-believe-it">Why believe it</a></li>
+          <li>The 385 are the third run on this benchmark, after repairs. In the first contact it was 362. The three counts for luck, picture and model are what the engine proves; for the picture the checker has confirmed them.</li>
+          <li>porism is not alone. <a href="https://arxiv.org/abs/2512.00097">HAGeo</a> also finds points without a network and proves 287 of the 409, and <a href="https://github.com/ZJUVAI/GenesisGeo">GenesisGeo</a> has the 293.</li>
+          <li>The proofs, one table row for every problem, and all of the code are in the <a href="https://github.com/AndreiCiubara/porism">repository</a>. <a href="https://github.com/AndreiCiubara/porism/blob/main/docs/how-it-works.md">How it works</a> explains the engine in detail.</li>
+          <li>The olympiad problems in section 6 come from AlphaGeometry’s benchmark <a href="https://github.com/google-deepmind/alphageometry">IMO-AG-30</a>, © 2023 DeepMind Technologies Limited, <a href="https://creativecommons.org/licenses/by/4.0/">CC&nbsp;BY&nbsp;4.0</a>.</li>
+          <li>Teo, Alex, Ste and Gaya wrote down the question together with me. They did not write this and are not to blame for it. porism and this page, its text included, were made with the help of an AI coding assistant. None of it is affiliated with Google DeepMind.</li>
+        </ul>
+        <p class="line"><a href="../">Draw a figure of your own</a><span>the playground</span></p>
+        <p class="line"><a href="../#today">Problem of the day</a><span>invented by the program</span></p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <p>© 2026 Andrei Vasile Ciubara. Everything on this page is computed on your device. <a href="https://andreiciubara.me/privacy.html">Privacy</a></p>
+  </footer>
+</body>
+</html>

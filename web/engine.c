@@ -15,11 +15,12 @@ EXPORT(discover) char *discover(const char *text, const double *xy, const char *
 }
 
 /* A proof of the goal at the end of the text that fits the picture `xy`, where there is one. The
- * search stops after so many attempts or seconds. */
-EXPORT(solve) char *solve(const char *text, const double *xy, int attempts, double seconds, int drafts, int seed) {
+ * search stops after so many attempts or seconds; `use` says which theorems it may use (USE_*). */
+EXPORT(solve)
+char *solve(const char *text, const double *xy, int attempts, double seconds, int drafts, int seed, int use) {
   search_options o = {0};
   o.picture = (const vec *)xy;
-  o.use = USE_ALL;
+  o.use = use;
   o.points = 4;
   o.contest = attempts < 256 ? 8 : 64;
   o.attempts = attempts;

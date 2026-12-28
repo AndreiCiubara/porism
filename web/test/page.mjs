@@ -22,7 +22,7 @@ const { chromium } = load('playwright') ?? load('playwright-core');
 const root = new URL('../', import.meta.url);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
 const server = createServer(async (request, response) => {
-  const path = decodeURIComponent(new URL(request.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+  const path = decodeURIComponent(new URL(request.url, 'http://x').pathname).replace(/^\/+/, '').replace(/(^|\/)$/, '$1index.html');
   try {
     const body = await readFile(new URL(path, root));
     response.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' }).end(body);
@@ -257,6 +257,102 @@ test('the construction can be written', {}, async page => {
   await page.waitForTimeout(1200);
   await page.click('.tabs button:nth-child(1)');
   await until(page, 'lie on a line');
+});
+
+/* ---------- the essay ---------- */
+
+const figure = name => `[data-figure="${name}"]`;
+/** Brings a figure of the essay into view and waits until it is drawn. */
+async function look(page, name) {
+  await page.locator(figure(name)).evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(selector => {
+    const canvas = document.querySelector(`${selector} canvas`);
+    return canvas ? canvas.width !== 300 : document.querySelector(`${selector} svg`).childElementCount > 1;
+  }, figure(name));
+}
+const essay = page => page.goto(`${address}creativity/`);
+const words = (page, selector) => page.locator(selector).first().innerText().then(text => text.replace(/\s+/g, ' '));
+const reads = (page, selector, text) => page.waitForFunction(
+  ([selector, text]) => document.querySelector(selector)?.innerText.replace(/\s+/g, ' ').includes(text), [selector, text], { timeout: 8000 });
+
+test('the essay: add a point to the altitudes and read the proof', {}, async page => {
+  await essay(page);
+  await look(page, 'idea');
+  const tokens = page.locator('.tokens button');
+  assert.equal(await tokens.count(), 25);
+  await tokens.nth(7).click(); // the foot of the altitude from B
+  await reads(page, '.idea .steps h3', 'Proved, with the foot of the perpendicular from B to AC');
+  assert.ok((await page.locator('.idea .steps li').count()) > 5);
+  await page.click('.idea .again');
+  await tokens.nth(0).click(); // the midpoint of AB
+  await reads(page, '.idea .answer', 'midpoint of AB');
+  assert.equal(await page.locator('.idea .steps').isVisible(), false);
+});
+
+test('the essay: dice, squares and theorems', {}, async page => {
+  await essay(page);
+  await look(page, 'dice');
+  for (let i = 0; i < 3; i++) {
+    await page.click(`${figure('dice')} .act`);
+    assert.deepEqual(await page.locator('[data-of="thrown 0"], [data-of="thrown 1"]').allInnerTexts(), ['90°', '90°']);
+    assert.notEqual(await words(page, '[data-of="thrown 2"]'), '90°');
+  }
+  assert.equal(await words(page, '[data-of="seen 2"]'), '90°');
+  await look(page, 'squares');
+  for (const n of [0, 1]) await page.locator(`${figure('squares')} .switch`).nth(n).click();
+  await reads(page, `${figure('squares')} .answer`, 'All three are level');
+  await look(page, 'theorems');
+  const [squares, sines] = [0, 1].map(n => page.locator(`${figure('theorems')} .switch`).nth(n));
+  const sum = text => reads(page, `${figure('theorems')} .sum`, text);
+  await sum('103');
+  await squares.click();
+  await sum('110');
+  await sines.click();
+  await sum('226');
+  await squares.click();
+  await sum('222');
+});
+
+test('the essay: a round of the game', {}, async page => {
+  await essay(page);
+  await look(page, 'question');
+  const answers = page.locator('.four button');
+  await answers.nth(3).waitFor();
+  await answers.nth(0).click();
+  await reads(page, `${figure('question')} .score`, 'of 1, the program');
+  assert.equal(await page.locator('.four .asked').count(), 1);
+  const link = await page.locator(`${figure('question')} .answer a`).getAttribute('href');
+  await page.click(`${figure('question')} .next`);
+  await page.waitForFunction(() => !document.querySelector('.four .asked'));
+  // The link leads to the figure in the playground
+  const name = link.split('#')[1];
+  assert.match(name, /^imo-\d{4}-\d/);
+  await page.goto(new URL(link, `${address}creativity/`).href);
+  await page.waitForFunction(() => window.porism?.theorems.asked && window.porism.theorems.all.length > 0);
+  assert.ok((await words(page, '.panel h2')).startsWith(name.replace(/^imo-(\d{4})-(\d).*/, 'IMO $1, problem $2')));
+});
+
+test('the essay: every figure on a phone, and a corner moved by a finger', { ...phone, colorScheme: 'dark' }, async page => {
+  await essay(page);
+  for (const name of ['altitudes', 'idea', 'dice', 'squares', 'theorems', 'places', 'race', 'question', 'rest']) await look(page, name);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), phone.viewport.width);
+  await look(page, 'dice');
+  const corner = () => page.evaluate(selector => {
+    const canvas = document.querySelector(`${selector} canvas`);
+    const { left, top } = canvas.getBoundingClientRect();
+    const [x, y] = canvas.stage.toScreen(canvas.stage.figure.at.a);
+    return [left + x, top + y];
+  }, figure('dice'));
+  const [x, y] = await corner();
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, ...points) =>
+    client.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  await touch('touchStart', [x, y]);
+  for (let i = 1; i <= 5; i++) await touch('touchMove', [x + 5 * i, y + 3 * i]);
+  await touch('touchEnd');
+  const [u, v] = await corner();
+  assert.ok(Math.hypot(u - x - 25, v - y - 15) < 4, `${u - x} ${v - y}`);
+  assert.equal(await words(page, '[data-of="seen 2"]'), '90°');
 });
 
 /* ---------- three browsers share the work ---------- */

@@ -44,14 +44,19 @@ test('names in the address', () => {
   for (const name of names) assert.equal(example(name).name, name);
 });
 
-test('the page asks for all of its modules at once', () => {
+test('the pages ask for all modules that they need first at once', () => {
   const root = new URL('../', import.meta.url);
   const read = path => readFileSync(new URL(path, root), 'utf8');
-  const needed = new Set(['js/app.js']);
-  for (const path of needed)
-    for (const [, from] of read(path).matchAll(/^(?:import|export)\b[^;]*?'(\.[^']+)';$/gm))
-      needed.add(new URL(from, new URL(path, root)).href.slice(root.href.length));
-  needed.delete('js/app.js');
-  const asked = [...read('index.html').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(([, path]) => path);
-  assert.deepEqual(asked.sort(), [...needed].sort());
+  const check = (page, ...first) => {
+    const needed = new Set(first);
+    for (const path of needed)
+      for (const [, from] of read(path).matchAll(/^(?:import|export)\b[^;]*?'(\.[^']+)';$/gm))
+        needed.add(new URL(from, new URL(path, root)).href.slice(root.href.length));
+    needed.delete(first[0]);
+    const asked = [...read(page).matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(([, path]) => new URL(path, new URL(page, root)).href.slice(root.href.length));
+    assert.deepEqual(asked.sort(), [...needed].sort(), page);
+  };
+  check('index.html', 'js/app.js');
+  // The essay loads a figure when it comes near; the first one is there from the start
+  check('creativity/index.html', 'creativity/js/main.js', 'creativity/js/altitudes.js');
 });

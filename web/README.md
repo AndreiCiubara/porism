@@ -10,6 +10,10 @@ python web/build.py                    # writes web/porism.wasm and web/data/def
 python -m http.server -d web           # http://localhost:8000
 ```
 
+[**Where is the creativity?**](https://andreiciubara.me/porism/creativity/) is an essay with live
+figures about what the prover taught me. It is in [`creativity/`](creativity) and uses the same engine
+and the same drawing.
+
 There is no framework, no bundler and no dependency: the modules in [`js/`](js) are what the browser
 loads.
 
@@ -24,6 +28,7 @@ loads.
 | `js/pages.js`, `js/gallery.js`, `js/examples.js` | the examples |
 | `js/export.js`, `js/svg.js`, `js/latex.js` | SVG, PNG, TikZ, and a proof as a LaTeX document |
 | `data/` | 36 classical theorems, the 30 problems of IMO-AG-30, 364 problems of the day |
+| `creativity/` | the essay: a module for every figure, `stage.js` for what they share, and `data.py`, which writes the numbers of its charts from `results/` |
 
 ## Tests
 
@@ -31,6 +36,9 @@ loads.
 node --test web/test/*.test.mjs        # the language, the figures, and that proofs fit the picture
 node web/test/page.mjs                 # the page in a browser: mouse, keyboard, finger (needs Playwright)
 ```
+
+`essay.test.mjs` holds the numbers in the text of the essay against the engine and the data, so that a
+better engine cannot leave a wrong sentence behind.
 
 Every proof that the page can show for its own examples is checked by the Python checker, which shares
 no code with the engine:
